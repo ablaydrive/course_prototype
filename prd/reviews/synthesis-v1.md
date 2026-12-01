@@ -1,0 +1,31 @@
+# Review Synthesis
+
+**Document reviewed:** prd/prd-v1.md
+**PRD version:** v1
+**Date:** 2026-12-01
+
+## Where all three agree
+1. **Article 463 legality must block the build, not sit in open questions.** Engineer lists the legal opinion as a silent dependency that "needs to be a go or no-go gate." Director asks why the team designs four P0 flows before getting the Article 463 answer. Senior PM proposes a "Go/no-go before build" block with legal as gate 1. M13 shows a private driver fined 41,286 tenge for a 5,000 tenge seat. The PRD calls this "the single biggest risk" and then specifies the build anyway.
+2. **The headline promise has no enforcement behind it.** Engineer: the banner "The driver cannot add passengers who are not on this list" is "a UI banner, not a system guarantee"; software stops in-app overbooking, not a roadside cash passenger (R4, R6, R10). Director: "a promise with no enforcement mechanism behind it." Section 8 of v1 already admits the pickup check misses mid-route pickups. Shipping the banner creates a support queue the product cannot adjudicate.
+3. **Scope is a second marketplace, not an MVP.** Engineer: seat inventory, transactional reservation, an eight-state trip machine, route search index, pickup geocoding; "a quarter of work, not a sprint." Director: four P0s "describe a new two-sided marketplace." Senior PM does not call it oversized but flags that the supply persona's biggest fear (the fine, M13) is unanswered by any CUJ.
+4. **Showing co-passenger photos to searchers exposes the person the product is meant to protect.** Engineer: "a public, searchable list of which woman travels where and when," with consent and Kazakhstan personal data implications. Senior PM: "A woman travelling alone is now visible by name and face to any stranger searching the route." Neither accepts v1's silence on the trade-off.
+5. **Section 3 metrics are not usable.** Engineer and Senior PM both say metric 2 ("call the driver before booking") cannot be measured because calls happen on personal phones. Engineer adds that metric 1 has no baseline unless support tags exist. Senior PM adds that metric 1 compares shared trips to all Intercity trips (wrong comparison), has no target, no time window, and no cannibalisation guardrail.
+6. **Undefined mechanisms hide real design decisions.** "Verified" (by whom, once or per trip) is flagged by Engineer and Senior PM. "Suggested per-seat range" is flagged by all three: Engineer and Senior PM ask what it is computed from (one price point, R15); Director notes it is P0 in section 6 and a nice-to-have in section 7.
+7. **Priorities do not follow the evidence.** Director and Senior PM both say whole-back-row or multi-seat booking (R15, the only passenger willingness-to-pay signal) should be P0 or its deferral justified. Director says no-show (R9, M3, M4, M5) is better evidenced than car mismatch (R7, M6) yet sits lower. Engineer adds that no-show has no defined signal and the "not my car" button is an unverifiable free cancel.
+
+## Where they disagree
+- **Build a seat marketplace, or fix the existing order flow?** Director: the people causing Dana's pain are today's Intercity drivers on today's orders (R4, R7, R16); a new driver-posted marketplace does nothing for them. He asks whether labelling existing orders shared or private and showing co-passenger count and plate before acceptance would solve R4, R7 and R16. Senior PM reads the marketplace as close to "ready to circulate" once metrics, trade-offs and gates are fixed, and adds R14 (a user asking for a driver-posts-route mode) as support for it. This is the main decision for v2.
+- **Pickup check: cut or sharpen.** Director: cut P0 #4 to a "Report a different car" link into existing support; the refusal flow is an ops and dispute system backed by one Kazakh review (R7). Senior PM: keep it and extend the outcome to "see the next trip on my route" so she is not stranded (M6). Engineer: buildable only with a GPS geofence on "Arrived," a human review queue with an SLA, and an abuse policy.
+- **Payment.** Engineer: the money flow is the decision that changes backend, legal exposure and timeline, and it is missing; "free at launch" does not make processing free, and in-app collection makes inDrive the party that took money for a paid seat (M13). Senior PM treats "free over revenue" as an honestly stated trade-off and does not raise the money flow.
+- **Numbers now or later.** Senior PM wants placeholder targets in section 3 now ("at least 50% below baseline, first 8 weeks"). Engineer warns that without existing support tags the baseline may not exist for months. Both can hold: placeholder target plus an explicit baseline gate.
+- **Fixed driver price versus passenger bidding.** Senior PM: dropping inDrive's passenger-proposes-price mechanic for seats is an unstated departure. Engineer and Director do not raise it, but Director's lighter MVP would keep bidding by default.
+
+## Each reviewer's top callout
+- **Engineer:** Decide who takes Dana's money (cash to driver or in-app) before anything else, because it sets the backend, the meaning of "not charged," and whether inDrive itself is the party fined under Article 463.
+- **Director:** The evidence describes surprises on existing Intercity orders, so prove a new seat marketplace is needed before building one instead of labelling current orders shared or private.
+- **Senior PM:** Add a go/no-go block (legal opinion, complaint baseline with a threshold, one week of interviews at Astana stands) so the PRD's honesty about weak evidence becomes a plan.
+
+## Three questions the PM should answer before the next version
+1. Under Article 463 (M13), can inDrive show and facilitate shared intercity seats by drivers in Kazakhstan, who collects the fare, and what stops the launch if the answer is no?
+2. Does labelling existing Intercity orders as shared or private, with co-passenger count, pickup areas and verified driver and car shown before acceptance, address R4, R7 and R16, and if not, what specifically requires a separate seat marketplace?
+3. What is the current rate of complaints about unannounced extra passengers, driver/car mismatch and no-shows per 1,000 Kazakhstan Intercity trips, split by shared and private orders, and below what rate is the project not worth building?
