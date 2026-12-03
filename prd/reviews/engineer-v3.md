@@ -1,0 +1,58 @@
+# Engineer Review
+
+**Document:** prd/prd-v3.md
+**Reviewer:** Skeptical Engineer
+**Date:** 2026-12-03
+
+## Buildability verdict
+Needs rework. The hackathon prototype is buildable in its stated scope once the pricing model and pod state machine are defined. The 6-week pilot is not buildable as written: it has no build plan, no data access and no trust infrastructure behind the features it promises.
+
+One line of credit: the real, mocked and screen-only table in section 6 is the most honest part of any PRD in this repo. The problem is that the "Real" rows sit on rules that are not written down yet.
+
+## Top 3 things that will break
+
+1. **The pricing model contradicts itself, and pricing is one of the three things the demo says is "Real."** CUJ #1 says each rider names her own seat price. The Fair Split meter (P1, and the closing beat of the 3-minute demo) says her price drops when the third rider joins. Both cannot be true. If her price is her bid, a third rider does not change it. If her price is total divided by riders, she did not set it. The PRD never says what the combined fare is: the sum of bids, a driver ask, or a formula from the solo price. It also never says what "the price shown is for 2" means in CUJ #2 when every rider bid individually. On top of that, splitting a counter "in proportion to her original bid" means the lowest bidder always pays least, so the mechanism rewards lowballing. A developer cannot write `computeShares()` from this document. Every number in the demo comes from that function: seat price, Fair Split, driver uplift. Pick one model, write it as a formula with a worked example of 3 riders, 3 different bids and one counter, and put it in section 6.
+
+2. **The match rule cannot be computed as written, even on sample data.** "Pickups within about 800 m of the driving route." Whose route? The pod forms before a driver accepts, and riders have different pickups and drop-offs. Is it the first rider's direct route, the corridor polyline, or the route after inserting each pickup? "Total added time within each rider's tolerance" needs travel times between every pair of stops. Route, GPS and ETA are mocked with "static map and fixed times," so added time does not exist in the demo. It will be hard-coded and then fed into the "Real" driver uplift. That makes the uplift an input dressed up as an output. Other gaps in the rule:
+   - Drop-offs are missing entirely. Every CUJ says "pickup order." Nobody says who is dropped first in Saddar, or whether riders going to Raja Bazaar and Saddar can share a pod at all.
+   - "±15 minutes" is not transitive. Riders at 8:15, 8:30 and 8:45 are each within 15 minutes of the middle rider and 30 minutes from each other. Is the window measured against the pod's first rider, against every pair, or against the earliest departure?
+   - The success metric uses 1 km (section 3) and the match rule uses 800 m (section 6). Pick one.
+
+   For the hackathon, fix this with a precomputed sample set: a corridor polyline, about 20 rider points with known offsets, a stop-to-stop travel-time matrix and a greedy insertion rule. Write the rule into the PRD so the demo is defensible when a judge asks how matching works.
+
+3. **The women-only filter in the pilot only works if inDrive has verified rider gender, and nothing in the PRD says it does.** The filter matches on a profile field. If gender is self-declared, a man who sets "female" on his profile defeats the product's central promise on the first day, and the result is a safety incident inside a feature marketed to women. The "Verified" badge on co-riders has no definition anywhere: verified against what? Phone OTP, CNIC through NADRA, a selfie liveness check? inDrive verifies drivers. Whether it verifies riders in Pakistan, and to what level, is not stated and not in section 8. This is a separate project with its own vendor, legal and privacy review, and it is a precondition for both must-have 5 and must-have 6. Q-P1 asks whether gender matching is legal. Nobody asks whether it can be enforced. Add that question.
+
+## Vague spots that hide design decisions
+
+- **"departure time 8:30" plus "Share of pool requests matched into a pod of 2 or more within 5 minutes."** Is this a scheduled booking or an on-demand request? If she books at 7:00 for 8:30, "matched within 5 minutes" means nothing. Matching has to wait for the window to fill. If it is on-demand at 8:30, then the departure time field is cosmetic. These are two different matching architectures: batch matching at a cutoff time versus greedy real-time insertion. The metric and the waiting screen ("Looking for riders on your route, 8:15 to 8:45") imply different ones.
+- **"Suggested seat price: Rs Y."** It cites Q-P3, which does not exist in section 8. The open questions list Q-P1 and Q-P2 only. Also, inDrive has no fixed solo price. Its price is a recommended bid. So "Solo: Rs X" is itself a model output. State the formula for both numbers, even if it is "solo recommended price × 0.6."
+- **"The pod re-forms; remaining riders see the updated pod and price before they confirm."** Re-forms how? Does the matcher pull in a replacement rider, or does the pod shrink? If a replacement joins, does the driver's acceptance still hold? Does everyone reconfirm again?
+- **"Cap counters at one round per pod"** versus, one line earlier, **"can accept, counter once more, or decline."** These contradict each other. Pick one.
+- **"No driver accepts within a few minutes."** No timeout is defined for driver acceptance, for rider reconfirmation after a counter, or for the whole pod. If one rider never answers the counter, the pod hangs forever. Every waiting state needs a number and an expiry action.
+- **"Nothing is final until she confirms"** (CUJ #3) versus **"The pod is on when every remaining rider confirms"** after a driver counter (CUJ #4). The order of events is unclear. Do riders confirm before the driver sees the pod, after he accepts, or both? The driver is only shown "once a driver accepts," so a rider who confirms before that confirmed without the driver preview. That breaks the PRD's own core promise.
+- **"The driver waits, then the pod continues."** Waits how long, and paid how? With cash and no penalty, a no-show means the driver loses a third of the fare after a detour. Deferring this (Q-D4) is fine for the demo. It is not fine for a pilot whose metric 4 is driver earnings per hour.
+- **"During the ride the map shows where the car is against the planned route."** What counts as off-route, and what happens next? An alert to whom? Rawalpindi traffic diversions will produce false positives constantly. Showing a route line implies the app will notice a diversion, and that goes against the PRD's own lesson "do not promise what the app cannot enforce."
+- **"pickup area (neighbourhood, not exact address)."** The pickup order and live map in CUJ #5 show every co-rider exactly where the car stops. The privacy promise holds until the ride starts. Say so.
+
+## Hidden complexity
+
+- **The pod is a multi-party state machine, not a screen flow.** You have 3 riders and 1 driver, and each can join, leave, confirm, counter or time out. The states include matching, matched-unconfirmed, offered-to-driver, countered, partially reconfirmed, confirmed, en route, picked up per rider, dropped off per rider, and cancelled. Even in the demo, the prototype has to drive four actors' views from one shared state, plus a scripted "third rider joins" event. Draw the state diagram before writing UI. This is most of the hackathon build, and the PRD treats it as five tidy CUJs.
+- **Women-only is a constraint on the whole pod, not a filter on one rider.** If A wants women-only and B does not care, B can join A's pod only if B is a woman. After that, no man can join through B. If A leaves, the pod's constraint relaxes mid-formation. The matcher must check every member's preferences on every insertion.
+- **inDrive's order model is one passenger, one order, one payer.** A pod is a new entity with multiple payers, multi-stop routing, per-rider cash amounts, per-rider commission and per-rider ratings. Per-rider cancellation and refund rules would also be needed if digital payment ever arrives. For the pilot, that means changes to the rider app, the driver app and backend dispatch and pricing, released through both app stores. The PRD has no build estimate. "6-week pilot" is the run time, and nothing covers the months of build before it.
+- **Driver uplift needs a time model the PRD does not have.** Earnings per hour = combined fare / (base time + pickup detours + drop-off detours + waiting). Every term except fare is mocked. In the pilot, metric 4 also needs a matched solo baseline per driver per hour, which is Q-B1. The PRD lists that as an open question. It is actually a data pipeline someone has to build.
+- **"Ride again tomorrow" is not a button.** Keeping the same co-riders "and, if possible, the same driver" means reserving a driver 24 hours ahead in a marketplace that dispatches on demand. It also means handling partial pods when one member skips a day and deciding whether the old bids carry over. The PRD calls this the first build after the hackathon. It is a scheduling system, so size it as one.
+- **Safety guardrail operations.** "Any harassment complaint on a pooled trip is reviewed individually." By whom, within what time, and with what authority to suspend a driver or rider? That needs a trained ops team in Pakistan, available during the pilot's peak hours.
+
+## Dependencies this PRD silently assumes
+
+- **Anonymised inDrive trip data for the corridor.** The single go/no-go number (clustering share) depends on it. The Brief lists "data access for anonymised trips" as an open decision. The PRD drops that and treats the number as something that will simply arrive. Name an owner and a date.
+- **Rider identity and gender verification infrastructure in Pakistan** (see break #3). Without it, "Verified" badges and women-only pods are labels in the pilot as well as in the demo.
+- **inDrive Pakistan engineering capacity** on the rider app, driver app, dispatch and pricing teams. A hackathon team cannot ship a pilot into production inDrive apps.
+- **Legal sign-off on two separate things**: gender-based matching (Q-P1) and pooled multi-payer rides under the Islamabad framework and Punjab permits (Q-P2). The corridor crosses both jurisdictions, so the answer may differ at each end of the same trip.
+- **Driver opt-in and onboarding** for "Accept pools," including how drivers learn the counter mechanic. Q-D1 has zero evidence and determines whether the supply side exists at all.
+- **A routing and ETA service** that can price detours for multi-stop insertions. inDrive has one for single trips. Whether it supports insertion queries at matching volume is unknown.
+- **Pilot commission and billing logic** (Q-B4). Per-rider cash means the platform's cut is collected how? From the driver's balance per rider or per pod? This affects driver earnings, which is metric 4.
+- **For the hackathon only:** a labelled sample dataset of riders (coordinates, departure times, bids, gender, women-only flag), a solo fare table for the corridor by hour, and a travel-time matrix. None of these is specified. The team will invent them, so the PRD should say how and label them as invented.
+
+## One question I'd ask the PM in the room
+When the third rider joins a pod, what exact number changes on the first rider's screen, and by what formula? She named her own seat price, so what is the Fair Split meter dropping, and what does the driver see as the combined fare before and after?
