@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>inDrive Pool (v12)</title>
+<title>inDrive Pool (v13)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -784,6 +784,9 @@
   .phone.has-map #mapcar { display: block; }
   @media (prefers-reduced-motion: reduce) { .screen.enter, .screen.enter .ocard, [data-count].bump, .meter .save { animation: none; } .ocard.out { transition: none; } }
 
+  /* v13: women-only wait estimate and explainer */
+  .waitmark { background: var(--lime); color: var(--ink); border-radius: 4px; padding: 0 3px; }
+  .woex .n svg { width: 16px; height: 16px; }
   /* v12: status tags, quick replies, My orders (patterns from the Carpool 2.0 concept) */
   .stags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
   .stag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; background: #ebe8ff; color: #4b3fc4; font-size: 11px; line-height: 20px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; vertical-align: middle; }
@@ -810,7 +813,7 @@
 
 <header class="top">
   <div class="brand"><span class="logo">inDrive</span> Pool</div>
-  <span class="ver">Pool · Islamabad to Rawalpindi · prototype v12</span>
+  <span class="ver">Pool · Islamabad to Rawalpindi · prototype v13</span>
 </header>
 <div class="credits"><p class="teamcredit">Team work by<br><b>Danyal Naeem</b> · ideation<br><b>Ilia Gureev</b> · implementation<br><b>Alena Syzranova</b> · refinement</p><p class="thanks">Special thanks to Kristina Chakoyan, Aleksandr Egorov, Artemii Menshikov, Gleb Pak, Maksim Romanov, Ekaterina Romanova, Daniil Solosiatov and Anastasiia Sukhanovskaia</p></div>
 
@@ -936,7 +939,7 @@ function podWO(list) { return S.p.womenOnly || list.some(function (c) { return c
 function podT(list) { return Math.min.apply(null, [mins(S.p.leave)].concat(list.map(function (c) { return mins(c.time); }))); }
 function verBadge(c) { return c.ver === "id" ? '<span class="badge ver">' + icon("shield") + "ID verified</span>" : '<span class="badge">' + icon("phone") + "Phone verified</span>"; }
 function ratingTxt(r) { return r ? "★ " + r : "New to Pool"; }
-var PRIVACY = '<p class="hidenote">' + icon("lock") + "You see first names and verification only. Phone numbers stay hidden.</p>";
+var PRIVACY = '<p class="hidenote">' + icon("lock") + "Co-riders see only your first name, rating and verification. Phone numbers stay hidden.</p>";
 
 // ---------- Matching on the sample data (real rule, sample riders) ----------
 function candidates() {
@@ -1364,7 +1367,7 @@ function pOrder() {
   var p = S.p;
   var h = '<div class="hdr sr-hdr"><button class="back" id="orderBack" aria-label="Back to home" onclick="goScreen(\'home\')">' + icon("back") + "</button><h1 class=\"sr\">Choose a ride</h1></div>";
   h += '<div class="tariffs" role="radiogroup" aria-label="Ride options">' +
-    tariff("pool", "car-white", "Pool", icon("users", "sm") + " up to 3 riders · seat price", null) +
+    tariff("pool", "car-white", "Pool", icon("users", "sm") + " up to 3 · pod in " + (p.womenOnly && p.idVerified ? '<mark class="waitmark">~12 min</mark>' : "~6 min"), null) +
     tariff("economy", "car-white", "Economy", icon("users", "sm") + " 4 · 5 min", SOLO) +
     tariff("comfort", "car-grey", "Comfort", icon("users", "sm") + " 4 · 6 min · newer cars", 1550) + "</div>";
   h += '<div class="fcont">';
@@ -1374,7 +1377,7 @@ function pOrder() {
     h += '<div class="bgroup"><button class="sq" aria-label="Payment: cash" onclick="toast(\'Pool is cash only: pay the driver your share.\')">' + icon("cash") + '</button>' +
       '<button class="btn" id="bookBtn" onclick="book()">Book shared seat</button>' +
       '<button class="sq" id="chipPrefs" aria-label="Pool preferences" onclick="openPrefs()">' + icon("sliders") + "</button></div>";
-    h += '<p class="fnote">Up to ' + fmt(p.bid) + " for your seat. Pay the driver your share in cash.</p>";
+    h += '<p class="fnote">Up to ' + fmt(p.bid) + " for your seat. Pay the driver your share in cash." + (p.womenOnly ? " Women-only pods take longer to fill. Sample estimate." : "") + "</p>";
   } else {
     h += '<div class="bgroup"><button class="sq" aria-label="Payment: cash" onclick="notBuilt()">' + icon("cash") + '</button><button class="btn" onclick="notBuilt()">Find drivers</button><button class="sq" aria-label="Ride options" onclick="notBuilt()">' + icon("sliders") + "</button></div>";
   }
@@ -1412,9 +1415,27 @@ function setBid(d) { S.p.bid = Math.max(FLOOR, Math.min(SOLO, S.p.bid + d)); ren
 function toggleWO() {
   var p = S.p;
   if (!p.idVerified) { verifySheet(); return; }
+  if (!p.womenOnly && !p.seenWO) { woExplainer(); return; }
   p.womenOnly = !p.womenOnly;
   render(); refreshPrefs();
-  toast(p.womenOnly ? "Women-only on. Only ID-verified women as co-riders. Your driver is most likely a man." : "Women-only off. You may be matched with men, and you see who before your seat is final.");
+  toast(p.womenOnly ? "Women-only on. Pods take longer to fill. Your driver is most likely a man." : "Women-only off. You may be matched with men, and you see who before your seat is final.");
+}
+function woRow(ic, b, s) { return '<li><span class="n">' + icon(ic) + "</span><span><b>" + b + "</b><br><span class=\"small muted\">" + s + "</span></span></li>"; }
+function woExplainer() {
+  sheet("Women-only pods",
+    '<ol class="stops woex" style="margin-top:12px">' +
+    woRow("users", "Women co-riders only", "Everyone in the back is an ID-verified woman.") +
+    woRow("car", "Your driver is most likely a man", "A woman-driver option comes later. You see him before your seat is final.") +
+    woRow("clock", "Pods take longer to fill", "You see the estimate before you book.") +
+    woRow("shield", "Turn it off any time", "Here or while we look. We ask before you join a mixed pod.") + "</ol>" +
+    '<button class="btn" id="woOn" onclick="S.p.seenWO=true;closeSheet();toggleWO()">Turn on</button>' +
+    '<button class="btn ghost" onclick="S.p.seenWO=true;closeSheet()">Not now</button>');
+}
+function askWOOff() {
+  sheet("Turn off Women-only?",
+    '<p class="sub">Men may join your pod. Matching starts again with everyone going your way, and you see each co-rider before your seat is final.</p>' +
+    '<button class="btn" onclick="closeSheet()">Keep Women-only</button>' +
+    '<button class="btn ghost" id="woOffYes" onclick="closeSheet();S.p.womenOnly=false;startForming();toast(\'Women-only off. Matching with everyone going your way.\')">Turn off</button>');
 }
 function verifySheet() {
   sheet("Verify your ID to ride in women-only pods",
@@ -1529,7 +1550,7 @@ function pForming() {
     h += '<div class="dock"><button class="btn core" id="sendBtn" onclick="openOffers()">Send pod to drivers</button><div class="small muted center" style="margin-top:8px">Matching closes at ' + hhmm(T - 15) + ". Prototype: skip ahead.</div>" +
       '<button class="linkbtn" onclick="leavePod()">Leave pod</button></div>';
   } else {
-    h += '<div class="dock"><button class="btn core" disabled>Finding co-riders</button><button class="linkbtn" onclick="leavePod()">Leave pod</button></div>';
+    h += '<div class="dock"><button class="btn core" disabled>Finding co-riders</button>' + (S.p.womenOnly ? '<button class="linkbtn" id="woOffLink" onclick="askWOOff()">Turn off Women-only</button>' : "") + '<button class="linkbtn" onclick="leavePod()">Leave pod</button></div>';
   }
   h += sim('<button onclick="joinNext()">Next rider joins</button><button onclick="formingDrop()">Co-rider drops out</button><button onclick="simNoPod()">No pod found</button><button onclick="simSwitchWO()">Switch women-only</button>');
   return h;
@@ -1562,7 +1583,7 @@ function pNoPod() {
   h += '<div class="card"><p style="margin:0;font-weight:700;font-size:17px">' + (p.womenOnly ? "No ID-verified women are going your way at " + p.leave + "." : "Nobody going your way at " + p.leave + " fits your settings yet.") + "</p>";
   h += '<p class="small muted" style="margin:6px 0 0">Your limits: +' + p.maxAdd + " min for pickups, up to " + fmt(p.bid) + " for your seat." + (p.womenOnly ? " We never move you into a mixed pod without asking." : "") + "</p>";
   if (p.maxAdd < 10) h += '<button class="btn" id="allow10" onclick="S.p.maxAdd=10;startForming()">Allow up to 10 min</button>';
-  if (p.womenOnly) h += '<button class="btn ghost" id="allowAny" onclick="S.p.womenOnly=false;startForming()">Allow any co-rider</button>';
+  if (p.womenOnly) h += '<button class="btn ghost" id="allowAny" onclick="askWOOff()">Allow any co-rider</button>';
   h += '<button class="btn dark" id="rideSolo" onclick="rideSolo()">Ride solo for ' + fmt(SOLO) + "</button>";
   h += '<button class="linkbtn" onclick="goScreen(\'order\')">Change seat price or time</button></div>';
   h += sim('<button onclick="S.p.noSupply=false;startForming()">Restore sample riders</button>');
