@@ -1,0 +1,1944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>inDrive Pool (v10)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* v5: closer to the shipped app. Warm grey screen, white rounded panels, Inter,
+     lime kept for the main action, bigger type steps, main action docked at the bottom. */
+  :root {
+    --lime: #C1F11D; --lime-deep: #8fb80a; --lime-wash: #f1fccf; --lime-ink: #3d5000;
+    --ink: #111110; --ink-2: #2b2b28; --muted: #5f5e5a;
+    --line: #E4E2DB; --page: #E4E2DB; --card: #ffffff; --soft: #F3F2ED; --press: #E8E6DE;
+    --red: #c4282e; --red-wash: #fdecec; --red-ink: #7d1418;
+    --amber-wash: #fff3dc; --amber-ink: #6b4500;
+    --blue: #2457c5; --blue-wash: #e8efff;
+    --green: #0f7a3e; --green-wash: #e3f5ea;
+    --focus: #2457c5;
+    --r-lg: 18px; --r-md: 14px; --r-sm: 10px;
+    --tap: 44px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0B0C0A; color: #F3F2ED; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+  }
+  ::selection { background: var(--lime); color: var(--ink); }
+  input, select { caret-color: var(--ink); }
+  :focus { outline: none; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+  h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
+  button { font-family: inherit; color: inherit; }
+  svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Presentation stage: dark, inDrive lime and green light blobs ---------- */
+  .blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(120% 90% at 50% 100%, #12160D 0%, #0B0C0A 60%); }
+  .blobs i { position: absolute; display: block; filter: blur(90px); border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; will-change: transform; }
+  .blobs .b1 { width: 46vmax; height: 40vmax; left: -12vmax; top: -14vmax; background: #C1F11D; opacity: .34; animation: drift1 26s ease-in-out infinite alternate; }
+  .blobs .b2 { width: 54vmax; height: 46vmax; right: -18vmax; bottom: -20vmax; background: #3E7A00; opacity: .55; animation: drift2 32s ease-in-out infinite alternate; }
+  .blobs .b3 { width: 22vmax; height: 20vmax; right: 14vw; top: 18vh; background: #C1F11D; opacity: .16; animation: drift1 22s ease-in-out infinite alternate-reverse; }
+  .blobs .b4 { width: 30vmax; height: 26vmax; left: 8vw; bottom: -8vmax; background: #D9DCE1; opacity: .07; animation: drift2 28s ease-in-out infinite alternate-reverse; }
+  @keyframes drift1 { to { transform: translate(6vmax, 4vmax) rotate(25deg) scale(1.08); } }
+  @keyframes drift2 { to { transform: translate(-5vmax, -6vmax) rotate(-20deg) scale(1.1); } }
+
+  /* ---------- Prototype chrome (controls hidden with ?test=1) ---------- */
+  .top { width: 100%; max-width: 1040px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 20px 24px 4px; flex-wrap: wrap; }
+  .brand { font-weight: 800; font-size: 20px; display: flex; align-items: center; gap: 8px; color: #fff; letter-spacing: -.01em; }
+  .brand .logo { background: var(--lime); color: var(--ink); border-radius: 8px; padding: 2px 8px; }
+  .top .ver { font-size: 13px; color: #A9ABA4; font-weight: 500; }
+  .controls { width: min(600px, calc(100vw - 32px)); margin: 0 0 40px; padding: 14px 16px; border-radius: 24px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: flex; flex-direction: column; gap: 10px; }
+  .controls :focus-visible { outline-color: var(--lime); }
+  .ctl-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ctl-row > .t { font-size: 12px; font-weight: 700; color: #A9ABA4; min-width: 64px; }
+  .seg { display: inline-flex; background: rgba(0,0,0,.35); border-radius: 999px; padding: 4px; border: 1px solid rgba(255,255,255,.1); }
+  .seg button { border: 0; background: transparent; color: #E4E2DB; min-height: 40px; padding: 0 20px; border-radius: 999px; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .seg button[aria-selected="true"] { background: var(--lime); color: var(--ink); }
+  .simbar { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; }
+  .simbar button { border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #F3F2ED; border-radius: 12px; min-height: 40px; padding: 0 14px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+  .simbar button:hover { border-color: var(--lime); color: #fff; }
+  .simbar .none { font-size: 13px; color: #8E908A; line-height: 40px; }
+  .note { margin: 0; font-size: 12.5px; color: #A9ABA4; line-height: 1.5; }
+  .note b { color: #F3F2ED; }
+  .controls .sim { display: none; }
+  body.test .controls { display: none; }
+
+  /* Three columns on laptop screens: logo | phone | controls, all in one viewport */
+  @media (min-width: 1100px) {
+    body { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 56px; min-height: 100vh; padding: 0 40px; }
+    .top { grid-column: 1; justify-self: end; flex-direction: column; align-items: flex-end; text-align: right; gap: 8px; width: auto; max-width: 300px; padding: 0; }
+    .brand { font-size: 28px; }
+    .top .ver { font-size: 14px; }
+    .device { grid-column: 2; margin: 24px 0; }
+    .controls { grid-column: 3; justify-self: start; width: 300px; margin: 0; padding: 18px; gap: 18px; }
+    .ctl-row { flex-direction: column; align-items: stretch; gap: 8px; }
+    .ctl-row > .t { min-width: 0; }
+    .seg { display: flex; } .seg button { flex: 1; }
+    .simbar { flex-direction: column; flex: none; }
+    .simbar button { text-align: left; }
+    .simbar .none { line-height: 1.45; }
+  }
+
+  /* ---------- Device: silver frame, 19.5:9 screen, Dynamic Island ---------- */
+  .device {
+    --sw: 390px; /* real iPhone width in points; fitDevice() scales the whole device to the window */
+    position: relative; margin: 16px 0 28px; padding: 5px; border-radius: 66px;
+    background: linear-gradient(140deg, #F5F6F8 0%, #B4B8BF 22%, #E9EAED 44%, #9CA1A9 66%, #DADCE0 84%, #A7ABB2 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.75), inset 0 0 4px 1px rgba(0,0,0,.35),
+      0 0 0 1px rgba(0,0,0,.5), 0 50px 90px -30px rgba(0,0,0,.85);
+  }
+  .device .key { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #8E939B, #E3E5E8 50%, #9DA2AA); }
+  .device .key.l { left: -3px; } .device .key.r { right: -3px; }
+  .device .k1 { top: 16%; height: 4%; } .device .k2 { top: 23%; height: 7.5%; } .device .k3 { top: 32%; height: 7.5%; } .device .k4 { top: 25%; height: 11%; }
+  .phone {
+    box-sizing: content-box; width: var(--sw); height: calc(var(--sw) * 2.1641);
+    background: var(--soft); color: var(--ink); border-radius: 60px; border: 11px solid #050505; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 31%; height: 34px; border-radius: 20px; background: #000; z-index: 25; }
+  .status { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 4px 30px 0 36px; font-size: 16px; font-weight: 600; flex-shrink: 0; }
+  .screen { flex: 1; overflow-y: auto; padding: 4px 12px 0; background: var(--soft); scrollbar-width: thin; scrollbar-color: #c9ced6 transparent; }
+  .screen { display: flex; flex-direction: column; }
+  .screen > * { flex-shrink: 0; }
+  .screen > .dock { margin-top: auto; }
+  .screen > :has(+ .dock) { margin-bottom: 16px; }
+  .screen::after { content: ""; display: block; height: 28px; flex-shrink: 0; }
+  .screen:has(.dock)::after { display: none; }
+  /* Main action docked to the bottom of the screen, in thumb reach */
+  .dock { position: sticky; bottom: 0; z-index: 5; margin: 0 -12px; padding: 12px 12px 16px; background: var(--card); border-radius: 24px 24px 0 0; box-shadow: 0 -6px 20px rgba(17,17,16,.06); }
+  .dock .btn:first-child { margin-top: 0; }
+  .screen::-webkit-scrollbar { width: 6px; } .screen::-webkit-scrollbar-thumb { background: #c9ced6; border-radius: 3px; }
+
+  /* Overlays anchor to the device frame on desktop, to the viewport on phones */
+  .push {
+    position: absolute; left: 10px; right: 10px; top: 54px; z-index: 20;
+    background: rgba(17,20,24,.97); color: #fff; border-radius: 18px; padding: 12px 14px; font-size: 14px; line-height: 1.4;
+    box-shadow: 0 10px 30px rgba(0,0,0,.28);
+    visibility: hidden; opacity: 0; transform: translateY(-16px);
+    transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .2s, visibility 0s linear .35s;
+  }
+  .push.show { visibility: visible; opacity: 1; transform: none; transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .2s; }
+  .push b { display: block; margin-bottom: 2px; }
+  .push { padding-right: 52px; }
+  /* Close buttons: top-right cross on popups */
+  .x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: var(--soft); color: var(--ink); }
+  .x:hover { background: var(--press); }
+  .x svg { width: 16px; height: 16px; stroke-width: 2.4; }
+  .x::after { content: ""; position: absolute; inset: -4px; } /* 44px touch target */
+  .push .x { top: 50%; transform: translateY(-50%); right: 10px; background: rgba(255,255,255,.14); color: #fff; }
+  .push .x:hover { background: rgba(255,255,255,.24); }
+  .sheet-bg { position: absolute; inset: 0; background: rgba(17,20,24,.45); z-index: 30; display: flex; align-items: flex-end; }
+  .sheet { position: relative; background: #fff; width: 100%; border-radius: 24px 24px 0 0; padding: 8px 16px 22px; max-height: 88%; overflow-y: auto; box-shadow: 0 -8px 30px rgba(0,0,0,.12); }
+  .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 12px; }
+  .sheet h2 { margin: 0 0 4px; font-size: 20px; padding-right: 44px; }
+  .sheet > .x { top: 14px; right: 12px; }
+  .toast { position: absolute; left: 16px; right: 16px; bottom: 20px; background: var(--ink); color: #fff; border-radius: 14px; padding: 13px; font-size: 14px; z-index: 40; text-align: center; }
+  @media (max-width: 480px) {
+    .device { padding: 0; margin: 8px 0 20px; border-radius: 0; background: none; box-shadow: none; }
+    .device .key, .island { display: none; }
+    .status { height: 28px; font-size: 12px; padding: 0 22px; }
+    .phone { box-sizing: border-box; border-width: 0; border-radius: 0; width: 100vw; height: auto; min-height: calc(100vh - 100px); overflow: visible; }
+    .push { top: 8px; }
+    .screen { overflow: visible; }
+    .push, .sheet-bg, .toast { position: fixed; }
+    .sheet { max-height: 90vh; }
+  }
+  @media (prefers-reduced-motion: reduce) { .push, .push.show { transition: none; } .blobs i { animation: none; } }
+
+  /* ---------- Type & layout ---------- */
+  .hdr { display: flex; align-items: center; gap: 10px; margin: 8px 8px 16px; }
+  .hdr h1 { font-size: 32px; line-height: 34px; font-weight: 700; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+  .back { border: 0; background: var(--card); width: var(--tap); height: var(--tap); border-radius: 50%; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+  .sub { font-size: 14px; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
+  .between { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .card { background: var(--card); border-radius: 24px; padding: 16px; margin-bottom: 8px; }
+  .card.soft { background: var(--card); }
+  .label { font-size: 14px; font-weight: 700; margin: 20px 8px 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .hint { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .hint.err { color: var(--red); }
+
+  /* ---------- Form ---------- */
+  .field { background: var(--card); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; border: 2px solid transparent; }
+  .field:focus-within { border-color: var(--focus); }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .field select, .field input { width: 100%; border: 0; background: transparent; font-size: 16px; font-weight: 600; color: var(--ink); padding: 2px 0; font-family: inherit; }
+  .field select:focus-visible, .field input:focus-visible { outline: none; }
+  .field.bad { border-color: var(--red); }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; min-width: 0; }
+  .choice { position: relative; border: 2px solid var(--line); border-radius: 16px; padding: 12px; min-height: 84px; cursor: pointer; background: #fff; text-align: left; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .choice[aria-pressed="true"] { border-color: var(--ink); background: var(--lime-wash); box-shadow: inset 0 0 0 1px var(--ink); }
+  .choice .t { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+  .choice .d { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .choice[aria-pressed="true"] .d { color: var(--lime-ink); }
+  .choice .tick { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--lime); display: none; place-items: center; }
+  .choice[aria-pressed="true"] .tick { display: grid; }
+  .choice .tick svg { width: 13px; height: 13px; stroke-width: 3; }
+  .pills { display: flex; gap: 6px; margin-top: 8px; }
+  .pill { flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; min-height: var(--tap); padding: 4px; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .pill[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .privacy { display: flex; gap: 10px; align-items: flex-start; background: var(--blue-wash); color: #1b3a80; border-radius: var(--r-md); padding: 12px; font-size: 14px; line-height: 1.45; margin-top: 12px; }
+
+  /* ---------- Buttons ---------- */
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 16px; min-height: 52px; padding: 0 16px; font-size: 16px; font-weight: 700; background: var(--lime); color: var(--ink); cursor: pointer; margin-top: 12px; }
+  .btn:hover { background: #b6e614; }
+  .btn:disabled { background: #e5e7eb; color: #6b7280; cursor: not-allowed; }
+  .btn.dark { background: var(--ink); color: #fff; } .btn.dark:hover { background: var(--ink-2); }
+  .btn.ghost { background: var(--press); } .btn.ghost:hover { background: #DEDCD3; }
+  .btn.core { min-height: 60px; font-size: 20px; font-weight: 700; border-radius: 20px; letter-spacing: -.01em; }
+  .btn.danger { background: var(--red); color: #fff; } .btn.danger:hover { background: #a91f25; }
+  .btn.outline-danger { background: #fff; color: var(--red); box-shadow: inset 0 0 0 2px var(--red); }
+  .btn.sm { min-height: var(--tap); font-size: 14px; border-radius: 12px; margin-top: 8px; }
+  .linkbtn { border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: var(--tap); padding: 0 4px; cursor: pointer; display: block; margin: 8px auto 0; }
+
+  /* ---------- Badges, people ---------- */
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--soft); color: var(--ink-2); white-space: nowrap; }
+  .badge svg { width: 13px; height: 13px; stroke-width: 2.5; }
+  .badge.ver { background: var(--green-wash); color: var(--green); }
+  .badge.warn { background: var(--amber-wash); color: var(--amber-ink); }
+  .badge.bad { background: var(--red-wash); color: var(--red-ink); }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; background: #dfe4ea; color: var(--ink-2); display: grid; place-items: center; font-weight: 700; font-size: 16px; flex-shrink: 0; }
+  .avatar.lg { width: 60px; height: 60px; font-size: 20px; }
+  .drv { display: flex; gap: 12px; align-items: center; min-width: 0; }
+  .drv .name { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .car { font-size: 14px; color: var(--muted); }
+  .plate { display: inline-block; border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 14px; background: #fff; letter-spacing: .02em; }
+  .plate.big { font-size: 32px; padding: 6px 14px; border-width: 2.5px; border-radius: 8px; }
+  .price { font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .pricecol { text-align: right; flex-shrink: 0; }
+  .delta { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .delta.up { color: var(--amber-ink); }
+  .delta.same { color: var(--green); }
+  .people { list-style: none; margin: 10px 0 0; padding: 0; }
+  .people li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .people li:first-child { border-top: 0; }
+  .people li > .small { white-space: nowrap; }
+  .people .ini { width: 30px; height: 30px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .people .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .people li.new { background: var(--lime-wash); border-radius: 10px; padding: 8px; }
+  .group-h { font-size: 14px; font-weight: 700; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .group-h .muted { font-weight: 450; }
+
+  /* ---------- Car seat map (top-down, front of car at top) ---------- */
+  .carmap { display: inline-flex; flex-direction: column; gap: 5px; padding: 10px 9px 9px; background: #f0f2f5; border-radius: 22px 22px 14px 14px; border: 1.5px solid #d5dae1; }
+  .carmap .crow { display: flex; gap: 5px; justify-content: space-between; }
+  .carmap .crow.front { padding-bottom: 5px; border-bottom: 1.5px dashed #d5dae1; }
+  .seat { width: 34px; height: 34px; border-radius: 9px 9px 7px 7px; display: grid; place-items: center; font-size: 12px; font-weight: 700; border: 1.5px solid #cdd3db; background: #fff; color: var(--ink-2); }
+  .seat.drv { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .seat.drv svg { width: 16px; height: 16px; }
+  .seat.taken { background: #d9dee5; border-color: #c3c9d2; color: var(--ink-2); }
+  .seat.me { background: var(--lime); border-color: var(--lime-deep); color: var(--ink); }
+  .seat.blocked { background: #eceef1; border-style: dashed; border-color: #b9c0ca; }
+  .seat.over { background: var(--red-wash); border-color: var(--red); color: var(--red-ink); }
+  .carmap::before { content: ""; display: block; height: 8px; margin: 0 6px 2px; border-radius: 12px 12px 3px 3px; background: linear-gradient(180deg, #c9d3de, #e3e8ee); border: 1.5px solid #cdd3db; }
+  .carmap.lg::before { height: 14px; margin: 0 14px 4px; border-radius: 22px 22px 5px 5px; }
+  .carmap.sm::before { height: 6px; margin: 0 4px 1px; }
+  .carmap .crow.front { border-bottom: 0; }
+  .carmap.lg .crow.front .seat:first-child { grid-column: 1; }
+  .carmap.sm .seat { width: 26px; height: 26px; font-size: 12px; border-radius: 7px 7px 5px 5px; }
+  .carmap.sm { padding: 7px 6px 6px; gap: 4px; border-radius: 16px 16px 10px 10px; }
+  .carmap.sm .crow { gap: 4px; } .carmap.sm .crow.front { padding-bottom: 4px; }
+  .carmap.sm .seat.drv svg { width: 12px; height: 12px; }
+  /* Large seat map with first names: the main picture on offer detail, trip and driver offer */
+  .carmap.lg { display: flex; width: 100%; padding: 14px 12px 12px; gap: 8px; border-radius: 34px 34px 20px 20px; background: var(--soft); }
+  .carmap.lg .crow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .carmap.lg .crow.front { padding-bottom: 8px; }
+  .carmap.lg .crow.front .seat:last-child { grid-column: 3; }
+  .carmap.lg .seat { width: auto; height: 52px; border-radius: 14px 14px 10px 10px; font-size: 14px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 49px; text-align: center; }
+  .carmap.lg .seat.drv { display: grid; place-items: center; }
+  .carmap.lg .seat.drv svg { width: 22px; height: 22px; }
+  .carmap.lg .seat:not(.drv):not(.taken):not(.me):not(.blocked):not(.over) { color: var(--muted); font-weight: 600; }
+  .sheet .card, .sheet .carmap.lg { background: var(--soft); }
+  .sheet .card .carmap.lg { background: var(--card); }
+
+  /* Route strip: pickups in the departure city, then the road to the destination */
+  .route { display: flex; align-items: center; gap: 0; margin: 12px 0 4px; }
+  .route .city { display: flex; align-items: center; gap: 6px; background: var(--soft); border-radius: 999px; padding: 6px; flex-shrink: 0; }
+  .route .stop { width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .route .stop.me { background: var(--lime); }
+  .route .road { flex: 1; height: 4px; margin: 0 6px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--ink) 0 10px, transparent 10px 16px); min-width: 24px; }
+  .route .dest { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); color: var(--lime); display: grid; place-items: center; flex-shrink: 0; }
+  .route .dest svg { width: 16px; height: 16px; }
+  .route-names { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .stops { list-style: none; margin: 8px 0 0; padding: 0; }
+  .stops li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; }
+  .stops .n { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 700; flex-shrink: 0; background: var(--card); }
+  .stops .me .n { background: var(--lime); }
+  .stops .end .n { border-radius: 6px; background: var(--ink); color: var(--lime); }
+  .stops .end .n svg { width: 13px; height: 13px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid #cdd3db; display: inline-block; }
+
+  /* ---------- Offers ---------- */
+  .offer { display: block; width: 100%; text-align: left; background: var(--card); border: 2px solid transparent; border-radius: 24px; padding: 16px; margin-bottom: 8px; cursor: pointer; }
+  .offer:hover { border-color: var(--ink); }
+  .offer .body { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .offer .withyou { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .offer .rel { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .offer .more { display: flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; color: var(--blue); margin-top: 6px; }
+  .sortbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+  .sortbar .seg { padding: 3px; }
+  .sortbar .seg button { min-height: 36px; font-size: 14px; padding: 0 12px; }
+  .sortbar .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  /* ---------- Alerts ---------- */
+  .alert { display: flex; gap: 10px; align-items: flex-start; border-radius: var(--r-md); padding: 12px; font-size: 14px; line-height: 1.45; margin-bottom: 12px; }
+  .alert > svg { margin-top: 1px; }
+  .alert .grow { flex: 1; min-width: 0; }
+  .alert.warn { background: var(--amber-wash); color: var(--amber-ink); }
+  .alert.info { background: var(--blue-wash); color: #1b3a80; }
+  .alert.neutral { background: var(--soft); color: var(--ink-2); }
+  .alert.danger { background: var(--red); color: #fff; }
+  .alert.danger .btn { margin-top: 10px; }
+  .alert.danger .btn.light { background: #fff; color: var(--red-ink); }
+  .alert.danger .btn.clear { background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
+  .alert h3 { margin: 0 0 2px; font-size: 17px; }
+
+  /* ---------- Trip ---------- */
+  .check { text-align: center; padding: 16px 14px; }
+  .check .q { font-size: 16px; font-weight: 700; margin-top: 12px; }
+  .check .row { margin-top: 4px; }
+  .kv { display: flex; justify-content: space-between; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); gap: 10px; }
+  .kv:last-child { border-bottom: 0; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { font-weight: 600; text-align: right; }
+  .cash { display: flex; gap: 8px; align-items: center; background: var(--lime-wash); color: var(--lime-ink); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-top: 10px; }
+  .timeline { margin: 8px 0 0; padding: 0; list-style: none; }
+  .timeline li { display: flex; gap: 10px; padding: 8px 0 8px 16px; font-size: 14px; border-left: 2px solid var(--line); margin-left: 8px; position: relative; }
+  .timeline li::before { content: ""; position: absolute; left: -8px; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+  .timeline li.me::before { background: var(--lime); }
+  .timeline li.end::before { background: var(--ink); }
+  .done { text-align: center; padding: 28px 8px 8px; }
+  .done .mark { width: 64px; height: 64px; border-radius: 50%; background: var(--lime); display: grid; place-items: center; margin: 0 auto 14px; }
+  .done .mark svg { width: 30px; height: 30px; stroke-width: 3; }
+  .done h1 { font-size: 32px; line-height: 34px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 8px; text-wrap: balance; }
+
+  /* ---------- Report sheet ---------- */
+  .opt { display: flex; align-items: center; width: 100%; text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: var(--r-md); min-height: 50px; padding: 0 14px; margin-top: 8px; font-size: 16px; cursor: pointer; }
+  .opt[aria-checked="true"] { border-color: var(--ink); background: var(--lime-wash); box-shadow: inset 0 0 0 1px var(--ink); }
+
+  /* ---------- Driver ---------- */
+  .order { display: block; width: 100%; text-align: left; background: var(--card); border: 2px solid transparent; border-radius: 24px; padding: 16px; margin-bottom: 8px; cursor: pointer; }
+  .order:hover:not(:disabled) { border-color: var(--ink); }
+  .order:disabled { cursor: default; background: var(--press); }
+  .order .reason { font-size: 14px; color: var(--red-ink); font-weight: 600; margin-top: 8px; display: flex; gap: 6px; align-items: center; }
+  .order .stats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .stepper { display: flex; align-items: center; gap: 12px; }
+  .stepper button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 24px; cursor: pointer; }
+  .chips { display: flex; gap: 6px; margin-top: 10px; }
+  .chips button { flex: 1; min-height: var(--tap); border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
+
+  /* ---------- Prototype simulator ---------- */
+  .sim { border: 1.5px dashed #b9bfc9; border-radius: 16px; padding: 10px; margin-top: 20px; }
+  .sim .t { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .sim .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .sim button { border: 1px solid var(--line); background: #fff; border-radius: 10px; min-height: 36px; padding: 0 10px; font-size: 12px; cursor: pointer; }
+
+  /* =========================================================
+     v8: inDrive Pool. New patterns on top of the v7 shell.
+     ========================================================= */
+  /* Pinned controls: top edge aligned with the phone's top, grows down, scrolls inside */
+  @media (min-width: 1100px) {
+    .controls { align-self: start; margin-top: var(--devtop, 24px) !important; max-height: calc(100vh - var(--devtop, 24px) - 24px); overflow-y: auto; }
+  }
+  .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .flow button { border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #F3F2ED; border-radius: 12px; min-height: 36px; padding: 0 12px 0 6px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; }
+  .flow button:hover { border-color: var(--lime); }
+  .flow .fn { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .flow button[aria-current="step"] { border-color: var(--lime); color: #fff; font-weight: 600; }
+  .flow button[aria-current="step"] .fn { background: var(--lime); color: var(--ink); }
+  @media (min-width: 1100px) { .flow { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .flow button { min-height: 30px; font-size: 12.5px; padding: 0 8px 0 4px; gap: 6px; border-radius: 10px; } .flow .fn { width: 20px; height: 20px; font-size: 10.5px; } .controls { gap: 12px; padding: 16px; } .simbar button { min-height: 34px; font-size: 13px; } }
+  @media (max-width: 1099px) { .flow li { flex: 0 0 auto; } .flow button { width: auto; } }
+
+  /* Home */
+  .where { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--card); border: 0; border-radius: 20px; min-height: 60px; padding: 0 16px; font-size: 20px; font-weight: 700; cursor: pointer; text-align: left; color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .tile { position: relative; background: var(--card); border: 0; border-radius: 20px; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 600; cursor: pointer; padding: 6px 4px; text-align: center; }
+  .tile .ti { width: 42px; height: 42px; border-radius: 14px; background: var(--soft); display: grid; place-items: center; }
+  .tile.hot { box-shadow: inset 0 0 0 2px var(--ink); }
+  .tile.hot .ti { background: var(--lime); }
+  .newtag { position: absolute; top: 6px; right: 6px; background: var(--ink); color: var(--lime); font-size: 12px; font-weight: 700; padding: 2px 6px; border-radius: 999px; letter-spacing: .03em; }
+  .newtag.inline { position: static; display: inline-block; vertical-align: 2px; margin-left: 4px; }
+  .recent { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 0; border-radius: 20px; padding: 12px 14px; cursor: pointer; font-size: 16px; }
+  .recent .ri { width: 40px; height: 40px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; flex-shrink: 0; }
+  .promo { background: var(--ink); color: #fff; border-radius: 24px; padding: 16px; margin-top: 8px; }
+  .promo b { color: var(--lime); font-size: 17px; display: block; margin-bottom: 4px; }
+
+  /* Order */
+  .ab { display: flex; gap: 12px; align-items: center; padding: 4px 0; }
+  .ab + .ab { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
+  .ab .dot { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--ink); flex-shrink: 0; }
+  .ab .dot.b { background: var(--lime); border-color: var(--lime-deep); border-radius: 3px; }
+  .opts { background: var(--card); border-radius: 24px; padding: 6px; margin-bottom: 8px; }
+  .optrow { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: transparent; border-radius: 18px; min-height: 64px; padding: 8px 12px; cursor: pointer; text-align: left; }
+  .optrow[aria-checked="true"] { background: var(--lime-wash); box-shadow: inset 0 0 0 2px var(--ink); }
+  .optrow .oi { width: 44px; height: 44px; border-radius: 12px; background: var(--soft); display: grid; place-items: center; flex-shrink: 0; }
+  .optrow[aria-checked="true"] .oi { background: #fff; }
+  .optrow .on { display: block; font-weight: 700; font-size: 16px; }
+  .optrow .od { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
+  .optrow .op { margin-left: auto; font-weight: 700; font-size: 16px; white-space: nowrap; text-align: right; }
+  .poolbox { padding: 10px 10px 8px; }
+  .bidstep { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .bidstep > button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+  .bidstep > button:disabled { opacity: .4; cursor: not-allowed; }
+  .bidstep .v { flex: 1; text-align: center; }
+  .bidstep .v .price { font-size: 32px; line-height: 36px; }
+  .bidlbl { font-size: 12px; font-weight: 700; }
+  .bidlbl.ok { color: var(--green); } .bidlbl.low { color: var(--amber-ink); }
+  .chiprow { display: flex; gap: 6px; overflow-x: auto; margin: 12px -10px 0; padding: 2px 10px 4px; scrollbar-width: none; }
+  .chiprow::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .chip svg { width: 15px; height: 15px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.pink[aria-pressed="true"] { background: #fde7f0; color: #8a1d4c; border-color: #e7a3c0; }
+  .chips.wrap { flex-wrap: wrap; } .chips.wrap button { flex: 0 0 auto; padding: 0 14px; }
+  .chips button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Switches */
+  .swrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .swrow:first-child { border-top: 0; }
+  .swrow .grow { flex: 1; min-width: 0; }
+  .swrow b { display: block; font-size: 16px; }
+  .swrow .small { color: var(--muted); }
+  .switch { position: relative; width: 52px; height: 32px; border-radius: 999px; border: 0; background: #cfcdc5; cursor: pointer; flex-shrink: 0; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .switch[aria-checked="true"] { background: var(--ink); }
+  .switch[aria-checked="true"]::after { left: 23px; background: var(--lime); }
+  .switch.pink[aria-checked="true"] { background: #c2185b; }
+  .switch.pink[aria-checked="true"]::after { background: #fff; }
+  .switch:disabled { opacity: .45; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }
+
+  /* Pod forming */
+  .goingstrip { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 18px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .stack { display: flex; flex-shrink: 0; }
+  .stack .av { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; margin-left: -8px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: #dfe4ea; color: var(--ink-2); }
+  .stack .av:first-child { margin-left: 0; }
+  .av.w, .avatar.w, .ini.w { background: #f6dbe7 !important; color: #6d1840 !important; }
+  .av.m, .avatar.m, .ini.m { background: #dbe5f6 !important; color: #1b3a80 !important; }
+  .av.me { background: var(--lime) !important; color: var(--ink) !important; }
+  .av.d { background: var(--ink) !important; color: var(--lime) !important; }
+  .segs { display: flex; gap: 6px; margin: 2px 0 6px; }
+  .segs i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .segs i.on { background: var(--ink); }
+  .meter { text-align: center; padding: 12px 4px 4px; }
+  .meter .cap { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .meter .big { display: inline-block; font-size: 40px; line-height: 50px; font-weight: 700; letter-spacing: -.02em; background: linear-gradient(transparent 60%, var(--lime) 60%); padding: 0 6px; margin: 2px 0; }
+  .meter s, .strike { color: var(--muted); font-weight: 600; }
+  .save { display: inline-flex; align-items: center; gap: 4px; background: var(--green-wash); color: var(--green); font-weight: 700; border-radius: 999px; padding: 4px 10px; font-size: 14px; margin-left: 6px; }
+  .splitline { background: var(--lime-wash); color: var(--lime-ink); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-top: 12px; text-align: left; }
+  .splitline.wait { background: var(--amber-wash); color: var(--amber-ink); }
+  .badge.wo, .tag.woman { background: #fde7f0; color: #8a1d4c; }
+  .hidenote { font-size: 12px; color: var(--muted); margin: 8px 0 0; display: flex; gap: 6px; align-items: flex-start; }
+  .hidenote svg { width: 15px; height: 15px; margin-top: 1px; }
+  .center { text-align: center; }
+
+  /* Driver offers, inDrive offer style */
+  .screen.dark { background: #161714; }
+  .screen.dark .hdr h1 { color: #fff; }
+  .screen.dark .hdr .sub, .screen.dark .dnote { color: #B9BBB4; }
+  .screen.dark .back { background: rgba(255,255,255,.12); color: #fff; }
+  .screen.dark::-webkit-scrollbar-thumb { background: #444; }
+  .dnote { font-size: 12px; margin: 4px 8px 12px; line-height: 1.45; }
+  .ocard { background: #fff; border-radius: 24px; padding: 14px; margin-bottom: 10px; }
+  .ocard.expired { opacity: .55; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--soft); white-space: nowrap; }
+  .tag.counter { background: var(--amber-wash); color: var(--amber-ink); }
+  .tag.pod { background: var(--lime-wash); color: var(--lime-ink); }
+  .yourshare { margin-top: 10px; background: var(--soft); border-radius: 12px; padding: 8px 10px; font-size: 14px; }
+  .yourshare.over { background: var(--amber-wash); color: var(--amber-ink); }
+  .ocard .drv { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .ocard .row .btn { margin-top: 12px; }
+  .btn.acc { background: linear-gradient(90deg, var(--lime-deep) var(--p, 0%), var(--lime) var(--p, 0%)); }
+  .btn.acc:hover { background: linear-gradient(90deg, #7ea309 var(--p, 0%), #b6e614 var(--p, 0%)); }
+
+  /* Driver coming, trip */
+  .pin { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+  .pin span { width: 46px; height: 56px; border-radius: 12px; background: var(--ink); color: var(--lime); font-size: 32px; font-weight: 700; display: grid; place-items: center; }
+  .iconbtn { width: var(--tap); height: var(--tap); border-radius: 50%; border: 0; background: var(--soft); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; margin-left: auto; }
+  .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+  .act { background: var(--card); border: 0; border-radius: 18px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 600; cursor: pointer; padding: 6px; text-align: center; line-height: 1.25; }
+  .act:disabled { color: var(--muted); cursor: default; }
+  .act.sos { color: var(--red); }
+  .progress { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 6px 0 8px; }
+  .progress i { display: block; height: 100%; background: var(--ink); border-radius: 4px; }
+  .stops .t { margin-left: auto; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .stops li.done { color: var(--muted); }
+  .stops li.done .n { border-color: #b9b7af; }
+  .route .city.drop { background: var(--lime-wash); }
+
+  /* Rate, Commute Circle */
+  .stars { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }
+  .stars button { width: 48px; height: 48px; border: 0; background: none; cursor: pointer; color: #d4d2ca; border-radius: 12px; display: grid; place-items: center; }
+  .stars button.lit { color: #f2b705; }
+  .stars svg { width: 36px; height: 36px; fill: currentColor; stroke: none; }
+  .ptag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--amber-wash); color: var(--amber-ink); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
+  .yn { display: flex; gap: 6px; flex-shrink: 0; }
+  .yn button { min-width: 56px; min-height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .yn button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .again { background: var(--lime-wash); border-radius: 24px; padding: 16px; margin-bottom: 8px; }
+
+  /* Driver view */
+  .dhead { background: var(--ink); color: #fff; border-radius: 24px; padding: 16px; margin-bottom: 8px; }
+  .dhead .price { color: var(--lime); font-size: 40px; line-height: 44px; margin: 4px 0 2px; }
+  .dhead .k { font-size: 12px; color: #A9ABA4; }
+  .dstats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .dstats span { background: rgba(255,255,255,.1); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
+  .dstats span.hi { background: var(--lime); color: var(--ink); }
+  .chips button:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* =========================================================
+     v9: inDrive design system (Figma DS file, Base palette 2.3,
+     Oymyakon text styles). Token values copied from the DS variables.
+     Fonts: Suisse Intl (body) and PP Agrandir (H1, H2, numbers) are
+     licensed and not bundled; the stack falls back to Inter/system.
+     ========================================================= */
+  :root {
+    /* Base palette */
+    --ds-brand: #c1f11d;            /* Background/Brand */
+    --ds-text: #181818;             /* TextAndIcon/Primary */
+    --ds-text-2: #6c6c6c;           /* TextAndIcon/Secondary */
+    --ds-bg: #ffffff;               /* Background/Primary */
+    --ds-bg-2: #e0ded5;             /* Background/Secondary */
+    --ds-surface: #f2f1eb;          /* Surface/OnWhite */
+    --ds-inverse: #1c1c1c;          /* Background/InversePrimary */
+    --ds-pastel: #d6fb94;           /* Pastel/Drive Green 2 */
+    --ds-error: #fe003b;            /* TextAndIcon/Error */
+    --ds-scrim: rgba(0,0,0,.2);     /* Surface/ContrastOverlay #00000033 */
+    --ds-shadow-s: 0 2px 8px rgba(50,57,65,.08);   /* Elevation S */
+    --ds-shadow-l: 0 1px 32px rgba(50,57,65,.08);  /* Elevation L */
+    --ds-display: "PP Agrandir", "Suisse Intl", Inter, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --ds-body: "Suisse Intl", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    /* Map the v8 names onto DS tokens so every existing rule picks them up */
+    --lime: var(--ds-brand);
+    --ink: var(--ds-text); --ink-2: var(--ds-text); --muted: var(--ds-text-2);
+    --card: var(--ds-bg); --soft: var(--ds-surface); --press: var(--ds-bg-2);
+    --line: var(--ds-bg-2); --page: var(--ds-bg-2);
+    --lime-wash: var(--ds-pastel); --lime-ink: var(--ds-text);
+    --red: var(--ds-error);
+    --focus: var(--ds-text);
+  }
+  .phone, .sheet, .push, .toast { font-family: var(--ds-body); font-weight: 450; }
+  .phone b, .phone strong { font-weight: 600; }
+
+  /* Text styles: H1 32/36, H2 24/28 (Agrandir Bold); H3 20/28, H4 17/20 (Suisse); Main body 16/20; Compact 14/16; Caption 12/16 */
+  .hdr h1, .done h1 { font-family: var(--ds-display); font-size: 32px; line-height: 36px; font-weight: 700; letter-spacing: 0; }
+  .sheet h2 { font-family: var(--ds-display); font-size: 24px; line-height: 28px; font-weight: 700; }
+  .alert h3, .check .q, .promo b { font-size: 17px; line-height: 20px; font-weight: 600; }
+  .price { font-family: var(--ds-display); font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: 0; }
+  .bidstep .v .price { font-size: 32px; line-height: 36px; }
+  .meter .big, .dhead .price { font-family: var(--ds-display); font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: 0; }
+  .sub, .small, .car, .offer .rel, .people li, .stops li, .kv, .alert, .timeline li { line-height: 16px; }
+  .hint, .delta, .legend, .route-names, .optrow .od, .choice .d, .field label, .hidenote, .dnote, .caption { font-size: 12px; line-height: 16px; }
+
+  /* Button 3.4: L 56 px, radius 16, label Heading 4 (17/20 Semibold). Styles: Primary, Secondary, Ghost, Inverse, Error */
+  .btn, .btn.core { min-height: 56px; border-radius: 16px; font-size: 17px; line-height: 20px; font-weight: 600; letter-spacing: 0; padding: 0 20px; }
+  .btn:hover { background: #b6e421; }                       /* Constant/Drive Green 2 */
+  .btn.sm { min-height: 48px; border-radius: 14px; font-size: 17px; }
+  .btn.ghost { background: var(--ds-surface); color: var(--ds-text); } .btn.ghost:hover { background: var(--ds-bg-2); }
+  .btn.dark { background: var(--ds-inverse); color: #fff; } .btn.dark:hover { background: #000; }
+  .btn.danger, .btn.outline-danger { background: var(--ds-surface); color: var(--ds-error); box-shadow: none; }
+  .btn.danger:hover, .btn.outline-danger:hover { background: var(--ds-bg-2); }
+  .btn:disabled { background: var(--ds-surface); color: #b3b2ac; }
+  .alert.danger { background: var(--ds-error); }           /* HeaderAlert, error state */
+  .alert.danger .btn.light { background: #fff; color: var(--ds-error); }
+  .btn.acc { background: linear-gradient(90deg, #b6e421 var(--p, 0%), var(--ds-brand) var(--p, 0%)); }
+
+  /* Switcher 3.2: 52 x 28 track, Brand when on, white thumb with Elevation S */
+  .switch { width: 52px; height: 28px; background: var(--ds-bg-2); }
+  .switch::after { top: 2px; left: 2px; width: 24px; height: 24px; background: #fff; box-shadow: var(--ds-shadow-s); }
+  .switch[aria-checked="true"], .switch.pink[aria-checked="true"] { background: var(--ds-brand); }
+  .switch[aria-checked="true"]::after, .switch.pink[aria-checked="true"]::after { left: 26px; background: #fff; }
+
+  /* Tag 3.1: 24 px high, radius 12, Compact body 14/16 Book. Styles: Surface, Brand, Color, Inverse */
+  .tag, .badge, .ptag, .newtag { min-height: 24px; padding: 4px 10px; border-radius: 12px; font-size: 14px; line-height: 16px; font-weight: 450; letter-spacing: 0; text-transform: none; background: var(--ds-bg-2); color: var(--ds-text); }
+  .badge.ver, .tag.pod, .save { background: var(--ds-pastel); color: var(--ds-text); }
+  .newtag { background: var(--ds-brand); color: var(--ds-text); font-size: 12px; line-height: 14px; min-height: 18px; padding: 2px 6px; top: 4px; right: 4px; }
+  .ptag { background: var(--ds-inverse); color: #fff; font-size: 12px; min-height: 20px; padding: 2px 8px; }
+  .badge.bad { background: var(--ds-surface); color: var(--ds-error); }
+
+  /* Cell / ChipsChoice selected state: DS uses an outline, not a tinted fill */
+  .optrow[aria-checked="true"], .choice[aria-pressed="true"], .opt[aria-checked="true"] { background: var(--ds-bg); box-shadow: inset 0 0 0 2px var(--ds-text); border-color: var(--ds-text); }
+  .choice[aria-pressed="true"] .d { color: var(--ds-text-2); }
+  .optrow .oi, .tile .ti { border-radius: 16px; background: var(--ds-surface); }
+  .chip, .chips button, .pill, .yn button { border-color: transparent; background: var(--ds-surface); font-weight: 450; font-size: 14px; }
+  .chip[aria-pressed="true"], .chips button[aria-pressed="true"], .pill[aria-pressed="true"], .yn button[aria-pressed="true"] { background: var(--ds-inverse); color: #fff; }
+
+  /* BottomSheet 3.0: radius 28, Elevation L, ContrastOverlay scrim, gripper */
+  .sheet-bg { background: var(--ds-scrim); }
+  .sheet { border-radius: 28px 28px 0 0; box-shadow: var(--ds-shadow-l); padding: 8px 16px 24px; }
+  .sheet .grab { width: 36px; height: 4px; background: var(--ds-bg-2); margin: 4px auto 16px; }
+  .dock { border-radius: 28px 28px 0 0; box-shadow: var(--ds-shadow-l); padding: 16px 16px 20px; margin: 0 -12px; }
+  .push, .toast { background: var(--ds-inverse); box-shadow: var(--ds-shadow-l); border-radius: 16px; }
+
+  /* Info, warning and success fills: DS Light* tones are not exposed as values in the file, so they fall back to Surface */
+  .alert.info, .privacy, .alert.neutral { background: var(--ds-surface); color: var(--ds-text); }
+  .splitline, .cash { background: var(--ds-pastel); color: var(--ds-text); }
+  .offer .more { color: var(--ds-text); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* =========================================================
+     v10: Pool inside the real inDrive app screens
+     (Figma "Workshops, Unified Experience": Where to, Order types,
+     Bids, Ride flow). Map on top, content in a BottomSheet.
+     Map and car images are taken from those frames (assets/).
+     ========================================================= */
+  .map { position: absolute; inset: 0; z-index: 0; background: #e9e8e3 url("assets/map.png") center 0 / 390px auto no-repeat; display: none; }
+  .mapui { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: none; }
+  .mapui > * { pointer-events: auto; }
+  .phone.has-map .map, .phone.has-map .mapui { display: block; }
+  .phone.has-map .status { position: absolute; top: 0; left: 0; right: 0; z-index: 6; transition: background .15s; }
+  .phone.has-map.sheet-up .status { background: var(--ds-bg); }
+  .phone.has-map .screen { position: relative; z-index: 5; background: transparent; padding: 0; pointer-events: none; padding-top: 54px; }
+  .phone.has-map .screen::after { display: none; }
+  .mspace { flex-shrink: 0; }
+  .msheet { pointer-events: auto; flex: 1 0 auto; display: flex; flex-direction: column; background: var(--ds-bg); border-radius: 28px 28px 0 0; box-shadow: var(--ds-shadow-l); padding: 12px 12px 0; }
+  .msheet::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--ds-bg-2); margin: -4px auto 8px; flex-shrink: 0; }
+  .msheet > * { flex-shrink: 0; }
+  .msheet > .dock { margin-top: auto; }
+  .msheet > :has(+ .dock) { margin-bottom: 16px; }
+  .msheet::after { content: ""; display: block; height: 24px; flex-shrink: 0; }
+  .msheet:has(.dock)::after { display: none; }
+  .msheet .hdr { margin: 4px 4px 12px; }
+  .msheet .hdr h1 { font-size: 24px; line-height: 28px; }
+  .msheet .card, .msheet .opts, .msheet .goingstrip { background: var(--ds-surface); }
+  .msheet .card .card, .msheet .opts .optrow[aria-checked="true"] { background: var(--ds-bg); }
+
+  /* Floating map controls: round white 48 px buttons, route card, pills */
+  .fbtn { position: absolute; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff; box-shadow: var(--ds-shadow-s); display: grid; place-items: center; cursor: pointer; color: var(--ds-text); }
+  .fbtn svg { width: 22px; height: 22px; }
+  .routecard { position: absolute; left: 68px; right: 12px; top: 58px; background: #fff; border-radius: 20px; box-shadow: var(--ds-shadow-s); padding: 4px 12px; }
+  .routecard .rr { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; font-weight: 600; }
+  .routecard .rr + .rr { border-top: 1px solid var(--ds-surface); }
+  .routecard .rr .grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .routecard .rr .muted { font-weight: 450; }
+  .routecard .tag { flex-shrink: 0; }
+  .mpill { position: absolute; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #fff; box-shadow: var(--ds-shadow-s); font: 450 14px/16px var(--ds-body); color: var(--ds-text); cursor: pointer; }
+  .mpill svg { width: 18px; height: 18px; }
+  .mpill.blue svg { color: #2f6bff; }
+  .mroute { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+  .mpin { position: absolute; width: 36px; height: 36px; border-radius: 10px; background: var(--ds-text); color: #fff; display: grid; place-items: center; transform: translate(-50%, -100%); pointer-events: none; }
+  .mpin::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--ds-text); }
+  .mpin svg { width: 20px; height: 20px; }
+
+  /* Where to: services carousel, DestinationButton, IconCells */
+  .svc { display: flex; gap: 8px; overflow-x: auto; margin: 0 -12px; padding: 2px 12px 8px; scrollbar-width: none; }
+  .svc::-webkit-scrollbar { display: none; }
+  .svcc { position: relative; flex: 0 0 76px; height: 76px; border-radius: 16px; border: 0; background: var(--ds-surface); cursor: pointer; padding: 0; overflow: hidden; text-align: left; }
+  .svcc img { position: absolute; right: 0; bottom: 0; width: 56px; height: auto; }
+  .svcc span { position: absolute; left: 8px; top: 7px; font: 450 14px/16px var(--ds-body); color: var(--ds-text); }
+  .svcc[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--ds-text); }
+  .svcc .newtag { z-index: 1; left: 6px; right: auto; top: 26px; bottom: auto; min-height: 16px; font-size: 10px; line-height: 12px; padding: 2px 5px; }
+  .dest { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; border: 0; border-radius: 20px; background: var(--ds-surface); padding: 0 0 0 14px; cursor: pointer; text-align: left; overflow: hidden; color: var(--ds-text); }
+  .dest svg { width: 26px; height: 26px; stroke-width: 2.2; }
+  .dest .grow { flex: 1; text-align: center; }
+  .dest b { display: block; font: 700 24px/28px var(--ds-display); }
+  .dest small { display: block; font: 450 14px/16px var(--ds-body); color: var(--ds-text-2); }
+  .dest img { width: 70px; height: auto; align-self: flex-end; }
+  .dest + .icell { margin-top: 12px; }
+  .icell { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 60px; border: 0; background: none; padding: 0 8px; cursor: pointer; text-align: left; color: var(--ds-text); }
+  .icell .grow { flex: 1; min-width: 0; }
+  .icell b { display: block; font-weight: 450; font-size: 17px; line-height: 20px; }
+  .icell small { display: block; font-size: 14px; line-height: 18px; color: var(--ds-text-2); }
+  .icell .km { font-size: 14px; color: var(--ds-text-2); white-space: nowrap; }
+  .icell .newtag { position: static; margin-left: 6px; vertical-align: 2px; }
+
+  /* Order types: tariff cells with car image; selected one is outlined and holds the price stepper */
+  .tariffs { display: flex; flex-direction: column; gap: 4px; margin: 0 -4px 8px; }
+  .tariff { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; border-radius: 22px; padding: 8px 12px 8px 8px; cursor: pointer; text-align: left; color: var(--ds-text); }
+  .tariff img { width: 70px; height: auto; flex-shrink: 0; }
+  .tariff .grow { flex: 1; min-width: 0; }
+  .tariff .tn { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 17px; line-height: 20px; }
+  .tariff .td svg.sm, .icell svg.sm { width: 14px; height: 14px; vertical-align: -2px; }
+  .tariff .td { display: block; font-size: 14px; line-height: 18px; color: var(--ds-text-2); }
+  .tariff .tp { font-weight: 600; font-size: 17px; white-space: nowrap; align-self: flex-start; padding-top: 4px; }
+  .tbox { border-radius: 24px; }
+  .tbox.on { box-shadow: inset 0 0 0 2px var(--ds-bg-2); }
+  .tbox.on:has(.poolbox) > .tariff .tp { display: none; }
+  .tbox .poolbox { padding: 0 12px 12px; }
+  .stepper3 { display: grid; grid-template-columns: 56px 1fr 56px; gap: 6px; margin-top: 8px; }
+  .stepper3 > button { height: 56px; border-radius: 16px; border: 0; background: var(--ds-surface); display: grid; place-items: center; cursor: pointer; color: var(--ds-text); }
+  .stepper3 > button:disabled { color: #b3b2ac; cursor: not-allowed; }
+  .stepper3 .v { height: 56px; border-radius: 16px; background: var(--ds-surface); display: grid; place-items: center; }
+  .stepper3 .v .price { font-size: 24px; line-height: 28px; }
+  .poolmeta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .poolmeta button { border: 0; background: var(--ds-surface); border-radius: 12px; min-height: 32px; padding: 0 10px; font: 450 14px/16px var(--ds-body); color: var(--ds-text); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .poolmeta svg { width: 16px; height: 16px; }
+
+  /* FloatingContainer: switch cell + ButtonGroup (squircle, main button, squircle) */
+  .fcont { position: sticky; bottom: 0; z-index: 5; margin: 0 -12px; background: var(--ds-bg); border-radius: 28px 28px 0 0; box-shadow: var(--ds-shadow-l); padding: 4px 8px 12px; }
+  .fcont .fcell { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 8px; }
+  .fcont .fcell .grow { flex: 1; min-width: 0; font-size: 16px; line-height: 20px; }
+  .fcont .fcell small { display: block; color: var(--ds-text-2); font-size: 12px; line-height: 16px; }
+  .bgroup { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; }
+  .bgroup .btn { margin: 0; min-height: 64px; border-radius: 20px; font-family: var(--ds-display); font-size: 20px; font-weight: 700; }
+  .sq { width: 48px; height: 48px; border-radius: 16px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; color: var(--ds-text); }
+  .sq svg { width: 24px; height: 24px; }
+  .fnote { font-size: 12px; line-height: 16px; color: var(--ds-text-2); text-align: center; margin: 6px 8px 0; }
+
+  /* Bids: dimmed map behind, white cards, big price with grey ETA */
+  .phone.dim-map .map { display: block; }
+  .phone.dim-map .map::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+  .phone.dim-map .status { position: relative; z-index: 6; color: #fff; }
+  .screen.dark { background: transparent; position: relative; z-index: 5; }
+  .screen.dark .hdr h1 { font-size: 32px; line-height: 36px; }
+  .screen.dark .back { background: #fff; color: var(--ds-text); }
+  .screen.dark .goingstrip { background: rgba(255,255,255,.12); color: #fff; }
+  .ocard .price { font-size: 32px; line-height: 36px; }
+  .ocard .row .btn { min-height: 48px; border-radius: 16px; }
+
+  /* Fixes after the navigation check */
+  .msheet > .fcont { margin-top: auto; }
+  .msheet > :has(+ .fcont) { margin-bottom: 16px; }
+  .msheet:has(.fcont)::after { display: none; }
+  .sr-hdr { margin: 0 !important; height: 0; }
+  .cancelreq { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 40px; margin: 8px 4px 4px; padding: 0 16px 0 12px; border: 0; border-radius: 20px; background: #fff; color: var(--ds-error); font: 450 16px/20px var(--ds-body); cursor: pointer; }
+  .cancelreq svg { width: 18px; height: 18px; }
+  @media (max-width: 480px) { .map { bottom: auto; height: 100vh; max-height: 900px; } }
+
+  /* Car images keep the colour they were cut from: grey for services and Where to, white for tariffs */
+  .svcc, .dest { background: #f2f1eb; }
+  .tariff, .tbox { background: #fff; }
+  .msheet .tariffs .tbox { background: #fff; }
+
+  /* Sharp, transparent car renders from the Figma source (square images, cropped to the block) */
+  .tariff img { width: 76px; height: 56px; object-fit: cover; }
+  .dest img { width: 88px; height: 64px; object-fit: cover; object-position: 20% 55%; margin-right: -12px; }
+  .svcc img[src$="car-white.png"] { width: 66px; height: 50px; object-fit: cover; object-position: 15% 55%; right: -10px; }
+
+  /* Seat map drawn as a car seen from above: narrow body, bonnet and windscreen at the top,
+     two front seats (driver on the right), a three-seat rear bench, rear window */
+  .carmap.lg { width: 216px; max-width: 100%; margin: 4px auto 0; padding: 0 16px 0; gap: 0; position: relative;
+    background: var(--ds-bg); border: 2px solid #d4d2ca; border-radius: 96px 96px 56px 56px / 120px 120px 44px 44px; }
+  .carmap.lg::before { height: 40px; margin: 28px 6px 12px; border: 0; border-radius: 60px 60px 10px 10px / 34px 34px 10px 10px; background: linear-gradient(180deg, #cfd6de, #e7ebef); }
+  .carmap.lg::after { content: ""; display: block; height: 18px; margin: 12px 10px 22px; border-radius: 8px 8px 30px 30px / 8px 8px 16px 16px; background: linear-gradient(0deg, #cfd6de, #e7ebef); }
+  .carmap.lg .crow { display: grid; gap: 6px; padding: 0; border: 0; }
+  .carmap.lg .crow.front { grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 14px; padding: 0 4px; }
+  .carmap.lg .crow.front .seat:last-child, .carmap.lg .crow.front .seat:first-child { grid-column: auto; }
+  .carmap.lg .crow:not(.front) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; background: var(--ds-surface); border-radius: 14px; padding: 4px; }
+  .carmap.lg .seat { height: 58px; border-radius: 14px 14px 8px 8px; font-size: 12px; line-height: 55px; padding: 0 3px; }
+  .carmap.lg .seat.drv svg { width: 22px; height: 22px; }
+
+  /* Ride flow: confirmation code chips */
+  .pin span { width: 28px; height: 32px; border-radius: 8px; background: var(--ds-brand); color: var(--ds-text); font: 700 17px/32px var(--ds-body); }
+</style>
+</head>
+<body>
+
+<div class="blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+
+<header class="top">
+  <div class="brand"><span class="logo">inDrive</span> Pool</div>
+  <span class="ver">Pool · Islamabad to Rawalpindi · prototype v10</span>
+</header>
+
+<div class="device">
+  <span class="key l k1"></span><span class="key l k2"></span><span class="key l k3"></span><span class="key r k4"></span>
+  <div class="phone" id="phone">
+    <div class="map" id="map" aria-hidden="true"></div>
+    <div class="mapui" id="mapui"></div>
+    <div class="island" aria-hidden="true"></div>
+    <div class="status" aria-hidden="true"><span>7:58</span><span>PK 4G</span></div>
+    <div class="push" id="push" role="status" aria-live="polite"></div>
+    <main class="screen" id="screen"></main>
+    <div id="overlay"></div>
+    <div id="toastRegion" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<section class="controls" aria-label="Prototype controls">
+  <div class="ctl-row">
+    <span class="t">View</span>
+    <div class="seg" role="tablist" aria-label="Prototype view">
+      <button id="tabP" role="tab" aria-selected="true" onclick="setRole('passenger')">Passenger</button>
+      <button id="tabD" role="tab" aria-selected="false" onclick="setRole('driver')">Driver</button>
+    </div>
+  </div>
+  <div class="ctl-row">
+    <span class="t" id="flowLbl">Scenarios</span>
+    <ol class="flow" id="flow" aria-labelledby="flowLbl"></ol>
+  </div>
+  <div class="ctl-row">
+    <span class="t">Simulate</span>
+    <div class="simbar" id="simbar"></div>
+  </div>
+  <p class="note"><b>Sample data</b>, solo fare PKR 1,200. Pricing and matching are real; maps, IDs, payment and alerts are mocked. <b>?test=1</b> hides this panel.</p>
+</section>
+
+<script>
+// ---------- Icons (one stroke set, 24 grid) ----------
+var IC = {
+  back: '<path d="M15 18l-6-6 6-6"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><path d="M12 17.5h.01"/>',
+  cash: '<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  shield: '<path d="M12 3l7.5 3v6c0 4.4-3.2 7.6-7.5 9-4.3-1.4-7.5-4.6-7.5-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.4-3.3 2.9-5.5 6-5.5s5.6 2.2 6 5.5"/><path d="M15.5 4.8a3.2 3.2 0 0 1 0 6.4"/><path d="M17.5 14.3c2 .6 3.3 2.6 3.5 5.2"/>',
+  car: '<path d="M4 16.5V12l2.2-5.2A2 2 0 0 1 8 5.5h8a2 2 0 0 1 1.8 1.3L20 12v4.5z"/><path d="M4 12h16"/><path d="M6.5 16.5V19M17.5 16.5V19"/><circle cx="7.5" cy="14.2" r=".6"/><circle cx="16.5" cy="14.2" r=".6"/>',
+  phone: '<path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6.5 6.5l1.4-2.3 4.6 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/>',
+  wheel: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 14v6M10.2 11.2L4.5 9.5M13.8 11.2l5.7-1.7"/>',
+  pin: '<path d="M12 21s-6.5-6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4.5h11.5l-2 4 2 4H5"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  moto: '<circle cx="6" cy="16" r="3"/><circle cx="18" cy="16" r="3"/><path d="M6 16l4-6h4l4 6"/><path d="M13 10l-1.5-3H9"/>',
+  city: '<path d="M3 20.5h18"/><path d="M5 20.5V9.5l5-3v14"/><path d="M14 20.5V4l5 3v13.5"/><path d="M7.5 12h.01M7.5 15h.01M16.5 10h.01M16.5 13h.01M16.5 16h.01"/>',
+  box: '<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
+  share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/>',
+  siren: '<path d="M6 18v-5a6 6 0 0 1 12 0v5"/><path d="M4 18h16v2.5H4z"/><path d="M12 3v2M4.2 6.2l1.4 1.4M19.8 6.2l-1.4 1.4"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
+};
+function icon(n, cls) { return '<svg class="i' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + "</svg>"; }
+function starSvg() { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC.star + "</svg>"; }
+
+// ---------- Pricing rule (PRD v4, section 6). All values are sample values. ----------
+var SOLO = 1200;            // S, inDrive's recommended solo fare, Blue Area to Saddar, 08:30
+var STEP = 0.35;            // each added rider adds 0.35 S to the pod fare
+var FLOOR = SOLO * 0.5;     // lowest bid: 0.5 S = 600
+var SUGGEST = SOLO * 0.675; // suggested seat price: 0.675 S = 810
+var CAP = 0.2;              // one driver counter, at most +20% of F
+function F(n) { return Math.round(SOLO * (1 + STEP * (n - 1))); }   // pod fare for n riders
+function shareOf(bid, fare, sumBids) { return Math.round(fare * bid / sumBids); }
+
+// ---------- Sample corridor and riders ----------
+// Minutes from Blue Area along the corridor on a direct solo trip (35 min to Saddar).
+var LOCS = { "Blue Area": 0, "Jinnah Avenue": 4, "Faizabad": 12, "6th Road": 17, "Committee Chowk": 26, "Saddar": 35 };
+// addMe: minutes this rider's pickup adds to Ayesha's trip. addDrv: minutes added to the driver's run.
+var RIDERS = [
+  { id: "usman",  name: "Usman",  g: "m", ver: "phone", rating: "4.8", from: "Jinnah Avenue", to: "Committee Chowk", time: "08:30", bid: 800, wo: false, addMe: 3, addDrv: 7 },
+  { id: "sana",   name: "Sana",   g: "w", ver: "id",    rating: "4.9", from: "Faizabad",      to: "Committee Chowk", time: "08:30", bid: 800, wo: true,  addMe: 3, addDrv: 7 },
+  { id: "hira",   name: "Hira",   g: "w", ver: "id",    rating: "4.7", from: "6th Road",      to: "Saddar",          time: "08:40", bid: 700, wo: false, addMe: 4, addDrv: 5 },
+  { id: "bilal",  name: "Bilal",  g: "m", ver: "phone", rating: null,  from: "Faizabad",      to: "Committee Chowk", time: "08:35", bid: 800, wo: false, addMe: 9, addDrv: 9 },
+  { id: "kamran", name: "Kamran", g: "m", ver: "phone", rating: "4.6", from: "6th Road",      to: "Saddar",          time: "08:05", bid: 750, wo: false, addMe: 4, addDrv: 5 }
+];
+var DRV = [
+  { id: "imran", name: "Imran", g: "m", car: "Toyota Corolla", color: "White", plate: "ICT-482", rating: "4.9", trips: "1,240", eta: 4, pct: 0 },
+  { id: "sadia", name: "Sadia", g: "w", car: "Suzuki Cultus", color: "Silver", plate: "RIM-217", rating: "4.95", trips: "610", eta: 6, pct: 0.15 }
+];
+var PIN = "4826";
+
+// ---------- State ----------
+var S = {
+  role: "passenger",
+  p: {
+    screen: "home", ride: "pool", bid: 900, womenOnly: false, idVerified: true, womanDriver: false, ammi: true, notLast: false,
+    leave: "08:30", maxAdd: 7, seenExplainer: false, noSupply: false, dropped: [],
+    target: [], joined: 0, note: null, offers: [], countered: false, chosen: null, lastConfirmed: null, review: null,
+    trip: null, rate: null, circle: null
+  },
+  d: { phase: "offer", co: [], base: 0, fare: 0, counter: 0, pct: 0, dl: 0, rdl: 0, note: null, droppedName: null }
+};
+
+// ---------- Helpers ----------
+function fmt(n) { return "PKR " + Math.round(n).toLocaleString("en-US"); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function plural(n, one, many) { return n + " " + (n === 1 ? one : (many || one + "s")); }
+function ini(name) { return esc(name.slice(0, 1)); }
+function mins(t) { var p = t.split(":"); return +p[0] * 60 + +p[1]; }
+function hhmm(m) { return ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + (m % 60)).slice(-2); }
+function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function nameList(arr) { return arr.length < 2 ? arr.join("") : arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1]; }
+function meObj() { var p = S.p; return { id: "me", name: "Ayesha", g: "w", ver: p.idVerified ? "id" : "phone", rating: "4.9", from: "Blue Area", to: "Saddar", time: p.leave, bid: p.bid, me: true }; }
+function co() { return S.p.target.slice(0, S.p.joined); }
+function sumB(list) { return S.p.bid + list.reduce(function (a, c) { return a + c.bid; }, 0); }
+function podWO(list) { return S.p.womenOnly || list.some(function (c) { return c.wo; }); }
+function podT(list) { return Math.min.apply(null, [mins(S.p.leave)].concat(list.map(function (c) { return mins(c.time); }))); }
+function verBadge(c) { return c.ver === "id" ? '<span class="badge ver">' + icon("shield") + "ID verified</span>" : '<span class="badge">' + icon("phone") + "Phone verified</span>"; }
+function ratingTxt(r) { return r ? "★ " + r : "New to Pool"; }
+var PRIVACY = '<p class="hidenote">' + icon("lock") + "You see first names and verification only. Phone numbers stay hidden.</p>";
+
+// ---------- Matching on the sample data (real rule, sample riders) ----------
+function candidates() {
+  var p = S.p;
+  return RIDERS.filter(function (r) { return p.dropped.indexOf(r.id) < 0 && (!p.noSupply || r.id === "bilal"); });
+}
+function podValid(list) {
+  var p = S.p;
+  var times = [mins(p.leave)].concat(list.map(function (c) { return mins(c.time); }));
+  if (Math.max.apply(null, times) - Math.min.apply(null, times) > 15) return false;      // chained 15-minute window
+  if (podWO(list)) {                                                                       // women-only is a whole-pod rule
+    if (!p.idVerified) return false;
+    if (list.some(function (c) { return c.g !== "w" || c.ver !== "id"; })) return false;
+  }
+  if (list.reduce(function (a, c) { return a + c.addMe; }, 0) > p.maxAdd) return false;  // my detour limit
+  return sumB(list) >= F(list.length + 1);                                                 // bids must cover the pod fare
+}
+function match() {
+  var c = candidates(), i, j;
+  for (i = 0; i < c.length; i++) for (j = i + 1; j < c.length; j++) if (podValid([c[i], c[j]])) return [c[i], c[j]];
+  for (i = 0; i < c.length; i++) if (podValid([c[i]])) return [c[i]];
+  return [];
+}
+function goingYourWay() {
+  var p = S.p, t = mins(p.leave);
+  return candidates().filter(function (r) {
+    if (Math.abs(mins(r.time) - t) > 15) return false;
+    if (p.womenOnly) return r.g === "w" && r.ver === "id";
+    return true;
+  });
+}
+function curShare() {
+  var c = co(); if (!c.length) return null;
+  var fx = F(c.length + 1), sb = sumB(c);
+  return sb >= fx ? shareOf(S.p.bid, fx, sb) : null;
+}
+
+// Stops in corridor order: pickups from the Islamabad end, then drop-offs toward Saddar.
+function buildStops(list, hideNames) {
+  var p = S.p, me = meObj();
+  var all = [me].concat(list);
+  var T = podT(list);
+  var total = 35 + list.reduce(function (a, c) { return a + c.addMe; }, 0);
+  var picks = [], drops = [];
+  all.forEach(function (r, i) {
+    var who = hideNames ? "Rider " + (i + 1) : (r.me ? "You" : r.name);
+    picks.push({ kind: "pick", loc: r.from, who: who, me: !!r.me, ord: i });
+    drops.push({ kind: "drop", loc: r.to, who: who, me: !!r.me, ord: i });
+  });
+  picks.sort(function (a, b) { return LOCS[a.loc] - LOCS[b.loc] || a.ord - b.ord; });
+  drops.sort(function (a, b) {
+    var d = LOCS[a.loc] - LOCS[b.loc]; if (d) return d;
+    if (a.me !== b.me) return (a.me ? 1 : -1) * (p.notLast ? -1 : 1);
+    return a.ord - b.ord;
+  });
+  if (hideNames) { // number riders by pickup order so the driver's list reads 1, 2, 3
+    var map = {}; picks.forEach(function (s, k) { map[s.ord] = "Rider " + (k + 1); });
+    picks.concat(drops).forEach(function (s) { s.who = map[s.ord]; });
+  }
+  var stops = picks.concat(drops);
+  stops.forEach(function (s) { s.time = hhmm(T + Math.round(LOCS[s.loc] * total / 35)); });
+  return { T: T, stops: stops, total: total };
+}
+
+// ---------- Route strip + numbered stops ----------
+function routeCard(stops, title, doneUpTo) {
+  var picks = stops.filter(function (s) { return s.kind === "pick"; }), drops = stops.filter(function (s) { return s.kind === "drop"; });
+  var h = '<div class="card"><div class="group-h">' + icon("pin") + esc(title || "Pickups and drop-offs") + ' <span class="muted">· neighbourhoods only</span></div>';
+  h += '<div class="route" aria-hidden="true"><div class="city">' + picks.map(function (s, k) {
+    return '<span class="stop' + (s.me ? " me" : "") + '">' + (k + 1) + "</span>";
+  }).join("") + '</div><div class="road"></div><div class="city drop">' + drops.map(function (s, k) {
+    return '<span class="stop' + (s.me ? " me" : "") + '">' + (picks.length + k + 1) + "</span>";
+  }).join("") + '</div><div class="dest" style="margin-left:6px">' + icon("flag") + "</div></div>";
+  h += '<div class="route-names" aria-hidden="true"><span>Islamabad</span><span>Rawalpindi</span></div>';
+  h += '<ol class="stops">' + stops.map(function (s, k) {
+    var cls = (s.me ? "me" : "") + (doneUpTo != null && k < doneUpTo ? " done" : "");
+    return '<li class="' + cls + '"><span class="n" aria-hidden="true">' + (k + 1) + '</span><span><b>' + esc(s.loc) + '</b> <span class="muted">' +
+      (s.kind === "pick" ? "pickup" : "drop-off") + " · " + esc(s.who) + '</span></span><span class="t">' + s.time + "</span></li>";
+  }).join("") + "</ol></div>";
+  return h;
+}
+
+// ---------- Car seat map (from v7) ----------
+function seatMap(capacity, bookings, opts) {
+  opts = opts || {};
+  var rows = [[null, "drv"]]; // Pakistan is right-hand drive: driver front-right
+  var backRows = capacity >= 7 ? 2 : 1;
+  for (var r = 0; r < backRows; r++) rows.push([null, null, null]);
+  var slots = [];
+  rows.forEach(function (row, ri) { row.forEach(function (s, si) { if (s !== "drv") slots.push([ri, si]); }); });
+  var over = 0;
+  bookings.forEach(function (b) {
+    var n = b.seats;
+    for (var k = 0; k < slots.length && n > 0; k++) {
+      var p = slots[k];
+      if (rows[p[0]][p[1]] === null) { rows[p[0]][p[1]] = b; n--; }
+    }
+    over += n;
+  });
+  if (opts.blockRest) slots.forEach(function (p) { if (rows[p[0]][p[1]] === null) rows[p[0]][p[1]] = { blocked: true }; });
+  var lg = !!opts.large;
+  var h = '<div class="carmap' + (opts.small ? " sm" : "") + (lg ? " lg" : "") + '" role="img" aria-label="' + esc(seatSummary(rows, over)) + '">';
+  rows.forEach(function (row, ri) {
+    h += '<div class="crow' + (ri === 0 ? " front" : "") + '">';
+    row.forEach(function (s) {
+      if (s === "drv") h += '<div class="seat drv">' + (s.dname ? esc(s.dname) : icon("wheel")) + "</div>";
+      else if (s === null) h += '<div class="seat">' + (lg ? (opts.freeLabel || "Free") : "") + "</div>";
+      else if (s.blocked) h += '<div class="seat blocked"></div>';
+      else if (s.me) h += '<div class="seat me">' + (opts.small ? "" : esc(s.meLabel || "You")) + "</div>";
+      else h += '<div class="seat taken">' + (lg ? esc(s.name) : ini(s.name)) + "</div>";
+    });
+    h += "</div>";
+  });
+  if (over > 0) { h += '<div class="crow">'; for (var o = 0; o < over; o++) h += '<div class="seat over">!</div>'; h += "</div>"; }
+  return h + "</div>";
+}
+function seatSummary(rows, over) {
+  var names = ["Front", "Back row", "Third row"];
+  var out = rows.map(function (row, ri) {
+    var parts = row.filter(function (s) { return s !== "drv"; }).map(function (s) {
+      if (s === null) return "free"; if (s.blocked) return "not used in Pool"; if (s.me) return s.meLabel || "you"; return s.name;
+    });
+    return names[ri] + ": " + parts.join(", ");
+  });
+  if (over) out.push(over + " seats more than the car has");
+  return "Seat map. " + out.join(". ") + ".";
+}
+function podSeats(list, final, opts) {
+  var b = list.map(function (c) { return { name: c.name, seats: 1 }; }).concat([{ me: true, seats: 1 }]);
+  return seatMap(4, b, Object.assign({ large: true, blockRest: final, freeLabel: "Open" }, opts || {}));
+}
+function personRow(c, isNew) {
+  return '<li class="' + (isNew ? "new" : "") + '"><span class="who"><span class="ini ' + c.g + '" aria-hidden="true">' + ini(c.name) + "</span><span><b>" + esc(c.name) +
+    '</b> <span class="small muted">' + ratingTxt(c.rating) + '</span><br><span class="small muted">Pickup ' + esc(c.from) + "</span></span></span>" + verBadge(c) + "</li>";
+}
+function stackAv(list, withDriver) {
+  var h = '<span class="stack" aria-hidden="true">';
+  if (withDriver) h += '<span class="av d">' + ini(withDriver.name) + "</span>";
+  list.forEach(function (c) { h += '<span class="av ' + (c.me ? "me" : c.g) + '">' + (c.me ? "You" : ini(c.name)) + "</span>"; });
+  return h + "</span>";
+}
+function driverRow(d, extra) {
+  return '<div class="drv"><div class="avatar ' + d.g + '">' + ini(d.name) + '</div><div style="min-width:0"><div class="name">' + esc(d.name) +
+    (d.g === "w" ? ' <span class="tag woman">Woman driver</span>' : "") + '</div><div class="car">' + esc(d.color + " " + d.car) + ' · <span class="plate">' + esc(d.plate) +
+    '</span></div><div class="small muted">★ ' + d.rating + " · " + d.trips + ' trips · <span class="badge ver" style="padding:1px 6px">' + icon("shield") + "Verified driver</span></div></div>" + (extra || "") + "</div>";
+}
+
+// ---------- Timers and countdowns ----------
+var TM = {};
+function later(k, ms, fn) { clearTimeout(TM[k]); TM[k] = setTimeout(function () { delete TM[k]; fn(); }, ms); }
+function clearTimers() { for (var k in TM) clearTimeout(TM[k]); TM = {}; }
+function cd(deadline) { return '<span data-dl="' + deadline + '">' + mmss(deadline - Date.now()) + "</span>"; }
+setInterval(function () {
+  var now = Date.now();
+  document.querySelectorAll("[data-dl]").forEach(function (el) {
+    var dl = +el.getAttribute("data-dl");
+    if (el.hasAttribute("data-tot")) {
+      var tot = +el.getAttribute("data-tot");
+      el.style.setProperty("--p", Math.min(100, Math.max(0, 100 - (dl - now) / tot * 100)) + "%");
+    } else el.textContent = mmss(dl - now);
+  });
+}, 250);
+
+// ---------- Notifications ----------
+var pushTimer;
+function hidePush() { clearTimeout(pushTimer); document.getElementById("push").classList.remove("show"); }
+function push(title, body) {
+  var el = document.getElementById("push");
+  el.innerHTML = "<b>" + title + "</b>" + body + '<button class="x" aria-label="Dismiss notification" onclick="hidePush()">' + icon("close") + "</button>";
+  el.classList.add("show");
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(function () { el.classList.remove("show"); }, 6500);
+}
+var toastTimer;
+function toast(msg) {
+  var o = document.getElementById("toastRegion");
+  o.innerHTML = '<div class="toast">' + esc(msg) + "</div>";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { o.innerHTML = ""; }, 5000);
+}
+
+// ---------- Sheets (dialogs) ----------
+var sheetOpener = null;
+function sheet(title, html) {
+  sheetOpener = document.activeElement;
+  document.getElementById("overlay").innerHTML =
+    '<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+    '<div class="grab" aria-hidden="true"></div><button class="x" aria-label="Close" onclick="closeSheet()">' + icon("close") + '</button><h2 id="sheetTitle" tabindex="-1">' + title + "</h2>" + html + "</div></div>";
+  document.getElementById("sheetTitle").focus();
+}
+function closeSheet() {
+  var had = document.getElementById("overlay").innerHTML !== "";
+  document.getElementById("overlay").innerHTML = "";
+  if (had && sheetOpener && document.body.contains(sheetOpener)) sheetOpener.focus();
+  sheetOpener = null;
+}
+document.addEventListener("keydown", function (e) {
+  var dlg = document.querySelector("#overlay .sheet");
+  if (!dlg) return;
+  if (e.key === "Escape") { e.preventDefault(); closeSheet(); return; }
+  if (e.key === "Tab") {
+    var f = dlg.querySelectorAll("button:not([disabled]), [tabindex='-1'], input, select");
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+// ---------- Flow list in the controls panel ----------
+var P_FLOW = ["Home", "Order", "Preferences", "Pod forming", "Offers", "Confirm", "Driver coming", "Trip", "Rate"];
+var D_FLOW = ["New order", "Counter", "Pickups", "Done"];
+var flowRole = null;
+function renderFlow() {
+  var drv = S.role === "driver", list = drv ? D_FLOW : P_FLOW;
+  flowRole = S.role;
+  document.getElementById("flowLbl").textContent = "Scenarios";
+  document.getElementById("flow").innerHTML = list.map(function (l, i) {
+    return '<li><button id="flow-' + (i + 1) + '" onclick="' + (drv ? "djump" : "jump") + '(' + (i + 1) + ')"><span class="fn">' + (i + 1) + "</span>" + l + "</button></li>";
+  }).join("");
+}
+function currentStep() {
+  if (S.role === "driver") {
+    var ph = S.d.phase;
+    if (ph === "offer") return S.d.counter ? 2 : 1;
+    if (ph === "waiting" || ph === "reprice") return 2;
+    if (ph === "accepted" || ph === "pickups") return 3;
+    if (ph === "done") return 4;
+    return 1;
+  }
+  var m = { home: 1, order: 2, forming: 4, nopod: 4, offers: 5, review: 6, left: 6, coming: 7, trip: 8, rate: 9, circle: 9, circledone: 9 };
+  if (S.p.screen === "order" && document.getElementById("prefsBody")) return 3;
+  return m[S.p.screen] || 1;
+}
+function updateFlow() {
+  if (flowRole !== S.role) renderFlow();
+  var cur = currentStep();
+  document.querySelectorAll("#flow button").forEach(function (b, i) { if (i + 1 === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+}
+
+// ---------- Render with focus restore ----------
+function setTabs() {
+  document.getElementById("tabP").setAttribute("aria-selected", S.role === "passenger");
+  document.getElementById("tabD").setAttribute("aria-selected", S.role === "driver");
+}
+function setRole(r) {
+  clearTimers(); closeSheet();
+  S.role = r; setTabs();
+  if (r === "driver") dInit(); else rearm();
+  render();
+  document.getElementById("screen").scrollTop = 0;
+}
+function render(focusId) {
+  var a = document.activeElement;
+  var keep = focusId || (a && a.id && document.getElementById("screen").contains(a) ? a.id : null);
+  var bar = document.getElementById("simbar");
+  var keepSim = a && bar.contains(a) ? a.textContent : null;
+  var screen = document.getElementById("screen");
+  var dark = S.role === "passenger" && S.p.screen === "offers";
+  screen.className = "screen" + (dark ? " dark" : "");
+  var html = S.role === "passenger" ? renderPassenger() : renderDriver();
+  var mm = S.role === "passenger" ? MAPMODE[S.p.screen] : null;
+  var phone = document.getElementById("phone"), mapui = document.getElementById("mapui");
+  phone.classList.toggle("has-map", !!mm); phone.classList.toggle("dim-map", dark);
+  if (!mm) phone.classList.remove("sheet-up");
+  mapui.innerHTML = "";
+  if (mm) {
+    screen.innerHTML = '<div class="mspace" style="height:' + mm.h + 'px"></div><div class="msheet">' + html + "</div>";
+    mapui.innerHTML = mapLayer(mm);
+    // the screen's back button floats on the map, as in the app
+    var bk = screen.querySelector(".hdr .back");
+    if (bk) { bk.className = "fbtn"; bk.style.left = "12px"; bk.style.top = "58px"; mapui.appendChild(bk); }
+  } else screen.innerHTML = html;
+  bar.innerHTML = "";
+  screen.querySelectorAll(".sim").forEach(function (s) {
+    s.querySelectorAll(".btns > button").forEach(function (b) { bar.appendChild(b); });
+    s.remove();
+  });
+  if (!bar.children.length) bar.innerHTML = '<span class="none">No events to simulate on this screen.</span>';
+  if (keep) { var el = document.getElementById(keep); if (el) el.focus({ preventScroll: true }); }
+  else if (keepSim) { [].forEach.call(bar.querySelectorAll("button"), function (b) { if (b.textContent === keepSim) b.focus({ preventScroll: true }); }); }
+  updateFlow();
+}
+function goScreen(s) {
+  clearTimers();
+  S.p.screen = s; render();
+  var h = document.querySelector("#screen h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  document.getElementById("screen").scrollTop = 0;
+}
+function sim(btns) { return '<div class="sim"><div class="t">Prototype: simulate</div><div class="btns">' + btns + "</div></div>"; }
+
+// =====================================================
+// PASSENGER
+// =====================================================
+// ---- v10: map layer for screens that sit on the map in the real app ----
+// h = map height above the sheet (screen starts under the 54 px status bar)
+var ROUTE = [[70, 336], [150, 311], [232, 286], [262, 277], [300, 266], [345, 253]];
+var MAPMODE = {
+  home:    { h: 250, ui: "home" },
+  order:   { h: 250, ui: "route", off: -52 },
+  forming: { h: 190, ui: "route", off: -129 },
+  nopod:   { h: 190, ui: "route", off: -129 },
+  review:  { h: 170, ui: "route", off: -144 },
+  left:    { h: 190, ui: "plain", off: -129 },
+  coming:  { h: 210, ui: "ride", off: -159 },
+  trip:    { h: 210, ui: "ride", off: -159 }
+};
+function mapLayer(mm) {
+  var H = mm.h + 54, h = "";
+  if (mm.ui === "home") {
+    h += '<button class="fbtn" style="left:12px;top:58px" aria-label="Menu" onclick="notBuilt()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>';
+    h += '<button class="fbtn" style="right:12px;top:' + (H - 64) + 'px" aria-label="Find me" onclick="toast(\'Prototype: map is a static picture.\')"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4L4 11l7 2 2 7z"/></svg></button>';
+    h += '<span class="mpin" style="left:50%;top:' + Math.round(H * 0.62) + 'px">' + icon("users") + "</span>";
+  }
+  // Route follows streets on the map picture: Rua Visconde do Rio Branco, Praca Tiradentes, Rua da Carioca.
+  // Points are in map-image pixels (375 px wide), scaled to the 390 px screen and shifted with the map.
+  var off = mm.off || 0, K = 390 / 375;
+  document.getElementById("map").style.backgroundPosition = "center " + off + "px";
+  if (mm.ui === "route" || mm.ui === "ride") {
+    var pts = ROUTE.map(function (q) { return [Math.round(q[0] * K), Math.round(q[1] * K + off)]; });
+    var a = pts[0], b = pts[pts.length - 1];
+    h += '<svg class="mroute" height="' + H + '" viewBox="0 0 390 ' + H + '" aria-hidden="true"><polyline points="' + pts.map(function (q) { return q.join(","); }).join(" ") + '" fill="none" stroke="#181818" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    h += '<span class="mpin" style="left:' + a[0] + "px;top:" + (a[1] - 8) + 'px">' + icon("users") + "</span>";
+    h += '<span class="mpin" style="left:' + b[0] + "px;top:" + (b[1] - 8) + 'px">' + icon("flag") + "</span>";
+  }
+  if (mm.ui === "route" && S.p.screen === "order") {
+    h += '<div class="routecard"><div class="rr">' + icon("users") + '<span class="grow">Blue Area, Islamabad</span><span class="tag">Pickup</span></div>' +
+      '<div class="rr">' + icon("flag") + '<span class="grow">Saddar, Rawalpindi <span class="muted">~35 min</span></span>' + icon("plus") + "</div></div>";
+  }
+  if (mm.ui === "ride") {
+    h += '<button class="mpill blue" style="left:12px;top:' + (H - 60) + 'px" onclick="toast(\'Prototype: the driver sees your pickup point.\')">' + icon("pin") + "Driver sees your location</button>";
+    h += '<button class="mpill blue" style="right:12px;top:' + (H - 60) + 'px" onclick="toast(\'Prototype: safety tools open here.\')">' + icon("shield") + "Safety</button>";
+  }
+  return h;
+}
+
+function renderPassenger() {
+  var P = { home: pHome, order: pOrder, forming: pForming, nopod: pNoPod, offers: pOffers, review: pReview, left: pLeft,
+            coming: pComing, trip: pTrip, rate: pRate, circle: pCircle, circledone: pCircleDone };
+  return (P[S.p.screen] || pHome)();
+}
+// Restart timers for the screen we return to from the driver view
+function rearm() {
+  var p = S.p;
+  if (p.screen === "forming") scheduleJoin(1200);
+  if (p.screen === "offers") armOffers();
+  if (p.screen === "review" && p.review) armReview();
+}
+
+// ---- Home (Super App) ----
+function pHome() {
+  // Real "Where to" sheet: services carousel, DestinationButton, recent places. Pool joins the carousel and the commute cell.
+  var h = '<div class="svc" role="group" aria-label="Services">' +
+    svcCard("ride", "Ride", "car-white", false) + svcCard("pool", "Pool", "car-white", true) + svcCard("city", "Intercity", "svc-intercity") +
+    svcCard("courier", "Delivery", "svc-delivery") + svcCard("cargo", "Cargo", "svc-cargo") + "</div>";
+  h += '<button class="dest" id="whereBtn" onclick="openOrder()">' + icon("search") + '<span class="grow"><b>Where to?</b><small>And for how much?</small></span><img src="assets/car-white.png" alt=""></button>';
+  h += '<button class="icell" id="recentBtn" onclick="openOrder()">' + icon("users") + '<span class="grow"><b>Saddar, Rawalpindi<span class="newtag">Pool</span></b><small>Your commute from Blue Area · weekdays 08:30</small></span><span class="km">14 km</span></button>';
+  h += '<button class="icell" onclick="notBuilt()">' + icon("clock") + '<span class="grow"><b>Centaurus Mall</b><small>Jinnah Avenue, Islamabad</small></span><span class="km">3,1 km</span></button>';
+  h += '<button class="icell" onclick="notBuilt()">' + icon("pin") + '<span class="grow"><b>Islamabad International Airport</b><small>Fateh Jang Road</small></span><span class="km">26 km</span></button>';
+  return h;
+}
+function svcCard(id, label, img, hot) {
+  return '<button class="svcc" id="tile-' + id + '" aria-current="' + (id === "pool") + '" onclick="' + (hot ? "openOrder()" : "notBuilt()") + '">' +
+    (hot ? '<span class="newtag">NEW</span>' : "") + "<span>" + label + '</span><img src="assets/' + img + '.png" alt=""></button>';
+}
+function tile(id, ic, label, hot) {
+  return '<button class="tile' + (hot ? " hot" : "") + '" id="tile-' + id + '" onclick="' + (hot ? "openOrder()" : "notBuilt()") + '">' + (hot ? '<span class="newtag">NEW</span>' : "") +
+    '<span class="ti">' + icon(ic) + "</span>" + label + "</button>";
+}
+function notBuilt() { toast("Prototype: only Pool is built. Other services are the existing inDrive app."); }
+function openOrder() { S.p.ride = "pool"; goScreen("order"); if (!S.p.seenExplainer) { S.p.seenExplainer = true; explainer(); } }
+function explainer() {
+  sheet("How Pool works",
+    '<ol class="stops" style="margin-top:12px">' +
+    '<li><span class="n">1</span><span>Set the most you will pay for one seat. Solo is ' + fmt(SOLO) + ", the suggested seat is " + fmt(SUGGEST) + ".</span></li>" +
+    '<li><span class="n">2</span><span>We group you with up to 2 people going your way. Your seat price drops as each one joins.</span></li>' +
+    '<li><span class="n">3</span><span>You see your co-riders and the driver before your seat is final. Leaving before then is free.</span></li>' +
+    '<li><span class="n">4</span><span>Pay the driver your share in cash.</span></li></ol>' +
+    '<button class="btn" onclick="closeSheet()">Got it</button>');
+}
+
+// ---- CUJ 1: Order, Pool option with seat price ----
+function pOrder() {
+  // Real "Order types" sheet: tariff cells; the selected one holds the price stepper. Pool is a tariff next to Economy.
+  var p = S.p;
+  var h = '<div class="hdr sr-hdr"><button class="back" id="orderBack" aria-label="Back to home" onclick="goScreen(\'home\')">' + icon("back") + "</button><h1 class=\"sr\">Choose a ride</h1></div>";
+  h += '<div class="tariffs" role="radiogroup" aria-label="Ride options">' +
+    tariff("pool", "car-white", "Pool", icon("users", "sm") + " up to 3 riders · seat price", null) +
+    tariff("economy", "car-white", "Economy", icon("users", "sm") + " 4 · 5 min", SOLO) +
+    tariff("comfort", "car-grey", "Comfort", icon("users", "sm") + " 4 · 6 min · newer cars", 1550) + "</div>";
+  h += '<div class="fcont">';
+  if (p.ride === "pool") {
+    h += '<div class="fcell">' + icon(p.idVerified ? "shield" : "lock") + '<span class="grow">Women-only pod<small>' + (p.idVerified ? "Only ID-verified women ride with you" : "Verify your ID to turn this on") + "</small></span>" +
+      '<button class="switch" id="chipWO" role="switch" aria-checked="' + p.womenOnly + '" aria-label="Women-only pod" onclick="toggleWO()"></button></div>';
+    h += '<div class="bgroup"><button class="sq" aria-label="Payment: cash" onclick="toast(\'Pool is cash only: pay the driver your share.\')">' + icon("cash") + '</button>' +
+      '<button class="btn" id="bookBtn" onclick="book()">Book shared seat</button>' +
+      '<button class="sq" id="chipPrefs" aria-label="Pool preferences" onclick="openPrefs()">' + icon("sliders") + "</button></div>";
+    h += '<p class="fnote">Up to ' + fmt(p.bid) + " for your seat. Pay the driver your share in cash.</p>";
+  } else {
+    h += '<div class="bgroup"><button class="sq" aria-label="Payment: cash" onclick="notBuilt()">' + icon("cash") + '</button><button class="btn" onclick="notBuilt()">Find drivers</button><button class="sq" aria-label="Ride options" onclick="notBuilt()">' + icon("sliders") + "</button></div>";
+  }
+  h += "</div>";
+  h += sim('<button onclick="simSwitchWO()">Switch women-only</button><button onclick="simVerify()">' + (p.idVerified ? "Ayesha not ID verified" : "Ayesha ID verified") + "</button>");
+  return h;
+}
+function tariff(id, img, name, desc, price) {
+  var on = S.p.ride === id;
+  return '<div class="tbox' + (on ? " on" : "") + '"><button class="tariff" role="radio" aria-checked="' + on + '" id="opt-' + id + '" onclick="S.p.ride=\'' + id + '\';render()">' +
+    '<img src="assets/' + img + '.png" alt=""><span class="grow"><span class="tn">' + name + (id === "pool" ? '<span class="newtag inline">NEW</span>' : "") + '</span><span class="td">' + desc + "</span>" +
+    (id === "pool" && !on ? '<span class="td">From ' + fmt(FLOOR) + " a seat</span>" : "") + "</span>" +
+    '<span class="tp">' + (price === null ? fmt(S.p.bid) : fmt(price)) + "</span></button>" + (on && id === "pool" ? poolBox() : "") + "</div>";
+}
+function bidLabel(b) {
+  if (b === SUGGEST) return ["ok", "Recommended seat price"];
+  if (b > SUGGEST) return ["ok", "Above recommended, faster to match"];
+  return ["low", "Low price, slower to match"];
+}
+function poolBox() {
+  var p = S.p, b = p.bid, l = bidLabel(b);
+  var h = '<div class="poolbox"><div class="between"><span class="small" id="bidLbl">Your max for one seat</span><span class="bidlbl ' + l[0] + '">' + l[1] + "</span></div>";
+  h += '<div class="stepper3"><button id="bidMinus" aria-label="Lower seat price by PKR 30" ' + (b <= FLOOR ? "disabled" : "") + ' onclick="setBid(-30)">' + icon("minus") + "</button>" +
+    '<div class="v"><div class="price" aria-live="polite" aria-describedby="bidLbl">' + fmt(b) + "</div></div>" +
+    '<button id="bidPlus" aria-label="Raise seat price by PKR 30" ' + (b >= SOLO ? "disabled" : "") + ' onclick="setBid(30)">' + icon("plus") + "</button></div>";
+  h += '<div class="small muted center" style="margin-top:6px">Solo <s>' + fmt(SOLO) + "</s> · Suggested " + fmt(SUGGEST) + "</div>";
+  if (b <= FLOOR) h += '<p class="small" style="color:var(--amber-ink);margin:8px 0 0">' + fmt(FLOOR) + " is the lowest seat price, half the solo fare.</p>";
+  if (b >= SOLO) h += '<p class="small" style="color:var(--amber-ink);margin:8px 0 0">A seat cannot cost more than a solo ride, ' + fmt(SOLO) + ".</p>";
+  if (b < SUGGEST) h += '<div class="alert warn mt8" style="margin-bottom:0">' + icon("alert") + '<div class="grow">At this price you need a co-rider who bids more than you to form a pod of 2.</div></div>';
+  if (b !== SUGGEST) h += '<button class="linkbtn" id="useRec" style="margin-top:2px" onclick="S.p.bid=SUGGEST;render(\'bidPlus\')">Use recommended ' + fmt(SUGGEST) + "</button>";
+  h += '<div class="poolmeta" role="group" aria-label="Pool options"><button id="chipLeave" onclick="openPrefs()">' + icon("clock") + "Leave " + p.leave + '</button><button id="chipMax" onclick="openPrefs()">+' + p.maxAdd + " min max detour</button></div>";
+  return h + "</div>";
+}
+function setBid(d) { S.p.bid = Math.max(FLOOR, Math.min(SOLO, S.p.bid + d)); render(); }
+function toggleWO() {
+  var p = S.p;
+  if (!p.idVerified) { verifySheet(); return; }
+  p.womenOnly = !p.womenOnly;
+  render(); refreshPrefs();
+  toast(p.womenOnly ? "Women-only on. You are matched only with ID-verified women." : "Women-only off. You may be matched with men, and you see who before your seat is final.");
+}
+function verifySheet() {
+  sheet("Verify your ID to ride in women-only pods",
+    '<p class="sub">Women-only pods need every rider to be an ID-verified woman, because men have booked rides under women\'s accounts. Your account is phone verified. You can still book a mixed pod and see every co-rider before your seat is final.</p>' +
+    '<button class="btn" onclick="S.p.idVerified=true;closeSheet();render();toast(\'Prototype: ID check mocked. You are now ID verified.\')">Verify my ID (mocked)</button>' +
+    '<button class="btn ghost" onclick="closeSheet()">Book a mixed pod</button>');
+}
+function simVerify() { var p = S.p; p.idVerified = !p.idVerified; if (!p.idVerified) p.womenOnly = false; render(); toast(p.idVerified ? "Ayesha is ID verified." : "Ayesha is phone verified only. Women-only is locked."); }
+function simSwitchWO() {
+  var p = S.p;
+  if (!p.idVerified) p.idVerified = true;
+  p.womenOnly = !p.womenOnly;
+  if (p.screen === "forming" || p.screen === "nopod") { startForming(); }
+  else render();
+  toast("Women-only " + (p.womenOnly ? "on" : "off") + ".");
+}
+
+// ---- Preferences sheet ----
+function swRow(id, title, desc, on, fn, opts) {
+  opts = opts || {};
+  return '<div class="swrow"><div class="grow"><b id="' + id + 'L">' + title + '</b><span class="small" id="' + id + 'D">' + desc + "</span></div>" +
+    '<button class="switch' + (opts.pink ? " pink" : "") + '" id="' + id + '" role="switch" aria-checked="' + on + '" aria-labelledby="' + id + 'L" aria-describedby="' + id + 'D" ' +
+    (opts.disabled ? "disabled" : "") + ' onclick="' + fn + '"></button></div>';
+}
+function prefsInner() {
+  var p = S.p;
+  var h = '<div style="margin-top:8px">';
+  h += swRow("swWO", "Women-only pod", p.idVerified ? "Ride only with ID-verified women" : "Verify your ID to ride in women-only pods", p.womenOnly, "toggleWO()", { pink: true, disabled: !p.idVerified });
+  h += swRow("swWD", "Woman driver if available", "Women drivers are shown first", p.womanDriver, "setPref('womanDriver')");
+  h += swRow("swAmmi", "Share every trip with Ammi", "Live location and a safe-arrival alert", p.ammi, "setPref('ammi')");
+  h += swRow("swLast", "Don't drop me off last", "When drop-offs are in the same place, you go first", p.notLast, "setPref('notLast')");
+  h += "</div>";
+  h += '<div class="group-h mt12">' + icon("clock") + "Leave at</div><div class=\"chips\">" + ["08:00", "08:15", "08:30", "08:45"].map(function (t) {
+    return '<button id="lv-' + t.replace(":", "") + '" aria-pressed="' + (p.leave === t) + '" onclick="setLeave(\'' + t + '\')">' + t + "</button>";
+  }).join("") + "</div>";
+  h += '<div class="group-h mt12">' + icon("users") + "Max extra time for pickups</div><div class=\"chips\">" + [5, 7, 10].map(function (m) {
+    return '<button id="mx-' + m + '" aria-pressed="' + (p.maxAdd === m) + '" onclick="setMax(' + m + ')">+' + m + " min</button>";
+  }).join("") + "</div>";
+  h += '<p class="small muted" style="margin:12px 0 0;line-height:1.45">Women-only changes who rides in the back with you. Your driver is most likely a man; you see him before your seat is final.</p>';
+  h += '<button class="btn" onclick="closeSheet()">Done</button>';
+  return h;
+}
+function openPrefs() { sheet("Pool preferences", '<div id="prefsBody">' + prefsInner() + "</div>"); updateFlow(); }
+function refreshPrefs() {
+  var b = document.getElementById("prefsBody"); if (!b) return;
+  var a = document.activeElement, id = a && a.id;
+  b.innerHTML = prefsInner();
+  if (id) { var el = document.getElementById(id); if (el) el.focus(); }
+}
+function setPref(k) { S.p[k] = !S.p[k]; refreshPrefs(); render(); }
+function setLeave(t) { S.p.leave = t; refreshPrefs(); render(); }
+function setMax(m) { S.p.maxAdd = m; refreshPrefs(); render(); }
+
+// ---- CUJ 2: Pod forming with Fair Split ----
+function book() { closeSheet(); startForming(); }
+function startForming() {
+  var p = S.p;
+  p.dropped = []; p.target = match(); p.joined = 0; p.note = null; p.chosen = null; p.countered = false;
+  goScreen("forming");
+  scheduleJoin(1600);
+}
+function scheduleJoin(ms) {
+  var p = S.p;
+  if (p.joined < p.target.length) later("join", ms, joinNext);
+  else if (!p.target.length) later("nopod", 2600, function () { goScreen("nopod"); });
+}
+function joinNext() {
+  var p = S.p;
+  if (p.joined >= p.target.length) { toast("No more riders fit your settings. Your pod is complete."); return; }
+  var before = curShare();
+  p.joined++;
+  var c = p.target[p.joined - 1], after = curShare();
+  var more = p.joined < p.target.length;
+  if (after && before) p.note = { t: c.name + " joined. Your seat: " + fmt(after) + " (was " + fmt(before) + "). Solo: " + fmt(SOLO) + "." };
+  else if (after) p.note = { t: c.name + " joined. Your seat: " + fmt(after) + ". " + (more ? "If one more joins, your seat drops." : "Solo: " + fmt(SOLO) + ".") };
+  else p.note = { t: c.name + " joined. Bids do not cover the pod fare yet, so the pod waits for one more rider.", wait: true };
+  render();
+  push(esc(c.name) + " joined your pod", after ? "Your seat: " + fmt(after) + ". Solo: " + fmt(SOLO) + "." : "Waiting for one more rider.");
+  scheduleJoin(2600);
+}
+function meterHtml(list) {
+  var p = S.p, n = list.length + 1;
+  var h = '<div class="meter">';
+  if (n === 1) {
+    h += '<div class="cap">Your max for a seat</div><div class="big">' + fmt(p.bid) + '</div><div class="small muted">Solo <s>' + fmt(SOLO) + "</s> · your seat drops as riders join</div>";
+  } else {
+    var fx = F(n), sb = sumB(list);
+    if (sb < fx) {
+      h += '<div class="cap">Pod fare ' + fmt(fx) + '</div><div class="big">' + fmt(p.bid) + '</div><div class="small muted">Your max. Bids cover ' + fmt(sb) + " of " + fmt(fx) + ".</div>";
+    } else {
+      var sh = shareOf(p.bid, fx, sb), save = SOLO - sh;
+      h += '<div class="cap">Your seat · pod of ' + n + " · pod fare " + fmt(fx) + '</div><div class="big">' + fmt(sh) + '</div><div><s>' + fmt(SOLO) + '</s><span class="save">Save ' + fmt(save) + " (" + Math.round(save / SOLO * 100) + "%)</span></div>";
+    }
+  }
+  h += "</div>";
+  if (p.note) h += '<div class="splitline' + (p.note.wait ? " wait" : "") + '" role="status">' + esc(p.note.t) + "</div>";
+  return h;
+}
+function pForming() {
+  var p = S.p, c = co(), T = podT(c), formed = c.length > 0 && p.joined === p.target.length;
+  var going = goingYourWay();
+  var h = '<div class="hdr"><button class="back" id="formBack" aria-label="Back to order, keep your settings" onclick="backToOrder()">' + icon("back") + '</button><div><h1>Your pod for ' + hhmm(T) + '</h1><div class="sub">Matching closes at ' + hhmm(T - 15) + " · Blue Area to Saddar</div></div></div>";
+  h += '<div class="goingstrip">' + stackAv(going.slice(0, 4)) + "<span>" + plural(going.length, "rider") + (going.length === 1 ? " is" : " are") + " going your way at " + p.leave + "</span></div>";
+  h += '<div class="card"><div class="between"><span class="group-h">' + icon("users") + "Seats filled</span>" + (podWO(c) ? '<span class="badge wo">' + icon("shield") + "Women-only pod</span>" : '<span class="badge">Mixed pod</span>') + "</div>";
+  h += '<div class="segs" aria-hidden="true" style="margin-top:10px"><i class="on"></i><i class="' + (c.length >= 1 ? "on" : "") + '"></i><i class="' + (c.length >= 2 ? "on" : "") + '"></i></div>';
+  h += '<div class="sr">' + (c.length + 1) + " of 3 seats filled</div>";
+  h += meterHtml(c) + "</div>";
+  h += '<div class="card"><div class="group-h" style="margin-bottom:10px">' + icon("car") + "Who is in the car</div>" + podSeats(c, formed);
+  h += c.length ? '<ul class="people">' + c.map(function (x, i) { return personRow(x, i === c.length - 1 && !formed); }).join("") + "</ul>" : '<p class="small muted" style="margin:10px 0 0">Looking for riders going your way.</p>';
+  h += PRIVACY + "</div>";
+  if (formed) {
+    h += '<div class="dock"><button class="btn core" id="sendBtn" onclick="openOffers()">Send pod to drivers</button><div class="small muted center" style="margin-top:8px">Matching closes at ' + hhmm(T - 15) + ". Prototype: skip ahead.</div>" +
+      '<button class="linkbtn" onclick="leavePod()">Leave pod</button></div>';
+  } else {
+    h += '<div class="dock"><button class="btn core" disabled>Finding co-riders</button><button class="linkbtn" onclick="leavePod()">Leave pod</button></div>';
+  }
+  h += sim('<button onclick="joinNext()">Next rider joins</button><button onclick="formingDrop()">Co-rider drops out</button><button onclick="simNoPod()">No pod found</button><button onclick="simSwitchWO()">Switch women-only</button>');
+  return h;
+}
+function formingDrop() {
+  var p = S.p, c = co();
+  if (!c.length) { toast("No co-rider has joined yet."); return; }
+  var gone = c[c.length - 1], remaining = c.slice(0, -1);
+  p.dropped.push(gone.id);
+  var t = match();
+  var keepAll = remaining.every(function (r) { return t.indexOf(r) >= 0; });
+  if (remaining.length && keepAll) { p.target = remaining.concat(t.filter(function (x) { return remaining.indexOf(x) < 0; })); }
+  else if (remaining.length && podValid(remaining)) { p.target = remaining; }
+  else { p.target = t; remaining = []; }
+  p.joined = remaining.length;
+  var sh = curShare();
+  p.note = { t: "A rider left. " + (sh ? "Your seat: " + fmt(sh) + "." : "Looking for co-riders again."), wait: !sh };
+  clearTimers(); render(); scheduleJoin(2600);
+  push("A rider left your pod", sh ? "Your seat: " + fmt(sh) + "." : "We are looking for co-riders again.");
+}
+function simNoPod() { S.p.noSupply = true; startForming(); }
+function backToOrder() { clearTimers(); goScreen("order"); toast("You left the pod. Your seat price and settings are kept."); }
+function cancelRequest() { clearTimers(); goScreen("home"); toast("Request cancelled. You left the pod. No charge."); }
+function leavePod() { goScreen("home"); toast("You left the pod. No charge."); }
+
+// ---- No pod yet ----
+function pNoPod() {
+  var p = S.p;
+  var h = '<div class="hdr"><button class="back" aria-label="Back to order" onclick="goScreen(\'order\')">' + icon("back") + "</button><h1>No pod yet</h1></div>";
+  h += '<div class="card"><p style="margin:0;font-weight:700;font-size:17px">' + (p.womenOnly ? "No ID-verified women are going your way at " + p.leave + "." : "Nobody going your way at " + p.leave + " fits your settings yet.") + "</p>";
+  h += '<p class="small muted" style="margin:6px 0 0">Your limits: +' + p.maxAdd + " min for pickups, up to " + fmt(p.bid) + " for your seat." + (p.womenOnly ? " We never move you into a mixed pod without asking." : "") + "</p>";
+  if (p.maxAdd < 10) h += '<button class="btn" id="allow10" onclick="S.p.maxAdd=10;startForming()">Allow up to 10 min</button>';
+  if (p.womenOnly) h += '<button class="btn ghost" id="allowAny" onclick="S.p.womenOnly=false;startForming()">Allow any co-rider</button>';
+  h += '<button class="btn dark" id="rideSolo" onclick="rideSolo()">Ride solo for ' + fmt(SOLO) + "</button>";
+  h += '<button class="linkbtn" onclick="goScreen(\'order\')">Change seat price or time</button></div>';
+  h += sim('<button onclick="S.p.noSupply=false;startForming()">Restore sample riders</button>');
+  return h;
+}
+function rideSolo() { goScreen("home"); toast("Prototype: books a solo inDrive ride for " + fmt(SOLO) + "."); }
+
+// ---- Driver offers (inDrive offer style) ----
+function openOffers() {
+  var p = S.p, n = co().length + 1, fx = F(n), now = Date.now();
+  p.offers = DRV.map(function (d) { return { d: d, fare: Math.round(fx * (1 + d.pct)), pct: d.pct, kind: d.pct ? "counter" : "pod", dl: now + 15000, expired: false }; });
+  if (p.womanDriver) p.offers.sort(function (a, b) { return (a.d.g === "w" ? 0 : 1) - (b.d.g === "w" ? 0 : 1); });
+  p.countered = false;
+  goScreen("offers");
+  armOffers();
+}
+function armOffers() {
+  S.p.offers.forEach(function (o) {
+    if (!o.expired) later("o" + o.d.id, Math.max(0, o.dl - Date.now()), function () { o.expired = true; render(); });
+  });
+}
+function pOffers() {
+  var p = S.p, c = co(), n = c.length + 1, fx = F(n), T = podT(c);
+  var h = '<button class="cancelreq" id="cancelReq" onclick="cancelRequest()">' + icon("close") + "Cancel request</button>";
+  h += '<div class="hdr"><button class="back" aria-label="Back to your pod" onclick="goScreen(\'forming\')">' + icon("back") + '</button><div><h1>Choose a driver</h1><div class="sub">Pod of ' + n + " · pod fare " + fmt(fx) + " · " + hhmm(T) + "</div></div></div>";
+  h += '<div class="goingstrip">' + stackAv([meObj()].concat(c)) + "<span>You, " + esc(nameList(c.map(function (x) { return x.name; }))) + (podWO(c) ? ' <span class="badge wo">Women-only pod</span>' : "") + "</span></div>";
+  h += '<p class="dnote">Pick a driver before the button fills. You see the whole pod and the driver before your seat is final.</p>';
+  var live = p.offers.filter(function (o) { return !o.expired; });
+  p.offers.forEach(function (o, i) { h += offerCard(o, i, c); });
+  if (!live.length) {
+    h += '<div class="ocard"><p style="margin:0 0 4px;font-weight:700;font-size:17px">No driver took the pod yet</p><p class="small muted" style="margin:0">The pod goes to the next drivers nearby.</p><button class="btn" id="askAgain" onclick="openOffers()">Ask drivers again</button></div>';
+  }
+  h += sim('<button onclick="simCounter20()">Driver counters +20%</button>');
+  return h;
+}
+function offerCard(o, i, c) {
+  var p = S.p, d = o.d, sh = shareOf(p.bid, o.fare, sumB(c)), over = sh > p.bid;
+  var h = '<div class="ocard' + (o.expired ? " expired" : "") + '" id="oc-' + d.id + '"><div class="between"><div><div class="price">' + fmt(o.fare) + '</div><div class="small muted">' +
+    (o.kind === "pod" ? "The pod fare" : "+" + Math.round(o.pct * 100) + "% on the pod fare of " + fmt(F(c.length + 1))) + '</div></div><div class="pricecol"><span class="tag ' + o.kind + '">' +
+    (o.kind === "pod" ? "Pod fare" : "Counter-offer") + '</span><div class="small muted mt8">' + d.eta + " min away</div></div></div>";
+  h += '<div class="yourshare' + (over ? " over" : "") + '">Your share <b>' + fmt(sh) + "</b>" + (over ? ". Above your max of " + fmt(p.bid) + ", so you confirm it next." : ", within your max of " + fmt(p.bid) + ".") + "</div>";
+  h += driverRow(d);
+  if (o.expired) h += '<p class="small muted" style="margin:10px 0 0">Offer expired</p>';
+  else {
+    var pct = Math.min(100, Math.max(0, 100 - (o.dl - Date.now()) / 150));
+    h += '<div class="row"><button class="btn ghost sm" id="dec-' + d.id + '" onclick="declineOffer(' + i + ')">Decline</button><button class="btn sm acc" id="acc-' + d.id + '" data-dl="' + o.dl + '" data-tot="15000" style="--p:' + pct + '%" aria-label="Accept ' + esc(d.name) + ", your share " + fmt(sh) + '" onclick="acceptOffer(' + i + ')">Accept</button></div>';
+  }
+  return h + "</div>";
+}
+function declineOffer(i) { var o = S.p.offers[i]; clearTimeout(TM["o" + o.d.id]); S.p.offers.splice(i, 1); render(); }
+function simCounter20() {
+  var p = S.p, o = p.offers.filter(function (x) { return x.d.id === "imran"; })[0];
+  if (!o) { toast("Imran's offer is gone. Restart the offers to try again."); return; }
+  if (p.countered) { toast("Imran already countered once. One counter per pod."); return; }
+  var c = co(), fx = F(c.length + 1);
+  o.pct = CAP; o.fare = Math.round(fx * (1 + CAP)); o.kind = "counter"; o.dl = Date.now() + 15000; o.expired = false;
+  p.countered = true; armOffers(); render();
+  push("Imran sent a counter-offer", "Pod fare " + fmt(o.fare) + " (+20%). Your share " + fmt(shareOf(p.bid, o.fare, sumB(c))) + ".");
+}
+function acceptOffer(i) {
+  var o = S.p.offers[i];
+  S.p.chosen = { d: o.d, fare: o.fare, pct: o.pct };
+  S.p.lastConfirmed = S.p.bid;
+  enterReview(null);
+}
+
+// ---- CUJ 4: Review the pod, driver included, before the seat is final ----
+function myShare() { return shareOf(S.p.bid, S.p.chosen.fare, sumB(co())); }
+function enterReview(note) {
+  var p = S.p, sh = myShare(), now = Date.now();
+  var re = sh > (p.lastConfirmed || p.bid);
+  p.review = { dl: now + 120000, re: re ? now + 60000 : null, note: note };
+  goScreen("review");
+  armReview();
+}
+function armReview() {
+  var r = S.p.review;
+  if (r.re) later("review", Math.max(0, r.re - Date.now()), function () { goScreen("left"); });
+  else later("review", Math.max(0, r.dl - Date.now()), keepSeat);
+}
+function pReview() {
+  var p = S.p, c = co(), d = p.chosen.d, r = p.review, sh = myShare(), st = buildStops(c);
+  var h = '<div class="hdr"><button class="back" aria-label="Back to driver offers" onclick="openOffers()">' + icon("back") + '</button><div><h1>Check your pod</h1><div class="sub">Seat final in ' + cd(r.dl) + ". Leaving before then is free.</div></div></div>";
+  if (r.note) h += '<div class="alert info" role="status">' + icon("users") + '<div class="grow">' + esc(r.note) + "</div></div>";
+  if (r.re) {
+    var why = p.lastConfirmed > p.bid ? "Your seat: " + fmt(sh) + " (you last confirmed " + fmt(p.lastConfirmed) + ")." :
+      p.chosen.pct ? d.name + " asked " + fmt(p.chosen.fare) + ". Your seat: " + fmt(sh) + " (your max was " + fmt(p.bid) + ")." : "Your seat: " + fmt(sh) + " (your max was " + fmt(p.bid) + ").";
+    h += '<div class="alert warn" role="alert">' + icon("alert") + '<div class="grow"><b>Confirm the new price.</b> ' + why + " Confirm within " + cd(r.re) + " or your seat is released.</div></div>";
+  }
+  h += '<div class="card"><div class="small muted">Your seat</div><div class="between" style="align-items:baseline"><div class="price" style="font-size: 32px;line-height:40px">' + fmt(sh) + '</div><div class="small muted">Solo <s>' + fmt(SOLO) + "</s></div></div>" +
+    '<div class="cash">' + icon("cash") + "Pay the driver your share in cash at drop-off.</div></div>";
+  h += '<div class="card"><div class="group-h" style="margin-bottom:10px">' + icon("car") + "Your driver</div>" + driverRow(d) + "</div>";
+  h += '<div class="card"><div class="between" style="margin-bottom:10px"><span class="group-h">' + icon("users") + "Who is in the car</span>" + (podWO(c) ? '<span class="badge wo">' + icon("shield") + "Women-only pod</span>" : '<span class="badge">Mixed pod</span>') + "</div>" +
+    podSeats(c, true) + '<ul class="people">' + c.map(function (x) { return personRow(x); }).join("") + "</ul>" + PRIVACY + "</div>";
+  h += routeCard(st.stops, "Pickups and drop-offs");
+  if (mins(p.leave) > st.T) h += '<div class="alert neutral">' + icon("clock") + '<div class="grow">Pickup ' + hhmm(st.T) + ", " + (mins(p.leave) - st.T) + " minutes before your time.</div></div>";
+  var me = meObj();
+  h += '<div class="card"><div class="small muted" style="margin-bottom:6px">Your co-riders see you as</div><ul class="people">' + personRow(me) + "</ul></div>";
+  h += '<div class="dock">' + (r.re ? '<button class="btn core" id="confirmBtn" onclick="confirmHigher()">Confirm ' + fmt(sh) + "</button>" : '<button class="btn core" id="keepBtn" onclick="keepSeat()">Keep my seat</button>') +
+    '<button class="linkbtn" onclick="leavePod()">Leave pod, free</button></div>';
+  h += sim('<button onclick="reviewDrop()">Co-rider drops out</button>' + (r.re ? "" : '<button onclick="keepSeat()">Let the 2 minutes run out</button>'));
+  return h;
+}
+function confirmHigher() {
+  var p = S.p; p.lastConfirmed = myShare(); p.review.re = null;
+  render(); armReview(); toast("Confirmed " + fmt(p.lastConfirmed) + ".");
+}
+function reviewDrop() {
+  var p = S.p, c = co(), d = p.chosen.d;
+  if (!c.length) return;
+  var gone = c[c.length - 1];
+  p.dropped.push(gone.id); p.target = c.slice(0, -1); p.joined = p.target.length;
+  if (p.target.length < 1) {
+    push(esc(gone.name) + " left", "Fewer than 2 riders remain. The pod reopens.");
+    goScreen("nopod"); return;
+  }
+  p.chosen.fare = Math.round(F(p.target.length + 1) * (1 + p.chosen.pct));
+  var sh = myShare();
+  if (sh >= SOLO) { push("Pod re-priced", "Your seat would reach the solo fare."); goScreen("nopod"); return; }
+  push(esc(gone.name) + " left", "Pod re-priced to " + fmt(p.chosen.fare) + ". Your seat: " + fmt(sh) + ".");
+  enterReview(gone.name + " left. The pod is re-priced to " + fmt(p.chosen.fare) + " for " + (p.target.length + 1) + " riders and " + d.name + " accepted it.");
+}
+function pLeft() {
+  var h = '<div class="hdr"><h1>Your seat was released</h1></div>';
+  h += '<div class="card"><p class="small" style="margin:0">You did not confirm the new price within 60 seconds. Your co-riders see their re-priced shares. No charge.</p>' +
+    '<button class="btn dark" onclick="rideSolo()">Ride solo for ' + fmt(SOLO) + '</button><button class="btn ghost" onclick="goScreen(\'order\')">Book Pool again</button></div>';
+  return h;
+}
+
+// ---- Driver coming ----
+function newTrip() { return { stop: 1, mismatch: null, reports: [], arrived: false, id: "PL-" + (520000 + Math.floor(Math.random() * 9999)) }; }
+function keepSeat() {
+  var p = S.p, d = p.chosen.d;
+  p.lastConfirmed = myShare();
+  p.trip = newTrip();
+  goScreen("coming");
+  push(esc(d.name) + " is on the way", "Pickup at Blue Area at " + hhmm(podT(co())) + ". " + esc(d.color + " " + d.car) + ", " + esc(d.plate) + ".");
+}
+function safetyActions() {
+  var t = S.p.trip, sent = t.reports.some(function (r) { return r.kind === "extra"; });
+  return '<div class="actions"><button class="act" id="shareInfo" onclick="toast(\'Prototype: sends a trip link with the driver, plate and route.\')">' + icon("share") + "Share ride info</button>" +
+    '<button class="act sos" id="call15" onclick="toast(\'Prototype: this would dial 15 (Police).\')">' + icon("siren") + "Call 15 (Police)</button>" +
+    '<button class="act" id="extraBtn" ' + (sent ? "disabled" : "") + ' onclick="report(\'extra\')">' + icon("flag") + (sent ? "Reported" : "Someone else got in") + "</button></div>";
+}
+function pComing() {
+  var p = S.p, c = co(), d = p.chosen.d, t = p.trip, st = buildStops(c), sh = p.lastConfirmed;
+  var h = '<div class="hdr"><div><h1>' + esc(d.name) + ' is on the way</h1><div class="sub">Pickup at Blue Area ' + hhmm(st.T) + " · " + d.eta + " min away</div></div></div>";
+  if (t.mismatch) {
+    h += '<div class="alert danger" role="alert">' + icon("alert") + '<div class="grow"><h3>Don\'t get in.</h3>You reported: ' + esc(t.mismatch) + ". inDrive support has your report." +
+      '<button class="btn light" onclick="leavePodAfter()">Cancel and leave the pod</button><button class="btn clear" onclick="toast(\'Prototype: this would call inDrive support.\')">' + icon("phone") + "Call inDrive support</button></div></div>";
+  }
+  h += '<div class="card">' + driverRow(d, '<button class="iconbtn" id="callDrv" aria-label="Call ' + esc(d.name) + ', both numbers stay hidden" onclick="toast(\'Prototype: masked call. Neither of you sees the other number.\')">' + icon("phone") + "</button>");
+  h += '<div class="check"><span class="plate big">' + esc(d.plate) + '</span><div class="small muted mt8">' + esc(d.color + " " + d.car) + '</div><div class="q">Check the plate first, then share the code</div>' +
+    '<div class="pin" aria-label="Code to show the driver: ' + PIN.split("").join(" ") + '">' + PIN.split("").map(function (x) { return '<span aria-hidden="true">' + x + "</span>"; }).join("") + "</div>";
+  if (!t.mismatch) h += '<div class="q">Is this your car and driver?</div><div class="row"><button class="btn dark sm" id="yesIn" onclick="board()">' + icon("check") + "Yes, I'm in</button>" +
+    '<button class="btn outline-danger sm" id="mismatchBtn" onclick="report(\'car\')">Doesn\'t match</button></div>';
+  h += "</div></div>";
+  if (p.ammi) h += '<div class="alert info">' + icon("eye") + '<div class="grow">Ammi is following this trip live. She gets an alert when you arrive.</div></div>';
+  h += '<div class="card"><div class="between"><span class="group-h">' + icon("users") + "In the car with you</span>" + stackAv(c, d) + "</div>" +
+    '<ul class="people">' + c.map(function (x) { return personRow(x); }).join("") + "</ul>" + PRIVACY +
+    '<div class="cash">' + icon("cash") + "Pay the driver your share in cash: " + fmt(sh) + "</div></div>";
+  h += routeCard(st.stops, "Pickup order");
+  h += safetyActions();
+  h += '<button class="linkbtn" id="cancelRide" onclick="askCancel()">Cancel ride</button>';
+  h += sim('<button onclick="push(\'' + esc(d.name) + ' has arrived\', \'' + esc(d.color + " " + d.car) + ", " + esc(d.plate) + ' at Blue Area. Check the plate, then share your code.\')">Driver arrives</button><button onclick="board()">Start trip</button>');
+  return h;
+}
+function askCancel() {
+  sheet("Cancel this ride?", '<p class="sub">Your co-riders are told and their shares are re-priced. Anyone whose share rises confirms it again.</p>' +
+    '<button class="btn danger" onclick="closeSheet();leavePodAfter()">Cancel ride</button><button class="btn ghost" onclick="closeSheet()">Keep my ride</button>');
+}
+function leavePodAfter() { goScreen("home"); toast("Ride cancelled. Your co-riders have been told."); }
+function board() { S.p.trip.stop = 1; goScreen("trip"); toast("Have a good trip."); }
+
+function report(kind) {
+  var t = S.p.trip, opts, title, sub;
+  if (kind === "car") { title = "What doesn't match?"; sub = "Don't get in. Tell inDrive what is different."; opts = ["Different plate", "Different car", "Different driver", "Car and driver"]; }
+  else { title = "Someone else got in"; sub = "How many people are in the car who are not in your pod?"; opts = ["1 person", "2 people", "3 or more"]; }
+  window._rep = { kind: kind, ans: null };
+  var h = '<p class="sub">' + sub + '</p><div role="radiogroup" aria-labelledby="sheetTitle">' +
+    opts.map(function (x, k) { return '<button class="opt" role="radio" aria-checked="false" id="ro' + k + '" onclick="pickRep(' + k + ', \'' + x + '\')">' + x + "</button>"; }).join("") + "</div>";
+  h += '<p class="small muted mt8">Sent to inDrive support with the time and trip ' + t.id + ".</p>";
+  h += '<button class="btn" id="repSend" disabled onclick="sendRep()">Send report</button><button class="btn ghost" onclick="closeSheet()">Back</button>';
+  sheet(title, h);
+}
+function pickRep(k, x) {
+  window._rep.ans = x;
+  document.querySelectorAll(".opt").forEach(function (b) { b.setAttribute("aria-checked", "false"); });
+  document.getElementById("ro" + k).setAttribute("aria-checked", "true");
+  document.getElementById("repSend").disabled = false;
+}
+function sendRep() {
+  var r = window._rep, t = S.p.trip;
+  t.reports.push({ kind: r.kind, ans: r.ans });
+  if (r.kind === "car") t.mismatch = r.ans;
+  sheetOpener = null; closeSheet(); render();
+  var a = document.querySelector("#screen [role=alert] button") || document.getElementById("call15");
+  if (a) a.focus();
+  toast("Report sent to inDrive support.");
+}
+
+// ---- Trip ----
+function pTrip() {
+  var p = S.p, c = co(), d = p.chosen.d, t = p.trip, st = buildStops(c), sh = p.lastConfirmed;
+  var myDrop = st.stops.filter(function (s) { return s.kind === "drop" && s.me; })[0];
+  var myIdx = st.stops.indexOf(myDrop);
+  var next = st.stops[Math.min(t.stop, myIdx)];
+  var h = '<div class="hdr"><div><h1>On the way to Saddar</h1><div class="sub">You arrive about ' + myDrop.time + " · trip " + t.id + "</div></div></div>";
+  h += '<div class="card"><div class="between"><span class="small"><b>Next: ' + esc(next.loc) + "</b> " + (next.kind === "pick" ? "pickup" : "drop-off") + ", " + esc(next.who) + '</span><span class="small muted">' + next.time + "</span></div>" +
+    '<div class="progress" role="progressbar" aria-label="Trip progress" aria-valuemin="0" aria-valuemax="' + myIdx + '" aria-valuenow="' + Math.min(t.stop, myIdx) + '"><i style="width:' + Math.round(Math.min(t.stop, myIdx) / myIdx * 100) + '%"></i></div></div>';
+  h += '<div class="card"><div class="between" style="margin-bottom:10px"><span class="group-h">' + icon("users") + "In the car</span>" + stackAv([meObj()].concat(c), d) + "</div>" +
+    '<div class="small" style="margin-bottom:10px">' + esc(d.name) + " (driver), you, " + esc(nameList(c.map(function (x) { return x.name; }))) + "</div>" + podSeats(c, true) + "</div>";
+  h += '<div class="card"><div class="between" style="align-items:baseline"><div><div class="small muted">Your share</div><div class="price">' + fmt(sh) + '</div></div><div class="small muted">Solo <s>' + fmt(SOLO) + "</s></div></div>" +
+    '<div class="cash">' + icon("cash") + "Pay the driver your share in cash</div></div>";
+  h += routeCard(st.stops, "Stops", t.stop);
+  if (p.ammi) h += '<div class="alert info">' + icon("eye") + '<div class="grow">Ammi is following this trip live.</div></div>';
+  h += safetyActions();
+  h += '<div class="dock"><button class="btn core" id="arriveBtn" onclick="arrive()">Arrived at Saddar</button><div class="fnote">Prototype: in the app the trip ends when the driver drops you off.</div></div>';
+  h += sim('<button onclick="nextStop()">Next stop</button><button onclick="arrive()">Arrive at Saddar</button>');
+  return h;
+}
+function nextStop() {
+  var t = S.p.trip, st = buildStops(co()), myIdx = st.stops.findIndex(function (s) { return s.kind === "drop" && s.me; });
+  if (t.stop >= myIdx) { arrive(); return; }
+  t.stop++; render();
+}
+function arrive() {
+  var p = S.p, st = buildStops(co()), myDrop = st.stops.filter(function (s) { return s.kind === "drop" && s.me; })[0];
+  p.rate = { stars: 0, tags: [], again: {}, block: {} };
+  goScreen("rate");
+  if (p.ammi) push("Safe arrival sent to Ammi", "Ayesha reached Saddar at " + myDrop.time + ".");
+}
+
+// ---- Rate, then Same pod tomorrow (Commute Circle) ----
+var TAGS = ["Felt safe", "On time", "Late pickup", "Long detour", "Felt unsafe"];
+function pRate() {
+  var p = S.p, c = co(), d = p.chosen.d, r = p.rate, sh = p.lastConfirmed;
+  var h = '<div class="done" style="padding-top:12px"><div class="mark">' + icon("check") + '</div><h1>You arrived at Saddar</h1><p class="sub">Pay ' + esc(d.name) + " " + fmt(sh) + " in cash now. Solo would have been " + fmt(SOLO) + ".</p></div>";
+  h += '<div class="card"><div class="group-h center" style="justify-content:center" id="rateLbl">Rate your trip with ' + esc(d.name) + "</div>" +
+    '<div class="stars" role="radiogroup" aria-labelledby="rateLbl">' + [1, 2, 3, 4, 5].map(function (n) {
+      return '<button id="star-' + n + '" role="radio" aria-checked="' + (r.stars === n) + '" aria-label="' + plural(n, "star") + '" class="' + (n <= r.stars ? "lit" : "") + '" onclick="S.p.rate.stars=' + n + ';render()">' + starSvg() + "</button>";
+    }).join("") + "</div>";
+  h += '<div class="chips wrap" role="group" aria-label="What stood out">' + TAGS.map(function (t, k) {
+    return '<button id="tag-' + k + '" aria-pressed="' + (r.tags.indexOf(t) >= 0) + '" onclick="toggleTag(' + k + ')">' + t + "</button>";
+  }).join("") + "</div>";
+  if (r.tags.indexOf("Felt unsafe") >= 0) h += '<div class="alert warn mt12" style="margin-bottom:0">' + icon("alert") + '<div class="grow">Thanks for telling us. This goes to inDrive support with trip ' + p.trip.id + '.<button class="btn sm outline-danger" onclick="report(\'extra\')">Add details</button></div></div>';
+  h += "</div>";
+  h += '<div class="card"><div class="group-h">' + icon("users") + "Would you ride with them again?</div><ul class=\"people\">" + c.map(function (x) {
+    var a = r.again[x.id];
+    var li = '<li style="flex-wrap:wrap"><span class="who"><span class="ini ' + x.g + '" aria-hidden="true">' + ini(x.name) + "</span><b>" + esc(x.name) + '</b></span><span class="yn" role="group" aria-label="Ride with ' + esc(x.name) + ' again?">' +
+      '<button id="yes-' + x.id + '" aria-pressed="' + (a === true) + '" onclick="setAgain(\'' + x.id + '\',true)">Yes</button><button id="no-' + x.id + '" aria-pressed="' + (a === false) + '" onclick="setAgain(\'' + x.id + '\',false)">No</button></span>';
+    if (a === false) li += '<div style="flex-basis:100%">' + swRow("blk-" + x.id, "Don't match me with them again", "Private. " + esc(x.name) + " is not told.", !!r.block[x.id], "toggleBlock('" + x.id + "')") + "</div>";
+    return li + "</li>";
+  }).join("") + "</ul></div>";
+  var keepers = c.filter(function (x) { return !r.block[x.id]; });
+  h += '<div class="again"><div class="between"><b style="font-size:17px">Ride again tomorrow</b><span class="ptag">Prototype</span></div>' +
+    '<p class="small" style="margin:6px 0 0">' + (keepers.length ? "Ride with " + esc(nameList(keepers.map(function (x) { return x.name; }))) + " again tomorrow at " + p.leave + "?" : "Book the same time tomorrow. We fill the pod by the usual rule.") + "</p>" +
+    '<button class="btn dark" id="samePod" onclick="openCircle()">Same pod tomorrow, ' + p.leave + '</button><button class="linkbtn" onclick="goScreen(\'home\')">Not now</button></div>';
+  return h;
+}
+function toggleTag(k) { var r = S.p.rate, t = TAGS[k], i = r.tags.indexOf(t); if (i >= 0) r.tags.splice(i, 1); else r.tags.push(t); render(); }
+function setAgain(id, v) { S.p.rate.again[id] = v; if (v) delete S.p.rate.block[id]; render(); }
+function toggleBlock(id) { var r = S.p.rate; r.block[id] = !r.block[id]; render(); if (r.block[id]) toast("Done. You will not be matched with them again."); }
+function openCircle() {
+  var p = S.p, r = p.rate || { block: {} };
+  p.circle = { days: ["Mon", "Tue", "Wed", "Thu", "Fri"], time: p.leave, riders: co().filter(function (x) { return !r.block[x.id]; }).map(function (x) { return x.id; }), price: p.bid };
+  goScreen("circle");
+}
+function pCircle() {
+  var p = S.p, cc = p.circle, c = co().filter(function (x) { return !(p.rate && p.rate.block[x.id]); });
+  var h = '<div class="hdr"><button class="back" aria-label="Back to rating" onclick="goScreen(\'rate\')">' + icon("back") + '</button><div><h1>Your Commute Circle</h1><span class="ptag">Prototype</span></div></div>';
+  h += '<div class="card"><div class="group-h">' + icon("calendar") + 'Weekdays</div><div class="chips">' + ["Mon", "Tue", "Wed", "Thu", "Fri"].map(function (dd) {
+    return '<button id="day-' + dd + '" aria-pressed="' + (cc.days.indexOf(dd) >= 0) + '" onclick="toggleDay(\'' + dd + '\')">' + dd + "</button>";
+  }).join("") + "</div>";
+  h += '<div class="group-h mt12">' + icon("clock") + 'Leave at</div><div class="chips">' + ["08:00", "08:15", "08:30", "08:45"].map(function (t) {
+    return '<button id="ct-' + t.replace(":", "") + '" aria-pressed="' + (cc.time === t) + '" onclick="S.p.circle.time=\'' + t + '\';render()">' + t + "</button>";
+  }).join("") + "</div>";
+  h += '<div class="group-h mt12">' + icon("users") + 'Co-riders to match first</div><div class="chips wrap">' + (c.length ? c.map(function (x) {
+    return '<button id="cr-' + x.id + '" aria-pressed="' + (cc.riders.indexOf(x.id) >= 0) + '" onclick="toggleCR(\'' + x.id + '\')">' + esc(x.name) + "</button>";
+  }).join("") : '<span class="small muted">None. We fill the pod by the usual rule.</span>') + "</div>";
+  h += '<div class="group-h mt12" id="cpLbl">' + icon("cash") + 'Your max for a seat</div><div class="bidstep"><button id="cMinus" aria-label="Lower by PKR 30" ' + (cc.price <= FLOOR ? "disabled" : "") + ' onclick="S.p.circle.price=Math.max(FLOOR,S.p.circle.price-30);render()">' + icon("minus") + "</button>" +
+    '<div class="v"><div class="price" aria-live="polite" aria-describedby="cpLbl">' + fmt(cc.price) + '</div><div class="small muted">Same as today, editable</div></div><button id="cPlus" aria-label="Raise by PKR 30" ' + (cc.price >= SOLO ? "disabled" : "") + ' onclick="S.p.circle.price=Math.min(SOLO,S.p.circle.price+30);render()">' + icon("plus") + "</button></div></div>";
+  h += '<div class="alert info">' + icon("clock") + '<div class="grow">We\'ll confirm your seat at 9 pm the evening before. If someone does not rebook, we fill the seat by the usual rule and show you who is new before matching closes. The driver is not guaranteed.</div></div>';
+  h += '<p class="small muted" style="margin:0 8px 8px">Prototype only: a real version needs a scheduling system (day-ahead holds, partial pods, carried-over bids).</p>';
+  h += '<div class="dock"><button class="btn core" id="startCircle" ' + (cc.days.length ? "" : "disabled") + ' onclick="goScreen(\'circledone\')">Start my Commute Circle</button></div>';
+  return h;
+}
+function toggleDay(dd) { var a = S.p.circle.days, i = a.indexOf(dd); if (i >= 0) a.splice(i, 1); else a.push(dd); render(); }
+function toggleCR(id) { var a = S.p.circle.riders, i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else a.push(id); render(); }
+function pCircleDone() {
+  var p = S.p, cc = p.circle, sh = p.lastConfirmed, save = SOLO - sh, days = cc.days.length;
+  var names = RIDERS.filter(function (r) { return cc.riders.indexOf(r.id) >= 0; }).map(function (r) { return r.name; });
+  var order = ["Mon", "Tue", "Wed", "Thu", "Fri"].filter(function (dd) { return cc.days.indexOf(dd) >= 0; });
+  var h = '<div class="done"><div class="mark">' + icon("check") + '</div><h1>Same pod, every weekday</h1><p class="sub">' + esc(nameList(["You"].concat(names))) + ", " + cc.time + " from Blue Area, " + order.join(", ") + '.</p><span class="ptag">Prototype</span></div>';
+  h += '<div class="card"><div class="kv"><span>Your seat today</span><span>' + fmt(sh) + '</span></div><div class="kv"><span>Solo fare</span><span>' + fmt(SOLO) + '</span></div>' +
+    '<div class="kv"><span>Saving per morning trip</span><span>' + fmt(save) + '</span></div><div class="kv"><span>Estimated saving a month</span><span style="font-size: 20px">' + fmt(save * days * 4) + "</span></div>" +
+    '<p class="small muted" style="margin:8px 0 0">' + days + " mornings a week, 4 weeks, at today's seat price. Sample values.</p></div>";
+  h += '<p class="small muted center">Stop anytime with one tap. No penalty.</p>';
+  h += '<div class="dock"><button class="btn core" onclick="goScreen(\'home\')">Done</button></div>';
+  return h;
+}
+
+// =====================================================
+// DRIVER (CUJ 3): pod card, accept or counter once
+// =====================================================
+function dInit() {
+  var D = S.d, p = S.p;
+  D.co = p.target.length ? p.target.slice() : match();
+  if (!D.co.length) D.co = [RIDERS[0], RIDERS[2]];
+  D.base = F(D.co.length + 1); D.fare = D.base; D.counter = 0; D.pct = 0; D.phase = "offer"; D.note = null; D.droppedName = null;
+  D.dl = Date.now() + 45000;
+  later("dresp", 45000, function () { if (S.d.phase === "offer") { S.d.phase = "passed"; render(); } });
+}
+function dSumB() { return S.p.bid + S.d.co.reduce(function (a, c) { return a + c.bid; }, 0); }
+function dShares(fare) { var sb = dSumB(); return [S.p.bid].concat(S.d.co.map(function (c) { return c.bid; })).map(function (b) { return shareOf(b, fare, sb); }); }
+function renderDriver() {
+  var D = S.d, n = D.co.length + 1, fare = D.phase === "offer" && D.counter ? D.base + D.counter : D.fare;
+  var added = D.co.reduce(function (a, c) { return a + c.addDrv; }, 0);
+  var dist = 16 + 1.5 * (n - 1);
+  var perHour = Math.round(fare * 0.9 / (35 + added) * 60), soloHour = Math.round(SOLO * 0.9 / 35 * 60);
+  var wo = podWO(D.co), named = D.phase === "accepted" || D.phase === "pickups" || D.phase === "done";
+  var st = buildStops(D.co, !named);
+  var h = '<div class="hdr"><div><h1>Pool order</h1><div class="sub">Imran · White Toyota Corolla · ICT-482</div></div></div>';
+  h += '<div class="dhead"><div class="between"><div><div class="k">' + n + " riders · Blue Area to Saddar · " + hhmm(st.T) + '</div><div class="price">' + fmt(fare) + '</div><div class="k">Combined fare. Each rider pays you a share in cash.</div></div>' +
+    (wo ? '<span class="tag woman">Women-only pod</span>' : "") + "</div>";
+  h += '<div class="dstats"><span class="hi">+' + Math.round((fare / SOLO - 1) * 100) + '% vs a solo trip</span><span>PKR ' + Math.round(fare / dist) + "/km</span><span>" + dist + " km</span><span>+" + added + " min for pickups</span></div>";
+  h += '<div class="k" style="margin-top:10px;color:#E4E2DB">About ' + fmt(perHour) + " an hour vs " + fmt(soloHour) + ' solo <span style="color:#A9ABA4">(illustrative, after 10% commission)</span></div></div>';
+
+  if (D.phase === "offer") {
+    h += '<div class="card"><div class="between"><b>Respond in ' + cd(D.dl) + '</b><span class="small muted">Names and exact addresses after you accept</span></div></div>';
+  } else if (D.phase === "waiting") {
+    h += '<div class="alert warn" role="status">' + icon("clock") + '<div class="grow"><b>Counter sent: ' + fmt(D.fare) + ".</b> It is above what the riders agreed to, so every rider must reconfirm within " + cd(D.rdl) + ".</div></div>";
+  } else if (D.phase === "reprice") {
+    h += '<div class="alert warn" role="status">' + icon("alert") + '<div class="grow"><b>One rider did not reconfirm.</b> Re-priced pod: ' + plural(n, "rider") + ", " + fmt(D.fare) + ". Accept or decline. No second counter.</div></div>";
+  } else if (D.phase === "pickups" || D.phase === "done") {
+    // handled below
+  } else if (D.phase === "accepted") {
+    h += '<div class="alert info" role="status">' + icon("check") + '<div class="grow"><b>Pod accepted at ' + fmt(D.fare) + ".</b> " + (D.note ? esc(D.note) + " " : "") + "Riders have 2 minutes to review you. No riders can be added now.</div></div>";
+  } else {
+    h += '<div class="alert neutral" role="status">' + icon("alert") + '<div class="grow">' + (D.phase === "passed" ? "You did not respond in 45 seconds." : "You declined.") + " The pod goes to the next driver.</div></div>" +
+      '<button class="btn ghost" onclick="dInit();render()">Show the pod again</button>';
+  }
+  if (D.phase === "pickups") {
+    var cur = st.stops[D.stop];
+    h += '<div class="card"><div class="small muted">Stop ' + (D.stop + 1) + " of " + st.stops.length + '</div><div style="font-size:20px;font-weight: 700;margin-top:2px">' + esc(cur.loc) + " " + (cur.kind === "pick" ? "pickup" : "drop-off") + '</div><div class="small">' + esc(cur.who === "You" ? "Ayesha" : cur.who) + " · " + cur.time + "</div>" +
+      (cur.kind === "pick" ? '<p class="small muted" style="margin:8px 0 0">Ask the rider for their 4-digit code before they get in.</p>' : '<p class="small muted" style="margin:8px 0 0">Collect this rider\'s share in cash.</p>') +
+      '<div class="progress" aria-hidden="true"><i style="width:' + Math.round(D.stop / (st.stops.length - 1) * 100) + '%"></i></div></div>';
+    st.stops.forEach(function (s) { if (s.who === "You") s.who = "Ayesha"; });
+  }
+  if (D.phase === "done") {
+    var shd = dShares(D.fare);
+    h += '<div class="done" style="padding-top:8px"><div class="mark">' + icon("check") + '</div><h1>Trip done</h1><p class="sub">' + plural(D.co.length + 1, "rider") + " dropped off in Saddar and Committee Chowk.</p></div>" +
+      '<div class="card"><div class="kv"><span>Cash collected</span><span>' + fmt(shd.reduce(function (a, b) { return a + b; }, 0)) + '</span></div><div class="kv"><span>inDrive commission (10%, assumed)</span><span>' + fmt(D.fare * 0.1) + '</span></div>' +
+      '<div class="kv"><span>You keep</span><span>' + fmt(D.fare * 0.9) + '</span></div><div class="kv"><span>A solo trip would pay</span><span>' + fmt(SOLO * 0.9) + "</span></div>" +
+      '<p class="small muted" style="margin:8px 0 0">Illustrative. Commission rate and collection from cash are open questions.</p></div>';
+  }
+  if (D.phase !== "done") h += routeCard(st.stops.map(function (s) { return Object.assign({}, s, { who: s.who === "You" && named ? "Ayesha" : s.who }); }), "Stops in order", D.phase === "pickups" ? D.stop : null);
+  if (named) {
+    var sh = dShares(D.fare), all = [meObj()].concat(D.co);
+    h += '<div class="card"><div class="group-h">' + icon("cash") + 'Cash at drop-off</div><ul class="people">' + all.map(function (r, i) {
+      return '<li><span class="who"><span class="ini ' + r.g + '" aria-hidden="true">' + ini(r.name) + "</span><b>" + esc(r.name) + '</b></span><span class="small"><b>' + fmt(sh[i]) + "</b></span></li>";
+    }).join("") + '</ul><p class="small muted" style="margin:6px 0 0">Total ' + fmt(sh.reduce(function (a, b) { return a + b; }, 0)) + ". Payment mocked.</p></div>";
+  }
+  if (D.phase === "offer") {
+    var cap = Math.round(D.base * CAP), sb = dSumB();
+    h += '<div class="card"><div class="between"><b id="ctrLbl">Counter once</b><span class="small muted">Up to +20%, ' + fmt(D.base + cap) + "</span></div>" +
+      '<div class="chips" role="group" aria-labelledby="ctrLbl">' + [[100, "+100"], [200, "+200"], [300, "+300"], [cap, "+20%"]].map(function (x) {
+        return '<button id="ctr-' + x[1].replace(/\W/g, "") + '" aria-pressed="' + (D.counter === x[0]) + '" ' + (x[0] > cap ? "disabled" : "") + ' onclick="S.d.counter=(S.d.counter===' + x[0] + '?0:' + x[0] + ');render()">' + x[1] + "</button>";
+      }).join("") + "</div>";
+    if (D.counter) {
+      var nf = D.base + D.counter;
+      h += '<p class="small" style="margin:10px 0 0">New pod fare ' + fmt(nf) + ". Shares rescale: " + dShares(nf).map(fmt).join(", ") + ".</p>" +
+        (nf <= sb ? '<span class="badge ver mt8">' + icon("check") + "Within riders' max prices: confirmed automatically</span>" : '<span class="badge warn mt8">' + icon("clock") + "Above riders' max prices: every rider must reconfirm in 60 s</span>");
+    }
+    h += "</div>";
+    h += '<div class="dock">' + (D.counter ? '<button class="btn core" id="dSend" onclick="dCounter()">Send counter ' + fmt(D.base + D.counter) + "</button>" : '<button class="btn core" id="dAccept" onclick="dAccept()">Accept ' + fmt(D.base) + "</button>") +
+      '<button class="btn ghost sm" id="dDecline" onclick="S.d.phase=\'declined\';clearTimers();render()">Decline</button></div>';
+  } else if (D.phase === "accepted") {
+    h += '<div class="dock"><button class="btn core" id="dStart" onclick="dStartPickups()">Start pickups</button></div>';
+  } else if (D.phase === "pickups") {
+    var cs = st.stops[D.stop];
+    h += '<div class="dock"><button class="btn core" id="dNext" onclick="dNextStop()">' + (cs.kind === "pick" ? "Code checked, rider in" : "Dropped off, cash collected") + "</button></div>";
+  } else if (D.phase === "done") {
+    h += '<div class="dock"><button class="btn core" onclick="djump(1)">Back to orders</button></div>';
+  } else if (D.phase === "reprice") {
+    h += '<div class="dock"><button class="btn core" onclick="dAccept()">Accept ' + fmt(D.fare) + '</button><button class="btn ghost sm" onclick="S.d.phase=\'declined\';render()">Decline</button></div>';
+  }
+  var sims = '<button onclick="dSwitchWO()">Switch women-only</button>';
+  if (D.phase === "waiting") sims = '<button onclick="dAllReconfirm()">All riders reconfirm</button><button onclick="dDrop()">A rider doesn\'t reconfirm</button>' + sims;
+  sims += '<button onclick="clearTimers();dInit();render()">Reset driver view</button>';
+  h += sim(sims);
+  return h;
+}
+function dAccept() { var D = S.d; clearTimers(); if (D.phase === "offer") D.fare = D.base; D.phase = "accepted"; render(); toast("Pod accepted. Names and pickups are now visible."); }
+function dCounter() {
+  var D = S.d; clearTimers();
+  D.fare = D.base + D.counter; D.pct = D.counter / D.base;
+  if (D.fare <= dSumB()) { D.phase = "accepted"; D.note = "Every share stayed within the riders' max prices, so all riders were confirmed automatically."; render(); return; }
+  D.phase = "waiting"; D.rdl = Date.now() + 60000;
+  later("drec", 60000, dDrop);
+  render();
+}
+function dAllReconfirm() { var D = S.d; clearTimers(); D.phase = "accepted"; D.note = "All riders reconfirmed."; render(); }
+function dDrop() {
+  var D = S.d; clearTimers();
+  D.droppedName = D.co[D.co.length - 1].name;
+  D.co = D.co.slice(0, -1);
+  if (!D.co.length) { D.phase = "passed"; render(); toast("Fewer than 2 riders remain. The pod reopens."); return; }
+  D.fare = Math.round(F(D.co.length + 1) * (1 + D.pct));
+  D.phase = "reprice"; render();
+}
+function dSwitchWO() {
+  var p = S.p; p.idVerified = true; p.womenOnly = !p.womenOnly;
+  p.dropped = []; p.noSupply = false; p.target = match(); p.joined = p.target.length;
+  clearTimers(); dInit(); render();
+  toast("Passenger women-only " + (p.womenOnly ? "on" : "off") + ". Pod re-matched.");
+}
+
+// =====================================================
+// Flow jumps (controls panel)
+// =====================================================
+function ensurePod() {
+  var p = S.p;
+  p.noSupply = false; p.dropped = []; p.target = match();
+  if (!p.target.length) { p.bid = 900; p.leave = "08:30"; p.maxAdd = 7; p.target = match(); }
+  p.joined = p.target.length; p.note = null;
+}
+function ensureChosen() { S.p.chosen = { d: DRV[0], fare: F(co().length + 1), pct: 0 }; S.p.lastConfirmed = S.p.bid; }
+function jump(n) {
+  clearTimers(); closeSheet(); hidePush();
+  S.role = "passenger"; setTabs();
+  var p = S.p;
+  p.seenExplainer = true;
+  if (n === 1) return goScreen("home");
+  if (n === 2) { p.ride = "pool"; return goScreen("order"); }
+  if (n === 3) { p.ride = "pool"; goScreen("order"); openPrefs(); return; }
+  if (n === 4) { p.noSupply = false; return startForming(); }
+  ensurePod();
+  if (n === 5) return openOffers();
+  ensureChosen();
+  if (n === 6) return enterReview(null);
+  p.lastConfirmed = myShare();
+  p.trip = newTrip();
+  if (n === 7) return goScreen("coming");
+  if (n === 8) return goScreen("trip");
+  p.rate = { stars: 0, tags: [], again: {}, block: {} };
+  goScreen("rate");
+}
+
+function djump(n) {
+  clearTimers(); closeSheet(); hidePush();
+  if (S.role !== "driver") { S.role = "driver"; setTabs(); }
+  dInit();
+  var D = S.d;
+  if (n === 2) D.counter = Math.round(D.base * CAP);
+  if (n >= 3) { clearTimers(); D.phase = "accepted"; D.fare = D.base; }
+  if (n === 3) { D.phase = "pickups"; D.stop = 0; }
+  if (n === 4) D.phase = "done";
+  render();
+  document.getElementById("screen").scrollTop = 0;
+}
+function dStartPickups() { S.d.phase = "pickups"; S.d.stop = 0; render(); document.getElementById("screen").scrollTop = 0; }
+function dNextStop() {
+  var D = S.d, st = buildStops(D.co, false);
+  if (D.stop >= st.stops.length - 1) { D.phase = "done"; render(); document.getElementById("screen").scrollTop = 0; return; }
+  D.stop++; render();
+}
+
+// ---------- Fit the device to the window at true 390 x 844 proportions ----------
+function fitDevice() {
+  var dev = document.querySelector(".device");
+  var w = window.innerWidth, h = window.innerHeight;
+  var z = w <= 480 ? 1 : w >= 1100 ? Math.max(0.6, Math.min(1, (h - 48) / 876)) : Math.max(0.8, Math.min(1, (h - 250) / 876));
+  dev.style.zoom = z;
+  // Pin the controls panel to the phone's top edge (measured, so zoom and centring are exact)
+  if (w >= 1100) document.body.style.setProperty("--devtop", Math.max(8, Math.round(dev.getBoundingClientRect().top + window.scrollY)) + "px");
+}
+window.addEventListener("resize", fitDevice);
+fitDevice();
+
+// ---------- Boot ----------
+// v10: once the sheet is scrolled up under the status bar, give the bar a white background as the app does
+document.getElementById("screen").addEventListener("scroll", function () {
+  var mm = S.role === "passenger" ? MAPMODE[S.p.screen] : null;
+  document.getElementById("phone").classList.toggle("sheet-up", !!mm && this.scrollTop > mm.h - 4);
+});
+if (/[?&]test=1/.test(location.search)) document.body.classList.add("test");
+renderFlow();
+render();
+</script>
+</body>
+</html>
