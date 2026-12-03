@@ -56,7 +56,10 @@
   .top .ver { font-size: 13px; color: #A9ABA4; font-weight: 500; }
   .top .ver.team { display: block; margin-top: 4px; line-height: 1.5; }
   .top .ver.team b { color: #F3F2ED; font-weight: 600; }
-  .thanks { order: 99; margin: 8px 24px 20px; font-size: 12.5px; line-height: 1.5; color: #8E908A; text-align: center; }
+  .credits { order: 99; margin: 16px 24px 24px; font-size: 13px; line-height: 1.5; color: #A9ABA4; text-align: center; }
+  .credits p { margin: 0; }
+  .credits .thanks { margin-top: 12px; color: #8E908A; font-size: 12.5px; }
+  .credits b { color: #F3F2ED; font-weight: 600; }
   .controls { width: min(600px, calc(100vw - 32px)); margin: 0 0 40px; padding: 14px 16px; border-radius: 24px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: flex; flex-direction: column; gap: 10px; }
   .controls :focus-visible { outline-color: var(--lime); }
   .ctl-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -82,7 +85,7 @@
     .top { max-width: 340px; }
     .top .ver:not(.team) { white-space: nowrap; }
     .top, .device, .controls { grid-row: 1; }
-    .thanks { grid-column: 1; grid-row: 1; align-self: end; justify-self: end; text-align: right; max-width: 300px; margin: 0 0 32px; }
+    .credits { grid-column: 1; grid-row: 1; align-self: end; justify-self: end; text-align: right; max-width: 300px; margin: 0 0 32px; font-size: 14px; }
     .device { grid-column: 2; margin: 24px 0; }
     .controls { grid-column: 3; justify-self: start; width: 300px; margin: 0; padding: 18px; gap: 18px; }
     .ctl-row { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -780,6 +783,9 @@
   #mapcar { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: none; }
   .phone.has-map #mapcar { display: block; }
   @media (prefers-reduced-motion: reduce) { .screen.enter, .screen.enter .ocard, [data-count].bump, .meter .save { animation: none; } .ocard.out { transition: none; } }
+  /* Route card end flag: undo the home "Where to?" .dest styles */
+  .route .dest { width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 10px; display: grid; place-items: center; background: var(--ds-text); color: var(--ds-brand); overflow: visible; }
+  .route .dest svg { width: 18px; height: 18px; stroke-width: 2.2; }
 </style>
 </head>
 <body>
@@ -789,9 +795,8 @@
 <header class="top">
   <div class="brand"><span class="logo">inDrive</span> Pool</div>
   <span class="ver">Pool · Islamabad to Rawalpindi · prototype v11</span>
-  <span class="ver team">Team work by<br><b>Danyal Nayeem</b> · ideation<br><b>Ilia Gureev</b> · implementation<br><b>Alyona Syzranova</b> · refinement</span>
 </header>
-<p class="thanks">Special thanks to Anastasiia Sukhanovskaia, Maksim Romanov, Kristina Chakoyan, Artemii Menshikov and Gleb Pak</p>
+<div class="credits"><p class="teamcredit">Team work by<br><b>Danyal Nayeem</b> · ideation<br><b>Ilia Gureev</b> · implementation<br><b>Alyona Syzranova</b> · refinement</p><p class="thanks">Special thanks to Kristina Chakoyan, Aleksandr Egorov, Artemii Menshikov, Gleb Pak, Maksim Romanov, Ekaterina Romanova, Daniil Solosiatov and Anastasiia Sukhanovskaia</p></div>
 
 <div class="device">
   <span class="key l k1"></span><span class="key l k2"></span><span class="key l k3"></span><span class="key r k4"></span>

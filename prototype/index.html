@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>inDrive Pool (v11)</title>
+<title>inDrive Pool (v12)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -56,7 +56,10 @@
   .top .ver { font-size: 13px; color: #A9ABA4; font-weight: 500; }
   .top .ver.team { display: block; margin-top: 4px; line-height: 1.5; }
   .top .ver.team b { color: #F3F2ED; font-weight: 600; }
-  .thanks { order: 99; margin: 8px 24px 20px; font-size: 12.5px; line-height: 1.5; color: #8E908A; text-align: center; }
+  .credits { order: 99; margin: 16px 24px 24px; font-size: 13px; line-height: 1.5; color: #A9ABA4; text-align: center; }
+  .credits p { margin: 0; }
+  .credits .thanks { margin-top: 12px; color: #8E908A; font-size: 12.5px; }
+  .credits b { color: #F3F2ED; font-weight: 600; }
   .controls { width: min(600px, calc(100vw - 32px)); margin: 0 0 40px; padding: 14px 16px; border-radius: 24px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: flex; flex-direction: column; gap: 10px; }
   .controls :focus-visible { outline-color: var(--lime); }
   .ctl-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -82,7 +85,7 @@
     .top { max-width: 340px; }
     .top .ver:not(.team) { white-space: nowrap; }
     .top, .device, .controls { grid-row: 1; }
-    .thanks { grid-column: 1; grid-row: 1; align-self: end; justify-self: end; text-align: right; max-width: 300px; margin: 0 0 32px; }
+    .credits { grid-column: 1; grid-row: 1; align-self: end; justify-self: end; text-align: right; max-width: 300px; margin: 0 0 32px; font-size: 14px; }
     .device { grid-column: 2; margin: 24px 0; }
     .controls { grid-column: 3; justify-self: start; width: 300px; margin: 0; padding: 18px; gap: 18px; }
     .ctl-row { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -780,6 +783,25 @@
   #mapcar { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: none; }
   .phone.has-map #mapcar { display: block; }
   @media (prefers-reduced-motion: reduce) { .screen.enter, .screen.enter .ocard, [data-count].bump, .meter .save { animation: none; } .ocard.out { transition: none; } }
+
+  /* v12: status tags, quick replies, My orders (patterns from the Carpool 2.0 concept) */
+  .stags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .stag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; background: #ebe8ff; color: #4b3fc4; font-size: 11px; line-height: 20px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; vertical-align: middle; }
+  .stag.lime { background: var(--ds-pastel); color: var(--ds-text); }
+  .group-h .stag { margin-left: 6px; }
+  .dc-msg { display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ds-muted, #6c6c6c); cursor: pointer; }
+  .dc-msg svg { width: 20px; height: 20px; }
+  .qr { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+  .qr button { height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid var(--ds-brand); background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+  .otabs { display: flex; gap: 8px; margin: 4px 0 12px; }
+  .otabs button { height: 36px; padding: 0 16px; border-radius: 18px; border: 1.5px solid transparent; background: var(--ds-surface); font: inherit; font-size: 14px; cursor: pointer; }
+  .otabs button[aria-selected="true"] { border-color: var(--ds-text); background: #fff; font-weight: 600; }
+  .ogrp { font-size: 14px; font-weight: 600; margin: 4px 4px 8px; }
+  .ordroute { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-size: 14px; }
+  .ordroute span { display: flex; align-items: center; gap: 8px; } .ordroute svg { width: 16px; height: 16px; }
+  /* Route card end flag: undo the home "Where to?" .dest styles */
+  .route .dest { width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 10px; display: grid; place-items: center; background: var(--ds-text); color: var(--ds-brand); overflow: visible; }
+  .route .dest svg { width: 18px; height: 18px; stroke-width: 2.2; }
 </style>
 </head>
 <body>
@@ -788,10 +810,9 @@
 
 <header class="top">
   <div class="brand"><span class="logo">inDrive</span> Pool</div>
-  <span class="ver">Pool · Islamabad to Rawalpindi · prototype v11</span>
-  <span class="ver team">Team work by<br><b>Danyal Nayeem</b> · ideation<br><b>Ilia Gureev</b> · implementation<br><b>Alyona Syzranova</b> · refinement</span>
+  <span class="ver">Pool · Islamabad to Rawalpindi · prototype v12</span>
 </header>
-<p class="thanks">Special thanks to Anastasiia Sukhanovskaia, Maksim Romanov, Kristina Chakoyan, Artemii Menshikov and Gleb Pak</p>
+<div class="credits"><p class="teamcredit">Team work by<br><b>Danyal Nayeem</b> · ideation<br><b>Ilia Gureev</b> · implementation<br><b>Alyona Syzranova</b> · refinement</p><p class="thanks">Special thanks to Kristina Chakoyan, Aleksandr Egorov, Artemii Menshikov, Gleb Pak, Maksim Romanov, Ekaterina Romanova, Daniil Solosiatov and Anastasiia Sukhanovskaia</p></div>
 
 <div class="device">
   <span class="key l k1"></span><span class="key l k2"></span><span class="key l k3"></span><span class="key r k4"></span>
@@ -844,6 +865,7 @@ var IC = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  chat: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   minus: '<path d="M5 12h14"/>',
@@ -1125,7 +1147,7 @@ document.addEventListener("keydown", function (e) {
 });
 
 // ---------- Flow list in the controls panel ----------
-var P_FLOW = ["Home", "Order", "Preferences", "Pod forming", "Offers", "Confirm", "Driver coming", "Trip", "Rate"];
+var P_FLOW = ["Home", "Order", "Preferences", "Pod forming", "Offers", "Confirm", "Driver coming", "Trip", "Rate", "My orders"];
 var D_FLOW = ["New order", "Counter", "Pickups", "Done"];
 var flowRole = null;
 function renderFlow() {
@@ -1145,7 +1167,7 @@ function currentStep() {
     if (ph === "done") return 4;
     return 1;
   }
-  var m = { home: 1, order: 2, forming: 4, nopod: 4, offers: 5, review: 6, left: 6, coming: 7, trip: 8, rate: 9, circle: 9, circledone: 9 };
+  var m = { home: 1, order: 2, forming: 4, nopod: 4, offers: 5, review: 6, left: 6, coming: 7, trip: 8, rate: 9, circle: 9, circledone: 9, orders: 10 };
   if (S.p.screen === "order" && document.getElementById("prefsBody")) return 3;
   return m[S.p.screen] || 1;
 }
@@ -1281,7 +1303,7 @@ function mapLayer(mm) {
     h += '<span class="mpin" style="left:' + b[0] + "px;top:" + (b[1] - 8) + 'px">' + icon("flag") + "</span>";
   }
   if (mm.ui === "route" && S.p.screen === "order") {
-    h += '<div class="routecard"><div class="rr">' + icon("users") + '<span class="grow">Blue Area, Islamabad</span><span class="tag">Pickup</span></div>' +
+    h += '<div class="routecard"><div class="rr">' + icon("users") + '<span class="grow">Jinnah Avenue service road, Blue Area</span><span class="tag">3 min walk</span></div>' +
       '<div class="rr">' + icon("flag") + '<span class="grow">Saddar, Rawalpindi <span class="muted">~35 min</span></span>' + icon("plus") + "</div></div>";
   }
   if (mm.ui === "ride") {
@@ -1293,7 +1315,7 @@ function mapLayer(mm) {
 
 function renderPassenger() {
   var P = { home: pHome, order: pOrder, forming: pForming, nopod: pNoPod, offers: pOffers, review: pReview, left: pLeft,
-            coming: pComing, trip: pTrip, rate: pRate, circle: pCircle, circledone: pCircleDone };
+            coming: pComing, trip: pTrip, rate: pRate, circle: pCircle, circledone: pCircleDone, orders: pOrders };
   return (P[S.p.screen] || pHome)();
 }
 // Restart timers for the screen we return to from the driver view
@@ -1496,7 +1518,7 @@ function pForming() {
   var going = goingYourWay();
   var h = '<div class="hdr"><button class="back" id="formBack" aria-label="Back to order, keep your settings" onclick="backToOrder()">' + icon("back") + '</button><div><h1>Your pod for ' + hhmm(T) + '</h1><div class="sub">Matching closes at ' + hhmm(T - 15) + " · Blue Area to Saddar</div></div></div>";
   h += '<div class="goingstrip">' + stackAv(going.slice(0, 4)) + "<span>" + plural(going.length, "rider") + (going.length === 1 ? " is" : " are") + " going your way at " + p.leave + "</span></div>";
-  h += '<div class="card"><div class="between"><span class="group-h">' + icon("users") + "Seats filled</span>" + (podWO(c) ? '<span class="badge wo">' + icon("shield") + "Women-only pod</span>" : '<span class="badge">Mixed pod</span>') + "</div>";
+  h += '<div class="card"><div class="between"><span class="group-h">' + icon("users") + 'Seats filled <span class="stag">' + (c.length + 1) + "/3 joined</span></span>" + (podWO(c) ? '<span class="badge wo">' + icon("shield") + "Women-only pod</span>" : '<span class="badge">Mixed pod</span>') + "</div>";
   h += '<div class="segs" aria-hidden="true" style="margin-top:10px"><i class="on"></i><i class="' + (c.length >= 1 ? "on" : "") + '"></i><i class="' + (c.length >= 2 ? "on" : "") + '"></i></div>';
   h += '<div class="sr">' + (c.length + 1) + " of 3 seats filled</div>";
   h += meterHtml(c) + "</div>";
@@ -1697,19 +1719,21 @@ function setClock(m) { var e = document.querySelector(".status span"); if (e) e.
 function pComing() {
   var p = S.p, c = co(), d = p.chosen.d, t = p.trip, st = buildStops(c), sh = p.lastConfirmed;
   setClock(st.T - d.eta);
-  var h = '<div class="hdr"><div><h1 class="h2">' + esc(d.name) + (t.arrived ? " is here" : " arrives in " + d.eta + " min") + '</h1><div class="sub">Pickup at Blue Area ' + hhmm(st.T) + "</div></div></div>";
+  var h = '<div class="hdr"><div><div class="stags"><span class="stag lime">1 seat for you</span><span class="stag">' + (c.length + 1) + "/3 joined</span><span class=\"stag\">Shared ride</span></div>" +
+    '<h1 class="h2">' + (t.arrived ? esc(d.name) + " arrived. Waiting time " + cd(t.waitDl) : esc(d.name) + " arrives in " + d.eta + " min") + '</h1><div class="sub">Pickup point: Jinnah Avenue service road, Blue Area · 3 min walk · ' + hhmm(st.T) + "</div></div></div>";
   if (t.mismatch) {
     h += '<div class="alert danger" role="alert">' + icon("alert") + '<div class="grow"><h3>Don\'t get in.</h3>You reported: ' + esc(t.mismatch) + ". inDrive support has your report." +
       '<button class="btn light" onclick="leavePodAfter()">Cancel and leave the pod</button><button class="btn clear" onclick="toast(\'Prototype: this would call inDrive support.\')">' + icon("phone") + "Call inDrive support</button></div></div>";
   }
-  if (t.arrived) h += '<div class="alert info" role="status">' + icon("clock") + '<div class="grow"><b>' + esc(d.name) + " is at Blue Area.</b> He waits 2 min, until " + hhmm(st.T + 2) + ". After that he can go on to the next pickup.</div></div>";
+  if (t.arrived) h += '<div class="alert info" role="status">' + icon("clock") + '<div class="grow"><b>' + esc(d.name) + " is at the pickup point.</b> After " + hhmm(st.T + 2) + " he can go on to the next pickup.</div></div>";
   else h += '<p class="small muted" style="margin:0 0 8px">' + esc(d.name) + " waits 2 min at each pickup.</p>";
   h += '<div class="dc-car"><div class="grow"><div class="dc-plate">' + esc(d.plate) + '</div><div class="small muted">' + esc(d.color + " " + d.car) + '</div></div><img src="assets/' + (d.color === "White" ? "car-white" : "car-grey") + '.png" alt=""></div>';
   h += '<div class="dc-code"><span>Confirmation code</span><div class="pin" aria-label="Code to show the driver: ' + PIN.split("").join(" ") + '">' + PIN.split("").map(function (x) { return '<span aria-hidden="true">' + x + "</span>"; }).join("") + "</div></div>";
   if (!t.mismatch) h += '<div class="row dc-check"><button class="btn dark sm" id="yesIn" onclick="board()">' + icon("check") + "I'm in</button>" +
     '<button class="btn ghost sm" id="mismatchBtn" onclick="report(\'car\')">Doesn\'t match</button></div>';
   h += '<div class="dc-cell">' + driverRow(d, '<button class="iconbtn lime" id="callDrv" aria-label="Call ' + esc(d.name) + ', both numbers stay hidden" onclick="toast(\'Prototype: masked call. Neither of you sees the other number.\')">' + icon("phone") + "</button>") + "</div>";
-  h += '<input class="dc-note" id="pickNote" placeholder="Pickup notes, e.g. by the bank gate" aria-label="Pickup notes for the driver">';
+  var last = (t.msgs || []).slice(-1)[0];
+  h += '<button class="dc-note dc-msg" id="msgDrv" onclick="msgDriver()">' + icon("chat") + '<span class="grow">' + (last ? "You: " + esc(last) : "Message " + esc(d.name)) + "</span></button>";
   if (p.ammi) h += '<div class="alert info">' + icon("eye") + '<div class="grow">Ammi is following this trip live. She gets an alert when you arrive.</div></div>';
   h += '<div class="dc-cell"><div class="between"><span class="group-h">' + icon("users") + "Co-riders</span>" + stackAv(c) + "</div>" +
     '<ul class="people">' + c.map(function (x) { return personRow(x); }).join("") + "</ul>" + PRIVACY + "</div>";
@@ -1717,13 +1741,13 @@ function pComing() {
   h += routeCard(st.stops, "Pickup order");
   h += '<div class="dc-acts"><button class="dc-act" id="shareInfo" onclick="toast(\'Prototype: sends a trip link with the driver, plate and route.\')">' + icon("share") + "Share ride info</button>" +
     '<button class="dc-act sos" id="call15" onclick="toast(\'Prototype: this would dial 15 (Police).\')">' + icon("siren") + "Call emergency services</button>" +
-    '<button class="dc-act cancel" id="cancelRide" onclick="askCancel()">Cancel ride</button></div>';
+    '<button class="dc-act cancel" id="cancelRide" onclick="askCancel()">Leave this ride</button></div>';
   h += sim('<button onclick="driverArrives()">Driver arrives</button><button onclick="driverCancels()">Driver cancels</button><button onclick="board()">Start trip</button>');
   return h;
 }
 function driverArrives() {
   var p = S.p, d = p.chosen.d;
-  p.trip.arrived = true; render();
+  p.trip.arrived = true; p.trip.waitDl = Date.now() + 120000; render();
   push(esc(d.name) + " has arrived", esc(d.color + " " + d.car) + ", " + esc(d.plate) + " at Blue Area. He waits 2 min. Check the plate, then share your code.");
 }
 function driverCancels() {
@@ -1734,9 +1758,21 @@ function driverCancels() {
   render();
   push(esc(gone.name) + " cancelled", "Your pod is kept. Choose another driver. Nobody is charged.");
 }
+var QR = ["On my way", "I'm here", "Which side of the road?", "Where are you?"];
+function msgDriver() {
+  var d = S.p.chosen.d;
+  sheet("Message " + esc(d.name), '<p class="sub">Sent through inDrive. Your number stays hidden.</p><div class="qr">' +
+    QR.map(function (q, i) { return '<button onclick="sendMsg(QR[' + i + '])">' + esc(q) + "</button>"; }).join("") + "</div>" +
+    '<input class="dc-note" id="msgIn" placeholder="Write a message" aria-label="Message to the driver"><button class="btn" onclick="sendMsg(document.getElementById(\'msgIn\').value)">Send</button>');
+}
+function sendMsg(txt) {
+  txt = (txt || "").trim(); if (!txt) return;
+  var t = S.p.trip; t.msgs = (t.msgs || []).concat([txt]);
+  closeSheet(); render(); toast("Sent to " + esc(S.p.chosen.d.name) + ".");
+}
 function askCancel() {
-  sheet("Cancel this ride?", '<p class="sub">Your co-riders are told and their shares are re-priced. Anyone whose share rises confirms it again.</p>' +
-    '<button class="btn danger" onclick="closeSheet();leavePodAfter()">Cancel ride</button><button class="btn ghost" onclick="closeSheet()">Keep my ride</button>');
+  sheet("Leave this ride?", '<p class="sub">Your co-riders are told and their shares are re-priced. Anyone whose share rises confirms it again.</p>' +
+    '<button class="btn danger" onclick="closeSheet();leavePodAfter()">Leave this ride</button><button class="btn ghost" onclick="closeSheet()">Stay in the pod</button>');
 }
 function leavePodAfter() { goScreen("home"); toast("Ride cancelled. Your co-riders have been told."); }
 function coNoShow() {
@@ -1870,6 +1906,27 @@ function pCircle() {
 }
 function toggleDay(dd) { var a = S.p.circle.days, i = a.indexOf(dd); if (i >= 0) a.splice(i, 1); else a.push(dd); render(); }
 function toggleCR(id) { var a = S.p.circle.riders, i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else a.push(id); render(); }
+function pOrders() {
+  var p = S.p, tab = p.ordersTab || "up", c = co(), sh = p.lastConfirmed || myShare(), d = p.chosen ? p.chosen.d : DRV[0];
+  var names = esc(nameList(c.map(function (x) { return x.name; })));
+  var h = '<div class="hdr"><button class="back" aria-label="Back to home" onclick="goScreen(\'home\')">' + icon("back") + "</button><div><h1>My orders</h1></div></div>";
+  h += '<div class="otabs" role="tablist"><button role="tab" id="tabUp" aria-selected="' + (tab === "up") + '" onclick="S.p.ordersTab=\'up\';render()">Upcoming</button>' +
+    '<button role="tab" id="tabArch" aria-selected="' + (tab === "arch") + '" onclick="S.p.ordersTab=\'arch\';render()">Archived</button></div>';
+  var card = function (when, tags, price, sub) {
+    return '<div class="card ord"><div class="stags">' + tags + '</div><div class="between" style="align-items:baseline"><div class="price">' + fmt(price) + '</div><span class="small muted">' + sub + "</span></div>" +
+      '<div class="small" style="margin-top:4px"><b>' + when + "</b></div>" +
+      '<div class="ordroute"><span>' + icon("users") + "Jinnah Avenue service road, Blue Area</span><span>" + icon("flag") + "Saddar, Rawalpindi</span></div>" +
+      '<div class="small muted">With ' + names + " · driver " + esc(d.name) + "</div></div>";
+  };
+  var tagsUp = '<span class="stag lime">1 seat for you</span><span class="stag">' + (c.length + 1) + '/3 joined</span><span class="stag">Shared ride</span>';
+  if (tab === "up") {
+    h += '<div class="ogrp">Tomorrow</div>' + card("Tomorrow, " + p.leave + " · Mon to Fri", tagsUp, sh, "your seat");
+    h += '<p class="small muted center">We confirm your seat the evening before. Leave free until then.</p>';
+  } else {
+    h += '<div class="ogrp">Today</div>' + card("Today, " + p.leave, '<span class="stag">Completed</span><span class="stag">Shared ride</span>', sh, "paid in cash");
+  }
+  return h;
+}
 function pCircleDone() {
   var p = S.p, cc = p.circle, sh = p.lastConfirmed, save = SOLO - sh, days = cc.days.length;
   var names = RIDERS.filter(function (r) { return cc.riders.indexOf(r.id) >= 0; }).map(function (r) { return r.name; });
@@ -1878,8 +1935,8 @@ function pCircleDone() {
   h += '<div class="card"><div class="kv"><span>Your seat today</span><span>' + fmt(sh) + '</span></div><div class="kv"><span>Solo fare</span><span>' + fmt(SOLO) + '</span></div>' +
     '<div class="kv"><span>Saving per morning trip</span><span>' + fmt(save) + '</span></div><div class="kv"><span>Estimated saving a month</span><span style="font-size: 20px" data-count="month" data-from0 data-v="' + (save * days * 4) + '">' + fmt(save * days * 4) + "</span></div>" +
     '<p class="small muted" style="margin:8px 0 0">' + days + " mornings a week, 4 weeks, at today's seat price. Sample values.</p></div>";
-  h += '<p class="small muted center">Stop anytime with one tap. No penalty.</p><p class="small muted center fnote">Prototype: weekly booking is not built yet.</p>';
-  h += '<div class="dock"><button class="btn core" onclick="goScreen(\'home\')">Done</button></div>';
+  h += '<p class="small muted center">Stop anytime with one tap. No penalty.</p><p class="small muted center fnote">Prototype: the weekly booking is sample data.</p>';
+  h += '<div class="dock"><button class="btn core" id="toOrders" onclick="goScreen(\'orders\')">See it in My orders</button><button class="linkbtn" onclick="goScreen(\'home\')">Done</button></div>';
   return h;
 }
 
@@ -2025,6 +2082,7 @@ function jump(n) {
   p.lastConfirmed = myShare();
   p.trip = newTrip();
   if (n === 7) return goScreen("coming");
+  if (n === 10) { openCircle(); return goScreen("orders"); }
   if (n === 8) return goScreen("trip");
   p.rate = { stars: 0, tags: [], again: {}, block: {} };
   goScreen("rate");
