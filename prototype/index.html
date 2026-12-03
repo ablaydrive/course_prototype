@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>inDrive Pool (v8)</title>
+<title>inDrive Pool (v10)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -103,7 +103,7 @@
     display: flex; flex-direction: column;
   }
   .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 31%; height: 34px; border-radius: 20px; background: #000; z-index: 25; }
-  .status { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 4px 30px 0 36px; font-size: 15px; font-weight: 600; flex-shrink: 0; }
+  .status { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 4px 30px 0 36px; font-size: 16px; font-weight: 600; flex-shrink: 0; }
   .screen { flex: 1; overflow-y: auto; padding: 4px 12px 0; background: var(--soft); scrollbar-width: thin; scrollbar-color: #c9ced6 transparent; }
   .screen { display: flex; flex-direction: column; }
   .screen > * { flex-shrink: 0; }
@@ -119,7 +119,7 @@
   /* Overlays anchor to the device frame on desktop, to the viewport on phones */
   .push {
     position: absolute; left: 10px; right: 10px; top: 54px; z-index: 20;
-    background: rgba(17,20,24,.97); color: #fff; border-radius: 18px; padding: 12px 14px; font-size: 13px; line-height: 1.4;
+    background: rgba(17,20,24,.97); color: #fff; border-radius: 18px; padding: 12px 14px; font-size: 14px; line-height: 1.4;
     box-shadow: 0 10px 30px rgba(0,0,0,.28);
     visibility: hidden; opacity: 0; transform: translateY(-16px);
     transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .2s, visibility 0s linear .35s;
@@ -137,7 +137,7 @@
   .sheet-bg { position: absolute; inset: 0; background: rgba(17,20,24,.45); z-index: 30; display: flex; align-items: flex-end; }
   .sheet { position: relative; background: #fff; width: 100%; border-radius: 24px 24px 0 0; padding: 8px 16px 22px; max-height: 88%; overflow-y: auto; box-shadow: 0 -8px 30px rgba(0,0,0,.12); }
   .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 12px; }
-  .sheet h2 { margin: 0 0 4px; font-size: 19px; padding-right: 44px; }
+  .sheet h2 { margin: 0 0 4px; font-size: 20px; padding-right: 44px; }
   .sheet > .x { top: 14px; right: 12px; }
   .toast { position: absolute; left: 16px; right: 16px; bottom: 20px; background: var(--ink); color: #fff; border-radius: 14px; padding: 13px; font-size: 14px; z-index: 40; text-align: center; }
   @media (max-width: 480px) {
@@ -154,11 +154,11 @@
 
   /* ---------- Type & layout ---------- */
   .hdr { display: flex; align-items: center; gap: 10px; margin: 8px 8px 16px; }
-  .hdr h1 { font-size: 30px; line-height: 34px; font-weight: 800; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+  .hdr h1 { font-size: 32px; line-height: 34px; font-weight: 700; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
   .back { border: 0; background: var(--card); width: var(--tap); height: var(--tap); border-radius: 50%; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
-  .sub { font-size: 13px; color: var(--muted); }
+  .sub { font-size: 14px; color: var(--muted); }
   .muted { color: var(--muted); }
-  .small { font-size: 13px; }
+  .small { font-size: 14px; }
   .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
   .between { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
   .card { background: var(--card); border-radius: 24px; padding: 16px; margin-bottom: 8px; }
@@ -177,16 +177,16 @@
   .row { display: flex; gap: 8px; } .row > * { flex: 1; min-width: 0; }
   .choice { position: relative; border: 2px solid var(--line); border-radius: 16px; padding: 12px; min-height: 84px; cursor: pointer; background: #fff; text-align: left; width: 100%; display: flex; flex-direction: column; gap: 6px; }
   .choice[aria-pressed="true"] { border-color: var(--ink); background: var(--lime-wash); box-shadow: inset 0 0 0 1px var(--ink); }
-  .choice .t { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
-  .choice .d { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+  .choice .t { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+  .choice .d { font-size: 12px; color: var(--muted); line-height: 1.35; }
   .choice[aria-pressed="true"] .d { color: var(--lime-ink); }
   .choice .tick { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--lime); display: none; place-items: center; }
   .choice[aria-pressed="true"] .tick { display: grid; }
   .choice .tick svg { width: 13px; height: 13px; stroke-width: 3; }
   .pills { display: flex; gap: 6px; margin-top: 8px; }
-  .pill { flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; min-height: var(--tap); padding: 4px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+  .pill { flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; min-height: var(--tap); padding: 4px; font-weight: 600; font-size: 14px; cursor: pointer; }
   .pill[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .privacy { display: flex; gap: 10px; align-items: flex-start; background: var(--blue-wash); color: #1b3a80; border-radius: var(--r-md); padding: 12px; font-size: 13px; line-height: 1.45; margin-top: 12px; }
+  .privacy { display: flex; gap: 10px; align-items: flex-start; background: var(--blue-wash); color: #1b3a80; border-radius: var(--r-md); padding: 12px; font-size: 14px; line-height: 1.45; margin-top: 12px; }
 
   /* ---------- Buttons ---------- */
   .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 16px; min-height: 52px; padding: 0 16px; font-size: 16px; font-weight: 700; background: var(--lime); color: var(--ink); cursor: pointer; margin-top: 12px; }
@@ -194,10 +194,10 @@
   .btn:disabled { background: #e5e7eb; color: #6b7280; cursor: not-allowed; }
   .btn.dark { background: var(--ink); color: #fff; } .btn.dark:hover { background: var(--ink-2); }
   .btn.ghost { background: var(--press); } .btn.ghost:hover { background: #DEDCD3; }
-  .btn.core { min-height: 60px; font-size: 18px; font-weight: 800; border-radius: 20px; letter-spacing: -.01em; }
+  .btn.core { min-height: 60px; font-size: 20px; font-weight: 700; border-radius: 20px; letter-spacing: -.01em; }
   .btn.danger { background: var(--red); color: #fff; } .btn.danger:hover { background: #a91f25; }
   .btn.outline-danger { background: #fff; color: var(--red); box-shadow: inset 0 0 0 2px var(--red); }
-  .btn.sm { min-height: var(--tap); font-size: 14.5px; border-radius: 12px; margin-top: 8px; }
+  .btn.sm { min-height: var(--tap); font-size: 14px; border-radius: 12px; margin-top: 8px; }
   .linkbtn { border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: var(--tap); padding: 0 4px; cursor: pointer; display: block; margin: 8px auto 0; }
 
   /* ---------- Badges, people ---------- */
@@ -206,14 +206,14 @@
   .badge.ver { background: var(--green-wash); color: var(--green); }
   .badge.warn { background: var(--amber-wash); color: var(--amber-ink); }
   .badge.bad { background: var(--red-wash); color: var(--red-ink); }
-  .avatar { width: 48px; height: 48px; border-radius: 50%; background: #dfe4ea; color: var(--ink-2); display: grid; place-items: center; font-weight: 800; font-size: 16px; flex-shrink: 0; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; background: #dfe4ea; color: var(--ink-2); display: grid; place-items: center; font-weight: 700; font-size: 16px; flex-shrink: 0; }
   .avatar.lg { width: 60px; height: 60px; font-size: 20px; }
   .drv { display: flex; gap: 12px; align-items: center; min-width: 0; }
   .drv .name { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .car { font-size: 13px; color: var(--muted); }
-  .plate { display: inline-block; border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 13px; background: #fff; letter-spacing: .02em; }
-  .plate.big { font-size: 28px; padding: 6px 14px; border-width: 2.5px; border-radius: 8px; }
-  .price { font-size: 24px; line-height: 28px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+  .car { font-size: 14px; color: var(--muted); }
+  .plate { display: inline-block; border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 14px; background: #fff; letter-spacing: .02em; }
+  .plate.big { font-size: 32px; padding: 6px 14px; border-width: 2.5px; border-radius: 8px; }
+  .price { font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
   .pricecol { text-align: right; flex-shrink: 0; }
   .delta { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
   .delta.up { color: var(--amber-ink); }
@@ -222,17 +222,17 @@
   .people li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
   .people li:first-child { border-top: 0; }
   .people li > .small { white-space: nowrap; }
-  .people .ini { width: 30px; height: 30px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .people .ini { width: 30px; height: 30px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
   .people .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .people li.new { background: var(--lime-wash); border-radius: 10px; padding: 8px; }
-  .group-h { font-size: 13px; font-weight: 700; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
-  .group-h .muted { font-weight: 500; }
+  .group-h { font-size: 14px; font-weight: 700; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .group-h .muted { font-weight: 450; }
 
   /* ---------- Car seat map (top-down, front of car at top) ---------- */
   .carmap { display: inline-flex; flex-direction: column; gap: 5px; padding: 10px 9px 9px; background: #f0f2f5; border-radius: 22px 22px 14px 14px; border: 1.5px solid #d5dae1; }
   .carmap .crow { display: flex; gap: 5px; justify-content: space-between; }
   .carmap .crow.front { padding-bottom: 5px; border-bottom: 1.5px dashed #d5dae1; }
-  .seat { width: 34px; height: 34px; border-radius: 9px 9px 7px 7px; display: grid; place-items: center; font-size: 11px; font-weight: 800; border: 1.5px solid #cdd3db; background: #fff; color: var(--ink-2); }
+  .seat { width: 34px; height: 34px; border-radius: 9px 9px 7px 7px; display: grid; place-items: center; font-size: 12px; font-weight: 700; border: 1.5px solid #cdd3db; background: #fff; color: var(--ink-2); }
   .seat.drv { background: var(--ink); border-color: var(--ink); color: #fff; }
   .seat.drv svg { width: 16px; height: 16px; }
   .seat.taken { background: #d9dee5; border-color: #c3c9d2; color: var(--ink-2); }
@@ -244,7 +244,7 @@
   .carmap.sm::before { height: 6px; margin: 0 4px 1px; }
   .carmap .crow.front { border-bottom: 0; }
   .carmap.lg .crow.front .seat:first-child { grid-column: 1; }
-  .carmap.sm .seat { width: 26px; height: 26px; font-size: 10px; border-radius: 7px 7px 5px 5px; }
+  .carmap.sm .seat { width: 26px; height: 26px; font-size: 12px; border-radius: 7px 7px 5px 5px; }
   .carmap.sm { padding: 7px 6px 6px; gap: 4px; border-radius: 16px 16px 10px 10px; }
   .carmap.sm .crow { gap: 4px; } .carmap.sm .crow.front { padding-bottom: 4px; }
   .carmap.sm .seat.drv svg { width: 12px; height: 12px; }
@@ -253,7 +253,7 @@
   .carmap.lg .crow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .carmap.lg .crow.front { padding-bottom: 8px; }
   .carmap.lg .crow.front .seat:last-child { grid-column: 3; }
-  .carmap.lg .seat { width: auto; height: 52px; border-radius: 14px 14px 10px 10px; font-size: 13.5px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 49px; text-align: center; }
+  .carmap.lg .seat { width: auto; height: 52px; border-radius: 14px 14px 10px 10px; font-size: 14px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 49px; text-align: center; }
   .carmap.lg .seat.drv { display: grid; place-items: center; }
   .carmap.lg .seat.drv svg { width: 22px; height: 22px; }
   .carmap.lg .seat:not(.drv):not(.taken):not(.me):not(.blocked):not(.over) { color: var(--muted); font-weight: 600; }
@@ -263,7 +263,7 @@
   /* Route strip: pickups in the departure city, then the road to the destination */
   .route { display: flex; align-items: center; gap: 0; margin: 12px 0 4px; }
   .route .city { display: flex; align-items: center; gap: 6px; background: var(--soft); border-radius: 999px; padding: 6px; flex-shrink: 0; }
-  .route .stop { width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .route .stop { width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
   .route .stop.me { background: var(--lime); }
   .route .road { flex: 1; height: 4px; margin: 0 6px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--ink) 0 10px, transparent 10px 16px); min-width: 24px; }
   .route .dest { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); color: var(--lime); display: grid; place-items: center; flex-shrink: 0; }
@@ -271,7 +271,7 @@
   .route-names { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; }
   .stops { list-style: none; margin: 8px 0 0; padding: 0; }
   .stops li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; }
-  .stops .n { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 11px; font-weight: 800; flex-shrink: 0; background: var(--card); }
+  .stops .n { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 700; flex-shrink: 0; background: var(--card); }
   .stops .me .n { background: var(--lime); }
   .stops .end .n { border-radius: 6px; background: var(--ink); color: var(--lime); }
   .stops .end .n svg { width: 13px; height: 13px; }
@@ -284,11 +284,11 @@
   .offer:hover { border-color: var(--ink); }
   .offer .body { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .offer .withyou { font-size: 14px; font-weight: 600; line-height: 1.35; }
-  .offer .rel { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .offer .more { display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; color: var(--blue); margin-top: 6px; }
+  .offer .rel { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .offer .more { display: flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; color: var(--blue); margin-top: 6px; }
   .sortbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
   .sortbar .seg { padding: 3px; }
-  .sortbar .seg button { min-height: 36px; font-size: 13px; padding: 0 12px; }
+  .sortbar .seg button { min-height: 36px; font-size: 14px; padding: 0 12px; }
   .sortbar .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 
   /* ---------- Alerts ---------- */
@@ -306,13 +306,13 @@
 
   /* ---------- Trip ---------- */
   .check { text-align: center; padding: 16px 14px; }
-  .check .q { font-size: 15px; font-weight: 700; margin-top: 12px; }
+  .check .q { font-size: 16px; font-weight: 700; margin-top: 12px; }
   .check .row { margin-top: 4px; }
   .kv { display: flex; justify-content: space-between; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); gap: 10px; }
   .kv:last-child { border-bottom: 0; }
   .kv span:first-child { color: var(--muted); }
   .kv span:last-child { font-weight: 600; text-align: right; }
-  .cash { display: flex; gap: 8px; align-items: center; background: var(--lime-wash); color: var(--lime-ink); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; margin-top: 10px; }
+  .cash { display: flex; gap: 8px; align-items: center; background: var(--lime-wash); color: var(--lime-ink); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-top: 10px; }
   .timeline { margin: 8px 0 0; padding: 0; list-style: none; }
   .timeline li { display: flex; gap: 10px; padding: 8px 0 8px 16px; font-size: 14px; border-left: 2px solid var(--line); margin-left: 8px; position: relative; }
   .timeline li::before { content: ""; position: absolute; left: -8px; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
@@ -321,28 +321,28 @@
   .done { text-align: center; padding: 28px 8px 8px; }
   .done .mark { width: 64px; height: 64px; border-radius: 50%; background: var(--lime); display: grid; place-items: center; margin: 0 auto 14px; }
   .done .mark svg { width: 30px; height: 30px; stroke-width: 3; }
-  .done h1 { font-size: 30px; line-height: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 8px; text-wrap: balance; }
+  .done h1 { font-size: 32px; line-height: 34px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 8px; text-wrap: balance; }
 
   /* ---------- Report sheet ---------- */
-  .opt { display: flex; align-items: center; width: 100%; text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: var(--r-md); min-height: 50px; padding: 0 14px; margin-top: 8px; font-size: 15px; cursor: pointer; }
+  .opt { display: flex; align-items: center; width: 100%; text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: var(--r-md); min-height: 50px; padding: 0 14px; margin-top: 8px; font-size: 16px; cursor: pointer; }
   .opt[aria-checked="true"] { border-color: var(--ink); background: var(--lime-wash); box-shadow: inset 0 0 0 1px var(--ink); }
 
   /* ---------- Driver ---------- */
   .order { display: block; width: 100%; text-align: left; background: var(--card); border: 2px solid transparent; border-radius: 24px; padding: 16px; margin-bottom: 8px; cursor: pointer; }
   .order:hover:not(:disabled) { border-color: var(--ink); }
   .order:disabled { cursor: default; background: var(--press); }
-  .order .reason { font-size: 13px; color: var(--red-ink); font-weight: 600; margin-top: 8px; display: flex; gap: 6px; align-items: center; }
+  .order .reason { font-size: 14px; color: var(--red-ink); font-weight: 600; margin-top: 8px; display: flex; gap: 6px; align-items: center; }
   .order .stats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .stepper { display: flex; align-items: center; gap: 12px; }
-  .stepper button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 22px; cursor: pointer; }
+  .stepper button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 24px; cursor: pointer; }
   .chips { display: flex; gap: 6px; margin-top: 10px; }
-  .chips button { flex: 1; min-height: var(--tap); border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .chips button { flex: 1; min-height: var(--tap); border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
 
   /* ---------- Prototype simulator ---------- */
   .sim { border: 1.5px dashed #b9bfc9; border-radius: 16px; padding: 10px; margin-top: 20px; }
   .sim .t { font-size: 12px; font-weight: 700; color: var(--muted); }
   .sim .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .sim button { border: 1px solid var(--line); background: #fff; border-radius: 10px; min-height: 36px; padding: 0 10px; font-size: 12.5px; cursor: pointer; }
+  .sim button { border: 1px solid var(--line); background: #fff; border-radius: 10px; min-height: 36px; padding: 0 10px; font-size: 12px; cursor: pointer; }
 
   /* =========================================================
      v8: inDrive Pool. New patterns on top of the v7 shell.
@@ -361,15 +361,15 @@
   @media (max-width: 1099px) { .flow li { flex: 0 0 auto; } .flow button { width: auto; } }
 
   /* Home */
-  .where { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--card); border: 0; border-radius: 20px; min-height: 60px; padding: 0 16px; font-size: 18px; font-weight: 700; cursor: pointer; text-align: left; color: var(--muted); }
+  .where { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--card); border: 0; border-radius: 20px; min-height: 60px; padding: 0 16px; font-size: 20px; font-weight: 700; cursor: pointer; text-align: left; color: var(--muted); }
   .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-  .tile { position: relative; background: var(--card); border: 0; border-radius: 20px; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 6px 4px; text-align: center; }
+  .tile { position: relative; background: var(--card); border: 0; border-radius: 20px; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 600; cursor: pointer; padding: 6px 4px; text-align: center; }
   .tile .ti { width: 42px; height: 42px; border-radius: 14px; background: var(--soft); display: grid; place-items: center; }
   .tile.hot { box-shadow: inset 0 0 0 2px var(--ink); }
   .tile.hot .ti { background: var(--lime); }
-  .newtag { position: absolute; top: 6px; right: 6px; background: var(--ink); color: var(--lime); font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; letter-spacing: .03em; }
+  .newtag { position: absolute; top: 6px; right: 6px; background: var(--ink); color: var(--lime); font-size: 12px; font-weight: 700; padding: 2px 6px; border-radius: 999px; letter-spacing: .03em; }
   .newtag.inline { position: static; display: inline-block; vertical-align: 2px; margin-left: 4px; }
-  .recent { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 0; border-radius: 20px; padding: 12px 14px; cursor: pointer; font-size: 15px; }
+  .recent { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 0; border-radius: 20px; padding: 12px 14px; cursor: pointer; font-size: 16px; }
   .recent .ri { width: 40px; height: 40px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; flex-shrink: 0; }
   .promo { background: var(--ink); color: #fff; border-radius: 24px; padding: 16px; margin-top: 8px; }
   .promo b { color: var(--lime); font-size: 17px; display: block; margin-bottom: 4px; }
@@ -385,19 +385,19 @@
   .optrow .oi { width: 44px; height: 44px; border-radius: 12px; background: var(--soft); display: grid; place-items: center; flex-shrink: 0; }
   .optrow[aria-checked="true"] .oi { background: #fff; }
   .optrow .on { display: block; font-weight: 700; font-size: 16px; }
-  .optrow .od { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
-  .optrow .op { margin-left: auto; font-weight: 800; font-size: 16px; white-space: nowrap; text-align: right; }
+  .optrow .od { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
+  .optrow .op { margin-left: auto; font-weight: 700; font-size: 16px; white-space: nowrap; text-align: right; }
   .poolbox { padding: 10px 10px 8px; }
   .bidstep { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
   .bidstep > button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
   .bidstep > button:disabled { opacity: .4; cursor: not-allowed; }
   .bidstep .v { flex: 1; text-align: center; }
   .bidstep .v .price { font-size: 32px; line-height: 36px; }
-  .bidlbl { font-size: 12.5px; font-weight: 700; }
+  .bidlbl { font-size: 12px; font-weight: 700; }
   .bidlbl.ok { color: var(--green); } .bidlbl.low { color: var(--amber-ink); }
   .chiprow { display: flex; gap: 6px; overflow-x: auto; margin: 12px -10px 0; padding: 2px 10px 4px; scrollbar-width: none; }
   .chiprow::-webkit-scrollbar { display: none; }
-  .chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+  .chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
   .chip svg { width: 15px; height: 15px; }
   .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
   .chip.pink[aria-pressed="true"] { background: #fde7f0; color: #8a1d4c; border-color: #e7a3c0; }
@@ -408,7 +408,7 @@
   .swrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
   .swrow:first-child { border-top: 0; }
   .swrow .grow { flex: 1; min-width: 0; }
-  .swrow b { display: block; font-size: 15px; }
+  .swrow b { display: block; font-size: 16px; }
   .swrow .small { color: var(--muted); }
   .switch { position: relative; width: 52px; height: 32px; border-radius: 999px; border: 0; background: #cfcdc5; cursor: pointer; flex-shrink: 0; }
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
@@ -422,7 +422,7 @@
   /* Pod forming */
   .goingstrip { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 18px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
   .stack { display: flex; flex-shrink: 0; }
-  .stack .av { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; margin-left: -8px; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: #dfe4ea; color: var(--ink-2); }
+  .stack .av { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; margin-left: -8px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: #dfe4ea; color: var(--ink-2); }
   .stack .av:first-child { margin-left: 0; }
   .av.w, .avatar.w, .ini.w { background: #f6dbe7 !important; color: #6d1840 !important; }
   .av.m, .avatar.m, .ini.m { background: #dbe5f6 !important; color: #1b3a80 !important; }
@@ -432,14 +432,14 @@
   .segs i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
   .segs i.on { background: var(--ink); }
   .meter { text-align: center; padding: 12px 4px 4px; }
-  .meter .cap { font-size: 13px; color: var(--muted); font-weight: 600; }
-  .meter .big { display: inline-block; font-size: 44px; line-height: 50px; font-weight: 800; letter-spacing: -.02em; background: linear-gradient(transparent 60%, var(--lime) 60%); padding: 0 6px; margin: 2px 0; }
+  .meter .cap { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .meter .big { display: inline-block; font-size: 40px; line-height: 50px; font-weight: 700; letter-spacing: -.02em; background: linear-gradient(transparent 60%, var(--lime) 60%); padding: 0 6px; margin: 2px 0; }
   .meter s, .strike { color: var(--muted); font-weight: 600; }
-  .save { display: inline-flex; align-items: center; gap: 4px; background: var(--green-wash); color: var(--green); font-weight: 700; border-radius: 999px; padding: 4px 10px; font-size: 13px; margin-left: 6px; }
-  .splitline { background: var(--lime-wash); color: var(--lime-ink); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; margin-top: 12px; text-align: left; }
+  .save { display: inline-flex; align-items: center; gap: 4px; background: var(--green-wash); color: var(--green); font-weight: 700; border-radius: 999px; padding: 4px 10px; font-size: 14px; margin-left: 6px; }
+  .splitline { background: var(--lime-wash); color: var(--lime-ink); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-top: 12px; text-align: left; }
   .splitline.wait { background: var(--amber-wash); color: var(--amber-ink); }
   .badge.wo, .tag.woman { background: #fde7f0; color: #8a1d4c; }
-  .hidenote { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; display: flex; gap: 6px; align-items: flex-start; }
+  .hidenote { font-size: 12px; color: var(--muted); margin: 8px 0 0; display: flex; gap: 6px; align-items: flex-start; }
   .hidenote svg { width: 15px; height: 15px; margin-top: 1px; }
   .center { text-align: center; }
 
@@ -449,13 +449,13 @@
   .screen.dark .hdr .sub, .screen.dark .dnote { color: #B9BBB4; }
   .screen.dark .back { background: rgba(255,255,255,.12); color: #fff; }
   .screen.dark::-webkit-scrollbar-thumb { background: #444; }
-  .dnote { font-size: 12.5px; margin: 4px 8px 12px; line-height: 1.45; }
+  .dnote { font-size: 12px; margin: 4px 8px 12px; line-height: 1.45; }
   .ocard { background: #fff; border-radius: 24px; padding: 14px; margin-bottom: 10px; }
   .ocard.expired { opacity: .55; }
-  .tag { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--soft); white-space: nowrap; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--soft); white-space: nowrap; }
   .tag.counter { background: var(--amber-wash); color: var(--amber-ink); }
   .tag.pod { background: var(--lime-wash); color: var(--lime-ink); }
-  .yourshare { margin-top: 10px; background: var(--soft); border-radius: 12px; padding: 8px 10px; font-size: 13.5px; }
+  .yourshare { margin-top: 10px; background: var(--soft); border-radius: 12px; padding: 8px 10px; font-size: 14px; }
   .yourshare.over { background: var(--amber-wash); color: var(--amber-ink); }
   .ocard .drv { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .ocard .row .btn { margin-top: 12px; }
@@ -464,15 +464,15 @@
 
   /* Driver coming, trip */
   .pin { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
-  .pin span { width: 46px; height: 56px; border-radius: 12px; background: var(--ink); color: var(--lime); font-size: 28px; font-weight: 800; display: grid; place-items: center; }
+  .pin span { width: 46px; height: 56px; border-radius: 12px; background: var(--ink); color: var(--lime); font-size: 32px; font-weight: 700; display: grid; place-items: center; }
   .iconbtn { width: var(--tap); height: var(--tap); border-radius: 50%; border: 0; background: var(--soft); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; margin-left: auto; }
   .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
-  .act { background: var(--card); border: 0; border-radius: 18px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 6px; text-align: center; line-height: 1.25; }
+  .act { background: var(--card); border: 0; border-radius: 18px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 600; cursor: pointer; padding: 6px; text-align: center; line-height: 1.25; }
   .act:disabled { color: var(--muted); cursor: default; }
   .act.sos { color: var(--red); }
   .progress { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 6px 0 8px; }
   .progress i { display: block; height: 100%; background: var(--ink); border-radius: 4px; }
-  .stops .t { margin-left: auto; font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .stops .t { margin-left: auto; font-weight: 700; font-size: 14px; white-space: nowrap; }
   .stops li.done { color: var(--muted); }
   .stops li.done .n { border-color: #b9b7af; }
   .route .city.drop { background: var(--lime-wash); }
@@ -482,20 +482,255 @@
   .stars button { width: 48px; height: 48px; border: 0; background: none; cursor: pointer; color: #d4d2ca; border-radius: 12px; display: grid; place-items: center; }
   .stars button.lit { color: #f2b705; }
   .stars svg { width: 36px; height: 36px; fill: currentColor; stroke: none; }
-  .ptag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: var(--amber-wash); color: var(--amber-ink); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
+  .ptag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--amber-wash); color: var(--amber-ink); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
   .yn { display: flex; gap: 6px; flex-shrink: 0; }
-  .yn button { min-width: 56px; min-height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+  .yn button { min-width: 56px; min-height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
   .yn button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
   .again { background: var(--lime-wash); border-radius: 24px; padding: 16px; margin-bottom: 8px; }
 
   /* Driver view */
   .dhead { background: var(--ink); color: #fff; border-radius: 24px; padding: 16px; margin-bottom: 8px; }
   .dhead .price { color: var(--lime); font-size: 40px; line-height: 44px; margin: 4px 0 2px; }
-  .dhead .k { font-size: 12.5px; color: #A9ABA4; }
+  .dhead .k { font-size: 12px; color: #A9ABA4; }
   .dstats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .dstats span { background: rgba(255,255,255,.1); border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; }
+  .dstats span { background: rgba(255,255,255,.1); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
   .dstats span.hi { background: var(--lime); color: var(--ink); }
   .chips button:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* =========================================================
+     v9: inDrive design system (Figma DS file, Base palette 2.3,
+     Oymyakon text styles). Token values copied from the DS variables.
+     Fonts: Suisse Intl (body) and PP Agrandir (H1, H2, numbers) are
+     licensed and not bundled; the stack falls back to Inter/system.
+     ========================================================= */
+  :root {
+    /* Base palette */
+    --ds-brand: #c1f11d;            /* Background/Brand */
+    --ds-text: #181818;             /* TextAndIcon/Primary */
+    --ds-text-2: #6c6c6c;           /* TextAndIcon/Secondary */
+    --ds-bg: #ffffff;               /* Background/Primary */
+    --ds-bg-2: #e0ded5;             /* Background/Secondary */
+    --ds-surface: #f2f1eb;          /* Surface/OnWhite */
+    --ds-inverse: #1c1c1c;          /* Background/InversePrimary */
+    --ds-pastel: #d6fb94;           /* Pastel/Drive Green 2 */
+    --ds-error: #fe003b;            /* TextAndIcon/Error */
+    --ds-scrim: rgba(0,0,0,.2);     /* Surface/ContrastOverlay #00000033 */
+    --ds-shadow-s: 0 2px 8px rgba(50,57,65,.08);   /* Elevation S */
+    --ds-shadow-l: 0 1px 32px rgba(50,57,65,.08);  /* Elevation L */
+    --ds-display: "PP Agrandir", "Suisse Intl", Inter, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --ds-body: "Suisse Intl", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    /* Map the v8 names onto DS tokens so every existing rule picks them up */
+    --lime: var(--ds-brand);
+    --ink: var(--ds-text); --ink-2: var(--ds-text); --muted: var(--ds-text-2);
+    --card: var(--ds-bg); --soft: var(--ds-surface); --press: var(--ds-bg-2);
+    --line: var(--ds-bg-2); --page: var(--ds-bg-2);
+    --lime-wash: var(--ds-pastel); --lime-ink: var(--ds-text);
+    --red: var(--ds-error);
+    --focus: var(--ds-text);
+  }
+  .phone, .sheet, .push, .toast { font-family: var(--ds-body); font-weight: 450; }
+  .phone b, .phone strong { font-weight: 600; }
+
+  /* Text styles: H1 32/36, H2 24/28 (Agrandir Bold); H3 20/28, H4 17/20 (Suisse); Main body 16/20; Compact 14/16; Caption 12/16 */
+  .hdr h1, .done h1 { font-family: var(--ds-display); font-size: 32px; line-height: 36px; font-weight: 700; letter-spacing: 0; }
+  .sheet h2 { font-family: var(--ds-display); font-size: 24px; line-height: 28px; font-weight: 700; }
+  .alert h3, .check .q, .promo b { font-size: 17px; line-height: 20px; font-weight: 600; }
+  .price { font-family: var(--ds-display); font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: 0; }
+  .bidstep .v .price { font-size: 32px; line-height: 36px; }
+  .meter .big, .dhead .price { font-family: var(--ds-display); font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: 0; }
+  .sub, .small, .car, .offer .rel, .people li, .stops li, .kv, .alert, .timeline li { line-height: 16px; }
+  .hint, .delta, .legend, .route-names, .optrow .od, .choice .d, .field label, .hidenote, .dnote, .caption { font-size: 12px; line-height: 16px; }
+
+  /* Button 3.4: L 56 px, radius 16, label Heading 4 (17/20 Semibold). Styles: Primary, Secondary, Ghost, Inverse, Error */
+  .btn, .btn.core { min-height: 56px; border-radius: 16px; font-size: 17px; line-height: 20px; font-weight: 600; letter-spacing: 0; padding: 0 20px; }
+  .btn:hover { background: #b6e421; }                       /* Constant/Drive Green 2 */
+  .btn.sm { min-height: 48px; border-radius: 14px; font-size: 17px; }
+  .btn.ghost { background: var(--ds-surface); color: var(--ds-text); } .btn.ghost:hover { background: var(--ds-bg-2); }
+  .btn.dark { background: var(--ds-inverse); color: #fff; } .btn.dark:hover { background: #000; }
+  .btn.danger, .btn.outline-danger { background: var(--ds-surface); color: var(--ds-error); box-shadow: none; }
+  .btn.danger:hover, .btn.outline-danger:hover { background: var(--ds-bg-2); }
+  .btn:disabled { background: var(--ds-surface); color: #b3b2ac; }
+  .alert.danger { background: var(--ds-error); }           /* HeaderAlert, error state */
+  .alert.danger .btn.light { background: #fff; color: var(--ds-error); }
+  .btn.acc { background: linear-gradient(90deg, #b6e421 var(--p, 0%), var(--ds-brand) var(--p, 0%)); }
+
+  /* Switcher 3.2: 52 x 28 track, Brand when on, white thumb with Elevation S */
+  .switch { width: 52px; height: 28px; background: var(--ds-bg-2); }
+  .switch::after { top: 2px; left: 2px; width: 24px; height: 24px; background: #fff; box-shadow: var(--ds-shadow-s); }
+  .switch[aria-checked="true"], .switch.pink[aria-checked="true"] { background: var(--ds-brand); }
+  .switch[aria-checked="true"]::after, .switch.pink[aria-checked="true"]::after { left: 26px; background: #fff; }
+
+  /* Tag 3.1: 24 px high, radius 12, Compact body 14/16 Book. Styles: Surface, Brand, Color, Inverse */
+  .tag, .badge, .ptag, .newtag { min-height: 24px; padding: 4px 10px; border-radius: 12px; font-size: 14px; line-height: 16px; font-weight: 450; letter-spacing: 0; text-transform: none; background: var(--ds-bg-2); color: var(--ds-text); }
+  .badge.ver, .tag.pod, .save { background: var(--ds-pastel); color: var(--ds-text); }
+  .newtag { background: var(--ds-brand); color: var(--ds-text); font-size: 12px; line-height: 14px; min-height: 18px; padding: 2px 6px; top: 4px; right: 4px; }
+  .ptag { background: var(--ds-inverse); color: #fff; font-size: 12px; min-height: 20px; padding: 2px 8px; }
+  .badge.bad { background: var(--ds-surface); color: var(--ds-error); }
+
+  /* Cell / ChipsChoice selected state: DS uses an outline, not a tinted fill */
+  .optrow[aria-checked="true"], .choice[aria-pressed="true"], .opt[aria-checked="true"] { background: var(--ds-bg); box-shadow: inset 0 0 0 2px var(--ds-text); border-color: var(--ds-text); }
+  .choice[aria-pressed="true"] .d { color: var(--ds-text-2); }
+  .optrow .oi, .tile .ti { border-radius: 16px; background: var(--ds-surface); }
+  .chip, .chips button, .pill, .yn button { border-color: transparent; background: var(--ds-surface); font-weight: 450; font-size: 14px; }
+  .chip[aria-pressed="true"], .chips button[aria-pressed="true"], .pill[aria-pressed="true"], .yn button[aria-pressed="true"] { background: var(--ds-inverse); color: #fff; }
+
+  /* BottomSheet 3.0: radius 28, Elevation L, ContrastOverlay scrim, gripper */
+  .sheet-bg { background: var(--ds-scrim); }
+  .sheet { border-radius: 28px 28px 0 0; box-shadow: var(--ds-shadow-l); padding: 8px 16px 24px; }
+  .sheet .grab { width: 36px; height: 4px; background: var(--ds-bg-2); margin: 4px auto 16px; }
+  .dock { border-radius: 28px 28px 0 0; box-shadow: var(--ds-shadow-l); padding: 16px 16px 20px; margin: 0 -12px; }
+  .push, .toast { background: var(--ds-inverse); box-shadow: var(--ds-shadow-l); border-radius: 16px; }
+
+  /* Info, warning and success fills: DS Light* tones are not exposed as values in the file, so they fall back to Surface */
+  .alert.info, .privacy, .alert.neutral { background: var(--ds-surface); color: var(--ds-text); }
+  .splitline, .cash { background: var(--ds-pastel); color: var(--ds-text); }
+  .offer .more { color: var(--ds-text); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* =========================================================
+     v10: Pool inside the real inDrive app screens
+     (Figma "Workshops, Unified Experience": Where to, Order types,
+     Bids, Ride flow). Map on top, content in a BottomSheet.
+     Map and car images are taken from those frames (assets/).
+     ========================================================= */
+  .map { position: absolute; inset: 0; z-index: 0; background: #e9e8e3 url("assets/map.png") center 0 / 390px auto no-repeat; display: none; }
+  .mapui { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: none; }
+  .mapui > * { pointer-events: auto; }
+  .phone.has-map .map, .phone.has-map .mapui { display: block; }
+  .phone.has-map .status { position: absolute; top: 0; left: 0; right: 0; z-index: 6; transition: background .15s; }
+  .phone.has-map.sheet-up .status { background: var(--ds-bg); }
+  .phone.has-map .screen { position: relative; z-index: 5; background: transparent; padding: 0; pointer-events: none; padding-top: 54px; }
+  .phone.has-map .screen::after { display: none; }
+  .mspace { flex-shrink: 0; }
+  .msheet { pointer-events: auto; flex: 1 0 auto; display: flex; flex-direction: column; background: var(--ds-bg); border-radius: 28px 28px 0 0; box-shadow: var(--ds-shadow-l); padding: 12px 12px 0; }
+  .msheet::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--ds-bg-2); margin: -4px auto 8px; flex-shrink: 0; }
+  .msheet > * { flex-shrink: 0; }
+  .msheet > .dock { margin-top: auto; }
+  .msheet > :has(+ .dock) { margin-bottom: 16px; }
+  .msheet::after { content: ""; display: block; height: 24px; flex-shrink: 0; }
+  .msheet:has(.dock)::after { display: none; }
+  .msheet .hdr { margin: 4px 4px 12px; }
+  .msheet .hdr h1 { font-size: 24px; line-height: 28px; }
+  .msheet .card, .msheet .opts, .msheet .goingstrip { background: var(--ds-surface); }
+  .msheet .card .card, .msheet .opts .optrow[aria-checked="true"] { background: var(--ds-bg); }
+
+  /* Floating map controls: round white 48 px buttons, route card, pills */
+  .fbtn { position: absolute; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff; box-shadow: var(--ds-shadow-s); display: grid; place-items: center; cursor: pointer; color: var(--ds-text); }
+  .fbtn svg { width: 22px; height: 22px; }
+  .routecard { position: absolute; left: 68px; right: 12px; top: 58px; background: #fff; border-radius: 20px; box-shadow: var(--ds-shadow-s); padding: 4px 12px; }
+  .routecard .rr { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; font-weight: 600; }
+  .routecard .rr + .rr { border-top: 1px solid var(--ds-surface); }
+  .routecard .rr .grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .routecard .rr .muted { font-weight: 450; }
+  .routecard .tag { flex-shrink: 0; }
+  .mpill { position: absolute; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #fff; box-shadow: var(--ds-shadow-s); font: 450 14px/16px var(--ds-body); color: var(--ds-text); cursor: pointer; }
+  .mpill svg { width: 18px; height: 18px; }
+  .mpill.blue svg { color: #2f6bff; }
+  .mroute { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+  .mpin { position: absolute; width: 36px; height: 36px; border-radius: 10px; background: var(--ds-text); color: #fff; display: grid; place-items: center; transform: translate(-50%, -100%); pointer-events: none; }
+  .mpin::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--ds-text); }
+  .mpin svg { width: 20px; height: 20px; }
+
+  /* Where to: services carousel, DestinationButton, IconCells */
+  .svc { display: flex; gap: 8px; overflow-x: auto; margin: 0 -12px; padding: 2px 12px 8px; scrollbar-width: none; }
+  .svc::-webkit-scrollbar { display: none; }
+  .svcc { position: relative; flex: 0 0 76px; height: 76px; border-radius: 16px; border: 0; background: var(--ds-surface); cursor: pointer; padding: 0; overflow: hidden; text-align: left; }
+  .svcc img { position: absolute; right: 0; bottom: 0; width: 56px; height: auto; }
+  .svcc span { position: absolute; left: 8px; top: 7px; font: 450 14px/16px var(--ds-body); color: var(--ds-text); }
+  .svcc[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--ds-text); }
+  .svcc .newtag { z-index: 1; left: 6px; right: auto; top: 26px; bottom: auto; min-height: 16px; font-size: 10px; line-height: 12px; padding: 2px 5px; }
+  .dest { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; border: 0; border-radius: 20px; background: var(--ds-surface); padding: 0 0 0 14px; cursor: pointer; text-align: left; overflow: hidden; color: var(--ds-text); }
+  .dest svg { width: 26px; height: 26px; stroke-width: 2.2; }
+  .dest .grow { flex: 1; text-align: center; }
+  .dest b { display: block; font: 700 24px/28px var(--ds-display); }
+  .dest small { display: block; font: 450 14px/16px var(--ds-body); color: var(--ds-text-2); }
+  .dest img { width: 70px; height: auto; align-self: flex-end; }
+  .dest + .icell { margin-top: 12px; }
+  .icell { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 60px; border: 0; background: none; padding: 0 8px; cursor: pointer; text-align: left; color: var(--ds-text); }
+  .icell .grow { flex: 1; min-width: 0; }
+  .icell b { display: block; font-weight: 450; font-size: 17px; line-height: 20px; }
+  .icell small { display: block; font-size: 14px; line-height: 18px; color: var(--ds-text-2); }
+  .icell .km { font-size: 14px; color: var(--ds-text-2); white-space: nowrap; }
+  .icell .newtag { position: static; margin-left: 6px; vertical-align: 2px; }
+
+  /* Order types: tariff cells with car image; selected one is outlined and holds the price stepper */
+  .tariffs { display: flex; flex-direction: column; gap: 4px; margin: 0 -4px 8px; }
+  .tariff { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; border-radius: 22px; padding: 8px 12px 8px 8px; cursor: pointer; text-align: left; color: var(--ds-text); }
+  .tariff img { width: 70px; height: auto; flex-shrink: 0; }
+  .tariff .grow { flex: 1; min-width: 0; }
+  .tariff .tn { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 17px; line-height: 20px; }
+  .tariff .td svg.sm, .icell svg.sm { width: 14px; height: 14px; vertical-align: -2px; }
+  .tariff .td { display: block; font-size: 14px; line-height: 18px; color: var(--ds-text-2); }
+  .tariff .tp { font-weight: 600; font-size: 17px; white-space: nowrap; align-self: flex-start; padding-top: 4px; }
+  .tbox { border-radius: 24px; }
+  .tbox.on { box-shadow: inset 0 0 0 2px var(--ds-bg-2); }
+  .tbox.on:has(.poolbox) > .tariff .tp { display: none; }
+  .tbox .poolbox { padding: 0 12px 12px; }
+  .stepper3 { display: grid; grid-template-columns: 56px 1fr 56px; gap: 6px; margin-top: 8px; }
+  .stepper3 > button { height: 56px; border-radius: 16px; border: 0; background: var(--ds-surface); display: grid; place-items: center; cursor: pointer; color: var(--ds-text); }
+  .stepper3 > button:disabled { color: #b3b2ac; cursor: not-allowed; }
+  .stepper3 .v { height: 56px; border-radius: 16px; background: var(--ds-surface); display: grid; place-items: center; }
+  .stepper3 .v .price { font-size: 24px; line-height: 28px; }
+  .poolmeta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .poolmeta button { border: 0; background: var(--ds-surface); border-radius: 12px; min-height: 32px; padding: 0 10px; font: 450 14px/16px var(--ds-body); color: var(--ds-text); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .poolmeta svg { width: 16px; height: 16px; }
+
+  /* FloatingContainer: switch cell + ButtonGroup (squircle, main button, squircle) */
+  .fcont { position: sticky; bottom: 0; z-index: 5; margin: 0 -12px; background: var(--ds-bg); border-radius: 28px 28px 0 0; box-shadow: var(--ds-shadow-l); padding: 4px 8px 12px; }
+  .fcont .fcell { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 8px; }
+  .fcont .fcell .grow { flex: 1; min-width: 0; font-size: 16px; line-height: 20px; }
+  .fcont .fcell small { display: block; color: var(--ds-text-2); font-size: 12px; line-height: 16px; }
+  .bgroup { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; }
+  .bgroup .btn { margin: 0; min-height: 64px; border-radius: 20px; font-family: var(--ds-display); font-size: 20px; font-weight: 700; }
+  .sq { width: 48px; height: 48px; border-radius: 16px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; color: var(--ds-text); }
+  .sq svg { width: 24px; height: 24px; }
+  .fnote { font-size: 12px; line-height: 16px; color: var(--ds-text-2); text-align: center; margin: 6px 8px 0; }
+
+  /* Bids: dimmed map behind, white cards, big price with grey ETA */
+  .phone.dim-map .map { display: block; }
+  .phone.dim-map .map::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+  .phone.dim-map .status { position: relative; z-index: 6; color: #fff; }
+  .screen.dark { background: transparent; position: relative; z-index: 5; }
+  .screen.dark .hdr h1 { font-size: 32px; line-height: 36px; }
+  .screen.dark .back { background: #fff; color: var(--ds-text); }
+  .screen.dark .goingstrip { background: rgba(255,255,255,.12); color: #fff; }
+  .ocard .price { font-size: 32px; line-height: 36px; }
+  .ocard .row .btn { min-height: 48px; border-radius: 16px; }
+
+  /* Fixes after the navigation check */
+  .msheet > .fcont { margin-top: auto; }
+  .msheet > :has(+ .fcont) { margin-bottom: 16px; }
+  .msheet:has(.fcont)::after { display: none; }
+  .sr-hdr { margin: 0 !important; height: 0; }
+  .cancelreq { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 40px; margin: 8px 4px 4px; padding: 0 16px 0 12px; border: 0; border-radius: 20px; background: #fff; color: var(--ds-error); font: 450 16px/20px var(--ds-body); cursor: pointer; }
+  .cancelreq svg { width: 18px; height: 18px; }
+  @media (max-width: 480px) { .map { bottom: auto; height: 100vh; max-height: 900px; } }
+
+  /* Car images keep the colour they were cut from: grey for services and Where to, white for tariffs */
+  .svcc, .dest { background: #f2f1eb; }
+  .tariff, .tbox { background: #fff; }
+  .msheet .tariffs .tbox { background: #fff; }
+
+  /* Sharp, transparent car renders from the Figma source (square images, cropped to the block) */
+  .tariff img { width: 76px; height: 56px; object-fit: cover; }
+  .dest img { width: 88px; height: 64px; object-fit: cover; object-position: 20% 55%; margin-right: -12px; }
+  .svcc img[src$="car-white.png"] { width: 66px; height: 50px; object-fit: cover; object-position: 15% 55%; right: -10px; }
+
+  /* Seat map drawn as a car seen from above: narrow body, bonnet and windscreen at the top,
+     two front seats (driver on the right), a three-seat rear bench, rear window */
+  .carmap.lg { width: 216px; max-width: 100%; margin: 4px auto 0; padding: 0 16px 0; gap: 0; position: relative;
+    background: var(--ds-bg); border: 2px solid #d4d2ca; border-radius: 96px 96px 56px 56px / 120px 120px 44px 44px; }
+  .carmap.lg::before { height: 40px; margin: 28px 6px 12px; border: 0; border-radius: 60px 60px 10px 10px / 34px 34px 10px 10px; background: linear-gradient(180deg, #cfd6de, #e7ebef); }
+  .carmap.lg::after { content: ""; display: block; height: 18px; margin: 12px 10px 22px; border-radius: 8px 8px 30px 30px / 8px 8px 16px 16px; background: linear-gradient(0deg, #cfd6de, #e7ebef); }
+  .carmap.lg .crow { display: grid; gap: 6px; padding: 0; border: 0; }
+  .carmap.lg .crow.front { grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 14px; padding: 0 4px; }
+  .carmap.lg .crow.front .seat:last-child, .carmap.lg .crow.front .seat:first-child { grid-column: auto; }
+  .carmap.lg .crow:not(.front) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; background: var(--ds-surface); border-radius: 14px; padding: 4px; }
+  .carmap.lg .seat { height: 58px; border-radius: 14px 14px 8px 8px; font-size: 12px; line-height: 55px; padding: 0 3px; }
+  .carmap.lg .seat.drv svg { width: 22px; height: 22px; }
+
+  /* Ride flow: confirmation code chips */
+  .pin span { width: 28px; height: 32px; border-radius: 8px; background: var(--ds-brand); color: var(--ds-text); font: 700 17px/32px var(--ds-body); }
 </style>
 </head>
 <body>
@@ -504,12 +739,14 @@
 
 <header class="top">
   <div class="brand"><span class="logo">inDrive</span> Pool</div>
-  <span class="ver">Pool · Islamabad to Rawalpindi · prototype v8</span>
+  <span class="ver">Pool · Islamabad to Rawalpindi · prototype v10</span>
 </header>
 
 <div class="device">
   <span class="key l k1"></span><span class="key l k2"></span><span class="key l k3"></span><span class="key r k4"></span>
   <div class="phone" id="phone">
+    <div class="map" id="map" aria-hidden="true"></div>
+    <div class="mapui" id="mapui"></div>
     <div class="island" aria-hidden="true"></div>
     <div class="status" aria-hidden="true"><span>7:58</span><span>PK 4G</span></div>
     <div class="push" id="push" role="status" aria-live="polite"></div>
@@ -887,7 +1124,19 @@ function render(focusId) {
   var screen = document.getElementById("screen");
   var dark = S.role === "passenger" && S.p.screen === "offers";
   screen.className = "screen" + (dark ? " dark" : "");
-  screen.innerHTML = S.role === "passenger" ? renderPassenger() : renderDriver();
+  var html = S.role === "passenger" ? renderPassenger() : renderDriver();
+  var mm = S.role === "passenger" ? MAPMODE[S.p.screen] : null;
+  var phone = document.getElementById("phone"), mapui = document.getElementById("mapui");
+  phone.classList.toggle("has-map", !!mm); phone.classList.toggle("dim-map", dark);
+  if (!mm) phone.classList.remove("sheet-up");
+  mapui.innerHTML = "";
+  if (mm) {
+    screen.innerHTML = '<div class="mspace" style="height:' + mm.h + 'px"></div><div class="msheet">' + html + "</div>";
+    mapui.innerHTML = mapLayer(mm);
+    // the screen's back button floats on the map, as in the app
+    var bk = screen.querySelector(".hdr .back");
+    if (bk) { bk.className = "fbtn"; bk.style.left = "12px"; bk.style.top = "58px"; mapui.appendChild(bk); }
+  } else screen.innerHTML = html;
   bar.innerHTML = "";
   screen.querySelectorAll(".sim").forEach(function (s) {
     s.querySelectorAll(".btns > button").forEach(function (b) { bar.appendChild(b); });
@@ -909,6 +1158,48 @@ function sim(btns) { return '<div class="sim"><div class="t">Prototype: simulate
 // =====================================================
 // PASSENGER
 // =====================================================
+// ---- v10: map layer for screens that sit on the map in the real app ----
+// h = map height above the sheet (screen starts under the 54 px status bar)
+var ROUTE = [[70, 336], [150, 311], [232, 286], [262, 277], [300, 266], [345, 253]];
+var MAPMODE = {
+  home:    { h: 250, ui: "home" },
+  order:   { h: 250, ui: "route", off: -52 },
+  forming: { h: 190, ui: "route", off: -129 },
+  nopod:   { h: 190, ui: "route", off: -129 },
+  review:  { h: 170, ui: "route", off: -144 },
+  left:    { h: 190, ui: "plain", off: -129 },
+  coming:  { h: 210, ui: "ride", off: -159 },
+  trip:    { h: 210, ui: "ride", off: -159 }
+};
+function mapLayer(mm) {
+  var H = mm.h + 54, h = "";
+  if (mm.ui === "home") {
+    h += '<button class="fbtn" style="left:12px;top:58px" aria-label="Menu" onclick="notBuilt()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>';
+    h += '<button class="fbtn" style="right:12px;top:' + (H - 64) + 'px" aria-label="Find me" onclick="toast(\'Prototype: map is a static picture.\')"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4L4 11l7 2 2 7z"/></svg></button>';
+    h += '<span class="mpin" style="left:50%;top:' + Math.round(H * 0.62) + 'px">' + icon("users") + "</span>";
+  }
+  // Route follows streets on the map picture: Rua Visconde do Rio Branco, Praca Tiradentes, Rua da Carioca.
+  // Points are in map-image pixels (375 px wide), scaled to the 390 px screen and shifted with the map.
+  var off = mm.off || 0, K = 390 / 375;
+  document.getElementById("map").style.backgroundPosition = "center " + off + "px";
+  if (mm.ui === "route" || mm.ui === "ride") {
+    var pts = ROUTE.map(function (q) { return [Math.round(q[0] * K), Math.round(q[1] * K + off)]; });
+    var a = pts[0], b = pts[pts.length - 1];
+    h += '<svg class="mroute" height="' + H + '" viewBox="0 0 390 ' + H + '" aria-hidden="true"><polyline points="' + pts.map(function (q) { return q.join(","); }).join(" ") + '" fill="none" stroke="#181818" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    h += '<span class="mpin" style="left:' + a[0] + "px;top:" + (a[1] - 8) + 'px">' + icon("users") + "</span>";
+    h += '<span class="mpin" style="left:' + b[0] + "px;top:" + (b[1] - 8) + 'px">' + icon("flag") + "</span>";
+  }
+  if (mm.ui === "route" && S.p.screen === "order") {
+    h += '<div class="routecard"><div class="rr">' + icon("users") + '<span class="grow">Blue Area, Islamabad</span><span class="tag">Pickup</span></div>' +
+      '<div class="rr">' + icon("flag") + '<span class="grow">Saddar, Rawalpindi <span class="muted">~35 min</span></span>' + icon("plus") + "</div></div>";
+  }
+  if (mm.ui === "ride") {
+    h += '<button class="mpill blue" style="left:12px;top:' + (H - 60) + 'px" onclick="toast(\'Prototype: the driver sees your pickup point.\')">' + icon("pin") + "Driver sees your location</button>";
+    h += '<button class="mpill blue" style="right:12px;top:' + (H - 60) + 'px" onclick="toast(\'Prototype: safety tools open here.\')">' + icon("shield") + "Safety</button>";
+  }
+  return h;
+}
+
 function renderPassenger() {
   var P = { home: pHome, order: pOrder, forming: pForming, nopod: pNoPod, offers: pOffers, review: pReview, left: pLeft,
             coming: pComing, trip: pTrip, rate: pRate, circle: pCircle, circledone: pCircleDone };
@@ -924,13 +1215,19 @@ function rearm() {
 
 // ---- Home (Super App) ----
 function pHome() {
-  var h = '<div class="hdr"><h1>Good morning, Ayesha</h1></div>';
-  h += '<button class="where" id="whereBtn" onclick="openOrder()">' + icon("search") + "<span>Where to?</span></button>";
-  h += '<div class="tiles">' + tile("ride", "car", "Ride") + tile("pool", "users", "Pool", true) + tile("city", "city", "City to City") + tile("courier", "box", "Courier") + "</div>";
-  h += '<div class="label"><span>Your commute</span></div>';
-  h += '<button class="recent" id="recentBtn" onclick="openOrder()"><span class="ri">' + icon("pin") + '</span><span style="flex:1;min-width:0"><b>Saddar, Rawalpindi</b><br><span class="small muted">From Blue Area · weekdays around 08:30</span></span>' + icon("chev") + "</button>";
-  h += '<div class="promo"><b>New: Pool for your daily commute</b><span class="small">Share the car with up to 2 people going your way and pay only for your seat. Solo ' + fmt(SOLO) + ", a seat from " + fmt(SUGGEST) + ' (sample fares).</span></div>';
+  // Real "Where to" sheet: services carousel, DestinationButton, recent places. Pool joins the carousel and the commute cell.
+  var h = '<div class="svc" role="group" aria-label="Services">' +
+    svcCard("ride", "Ride", "car-white", false) + svcCard("pool", "Pool", "car-white", true) + svcCard("city", "Intercity", "svc-intercity") +
+    svcCard("courier", "Delivery", "svc-delivery") + svcCard("cargo", "Cargo", "svc-cargo") + "</div>";
+  h += '<button class="dest" id="whereBtn" onclick="openOrder()">' + icon("search") + '<span class="grow"><b>Where to?</b><small>And for how much?</small></span><img src="assets/car-white.png" alt=""></button>';
+  h += '<button class="icell" id="recentBtn" onclick="openOrder()">' + icon("users") + '<span class="grow"><b>Saddar, Rawalpindi<span class="newtag">Pool</span></b><small>Your commute from Blue Area · weekdays 08:30</small></span><span class="km">14 km</span></button>';
+  h += '<button class="icell" onclick="notBuilt()">' + icon("clock") + '<span class="grow"><b>Centaurus Mall</b><small>Jinnah Avenue, Islamabad</small></span><span class="km">3,1 km</span></button>';
+  h += '<button class="icell" onclick="notBuilt()">' + icon("pin") + '<span class="grow"><b>Islamabad International Airport</b><small>Fateh Jang Road</small></span><span class="km">26 km</span></button>';
   return h;
+}
+function svcCard(id, label, img, hot) {
+  return '<button class="svcc" id="tile-' + id + '" aria-current="' + (id === "pool") + '" onclick="' + (hot ? "openOrder()" : "notBuilt()") + '">' +
+    (hot ? '<span class="newtag">NEW</span>' : "") + "<span>" + label + '</span><img src="assets/' + img + '.png" alt=""></button>';
 }
 function tile(id, ic, label, hot) {
   return '<button class="tile' + (hot ? " hot" : "") + '" id="tile-' + id + '" onclick="' + (hot ? "openOrder()" : "notBuilt()") + '">' + (hot ? '<span class="newtag">NEW</span>' : "") +
@@ -950,30 +1247,34 @@ function explainer() {
 
 // ---- CUJ 1: Order, Pool option with seat price ----
 function pOrder() {
+  // Real "Order types" sheet: tariff cells; the selected one holds the price stepper. Pool is a tariff next to Economy.
   var p = S.p;
-  var h = '<div class="hdr"><button class="back" id="orderBack" aria-label="Back to home" onclick="goScreen(\'home\')">' + icon("back") + "</button><h1>Choose a ride</h1></div>";
-  h += '<div class="card"><div class="ab"><span class="dot"></span><div><div class="small muted">Pickup</div><b>Blue Area, Islamabad</b></div></div>' +
-    '<div class="ab"><span class="dot b"></span><div><div class="small muted">Drop-off</div><b>Saddar, Rawalpindi</b></div></div></div>';
-  h += '<div class="opts" role="radiogroup" aria-label="Ride options">' +
-    optRow("pool", "users", "Pool", "Share with up to 2 people going your way", null) +
-    (p.ride === "pool" ? poolBox() : "") +
-    optRow("economy", "car", "Economy", "Solo ride", SOLO) +
-    optRow("comfort", "car", "Comfort", "Newer cars, more legroom", 1550) +
-    optRow("moto", "moto", "Moto", "1 person, no luggage", 450) + "</div>";
+  var h = '<div class="hdr sr-hdr"><button class="back" id="orderBack" aria-label="Back to home" onclick="goScreen(\'home\')">' + icon("back") + "</button><h1 class=\"sr\">Choose a ride</h1></div>";
+  h += '<div class="tariffs" role="radiogroup" aria-label="Ride options">' +
+    tariff("pool", "car-white", "Pool", icon("users", "sm") + " up to 3 riders · seat price", null) +
+    tariff("economy", "car-white", "Economy", icon("users", "sm") + " 4 · 5 min", SOLO) +
+    tariff("comfort", "car-grey", "Comfort", icon("users", "sm") + " 4 · 6 min · newer cars", 1550) + "</div>";
+  h += '<div class="fcont">';
   if (p.ride === "pool") {
-    h += '<div class="dock"><button class="btn core" id="bookBtn" onclick="book()">Book shared seat</button><div class="small muted center" style="margin-top:8px">Up to ' + fmt(p.bid) +
-      " for your seat. Pay the driver your share in cash.</div></div>";
+    h += '<div class="fcell">' + icon(p.idVerified ? "shield" : "lock") + '<span class="grow">Women-only pod<small>' + (p.idVerified ? "Only ID-verified women ride with you" : "Verify your ID to turn this on") + "</small></span>" +
+      '<button class="switch" id="chipWO" role="switch" aria-checked="' + p.womenOnly + '" aria-label="Women-only pod" onclick="toggleWO()"></button></div>';
+    h += '<div class="bgroup"><button class="sq" aria-label="Payment: cash" onclick="toast(\'Pool is cash only: pay the driver your share.\')">' + icon("cash") + '</button>' +
+      '<button class="btn" id="bookBtn" onclick="book()">Book shared seat</button>' +
+      '<button class="sq" id="chipPrefs" aria-label="Pool preferences" onclick="openPrefs()">' + icon("sliders") + "</button></div>";
+    h += '<p class="fnote">Up to ' + fmt(p.bid) + " for your seat. Pay the driver your share in cash.</p>";
   } else {
-    h += '<div class="dock"><button class="btn core" onclick="notBuilt()">Find a driver</button></div>';
+    h += '<div class="bgroup"><button class="sq" aria-label="Payment: cash" onclick="notBuilt()">' + icon("cash") + '</button><button class="btn" onclick="notBuilt()">Find drivers</button><button class="sq" aria-label="Ride options" onclick="notBuilt()">' + icon("sliders") + "</button></div>";
   }
+  h += "</div>";
   h += sim('<button onclick="simSwitchWO()">Switch women-only</button><button onclick="simVerify()">' + (p.idVerified ? "Ayesha not ID verified" : "Ayesha ID verified") + "</button>");
   return h;
 }
-function optRow(id, ic, name, desc, price) {
+function tariff(id, img, name, desc, price) {
   var on = S.p.ride === id;
-  return '<button class="optrow" role="radio" aria-checked="' + on + '" id="opt-' + id + '" onclick="S.p.ride=\'' + id + '\';render()"><span class="oi">' + icon(ic) + '</span><span style="min-width:0"><span class="on">' + name +
-    (id === "pool" ? '<span class="newtag inline">NEW</span>' : "") + '</span><span class="od">' + desc + '</span></span><span class="op">' +
-    (price === null ? fmt(S.p.bid) + '<span class="od">your max per seat</span>' : fmt(price)) + "</span></button>";
+  return '<div class="tbox' + (on ? " on" : "") + '"><button class="tariff" role="radio" aria-checked="' + on + '" id="opt-' + id + '" onclick="S.p.ride=\'' + id + '\';render()">' +
+    '<img src="assets/' + img + '.png" alt=""><span class="grow"><span class="tn">' + name + (id === "pool" ? '<span class="newtag inline">NEW</span>' : "") + '</span><span class="td">' + desc + "</span>" +
+    (id === "pool" && !on ? '<span class="td">From ' + fmt(FLOOR) + " a seat</span>" : "") + "</span>" +
+    '<span class="tp">' + (price === null ? fmt(S.p.bid) : fmt(price)) + "</span></button>" + (on && id === "pool" ? poolBox() : "") + "</div>";
 }
 function bidLabel(b) {
   if (b === SUGGEST) return ["ok", "Recommended seat price"];
@@ -982,20 +1283,16 @@ function bidLabel(b) {
 }
 function poolBox() {
   var p = S.p, b = p.bid, l = bidLabel(b);
-  var h = '<div class="poolbox"><div class="between"><span class="small" id="bidLbl"><b>Your max for one seat</b></span><span class="bidlbl ' + l[0] + '">' + l[1] + "</span></div>";
-  h += '<div class="bidstep"><button id="bidMinus" aria-label="Lower seat price by PKR 30" ' + (b <= FLOOR ? "disabled" : "") + ' onclick="setBid(-30)">' + icon("minus") + "</button>" +
-    '<div class="v"><div class="price" aria-live="polite" aria-describedby="bidLbl">' + fmt(b) + '</div><div class="small muted">Solo <s>' + fmt(SOLO) + "</s> · Suggested " + fmt(SUGGEST) + "</div></div>" +
+  var h = '<div class="poolbox"><div class="between"><span class="small" id="bidLbl">Your max for one seat</span><span class="bidlbl ' + l[0] + '">' + l[1] + "</span></div>";
+  h += '<div class="stepper3"><button id="bidMinus" aria-label="Lower seat price by PKR 30" ' + (b <= FLOOR ? "disabled" : "") + ' onclick="setBid(-30)">' + icon("minus") + "</button>" +
+    '<div class="v"><div class="price" aria-live="polite" aria-describedby="bidLbl">' + fmt(b) + "</div></div>" +
     '<button id="bidPlus" aria-label="Raise seat price by PKR 30" ' + (b >= SOLO ? "disabled" : "") + ' onclick="setBid(30)">' + icon("plus") + "</button></div>";
+  h += '<div class="small muted center" style="margin-top:6px">Solo <s>' + fmt(SOLO) + "</s> · Suggested " + fmt(SUGGEST) + "</div>";
   if (b <= FLOOR) h += '<p class="small" style="color:var(--amber-ink);margin:8px 0 0">' + fmt(FLOOR) + " is the lowest seat price, half the solo fare.</p>";
   if (b >= SOLO) h += '<p class="small" style="color:var(--amber-ink);margin:8px 0 0">A seat cannot cost more than a solo ride, ' + fmt(SOLO) + ".</p>";
   if (b < SUGGEST) h += '<div class="alert warn mt8" style="margin-bottom:0">' + icon("alert") + '<div class="grow">At this price you need a co-rider who bids more than you to form a pod of 2.</div></div>';
   if (b !== SUGGEST) h += '<button class="linkbtn" id="useRec" style="margin-top:2px" onclick="S.p.bid=SUGGEST;render(\'bidPlus\')">Use recommended ' + fmt(SUGGEST) + "</button>";
-  h += '<p class="small" style="margin:10px 0 0">You ride with up to 2 others going your way. You pay only for your seat, in cash.</p>';
-  h += '<div class="chiprow" role="group" aria-label="Pool options">' +
-    '<button class="chip pink" id="chipWO" aria-pressed="' + p.womenOnly + '" onclick="toggleWO()">' + icon(p.idVerified ? "shield" : "lock") + "Women-only</button>" +
-    '<button class="chip" id="chipLeave" onclick="openPrefs()">' + icon("clock") + "Leave " + p.leave + "</button>" +
-    '<button class="chip" id="chipMax" onclick="openPrefs()">+' + p.maxAdd + " min max</button>" +
-    '<button class="chip" id="chipPrefs" onclick="openPrefs()">' + icon("sliders") + "Preferences</button></div>";
+  h += '<div class="poolmeta" role="group" aria-label="Pool options"><button id="chipLeave" onclick="openPrefs()">' + icon("clock") + "Leave " + p.leave + '</button><button id="chipMax" onclick="openPrefs()">+' + p.maxAdd + " min max detour</button></div>";
   return h + "</div>";
 }
 function setBid(d) { S.p.bid = Math.max(FLOOR, Math.min(SOLO, S.p.bid + d)); render(); }
@@ -1106,7 +1403,7 @@ function meterHtml(list) {
 function pForming() {
   var p = S.p, c = co(), T = podT(c), formed = c.length > 0 && p.joined === p.target.length;
   var going = goingYourWay();
-  var h = '<div class="hdr"><div><h1>Your pod for ' + hhmm(T) + '</h1><div class="sub">Matching closes at ' + hhmm(T - 15) + " · Blue Area to Saddar</div></div></div>";
+  var h = '<div class="hdr"><button class="back" id="formBack" aria-label="Back to order, keep your settings" onclick="backToOrder()">' + icon("back") + '</button><div><h1>Your pod for ' + hhmm(T) + '</h1><div class="sub">Matching closes at ' + hhmm(T - 15) + " · Blue Area to Saddar</div></div></div>";
   h += '<div class="goingstrip">' + stackAv(going.slice(0, 4)) + "<span>" + plural(going.length, "rider") + (going.length === 1 ? " is" : " are") + " going your way at " + p.leave + "</span></div>";
   h += '<div class="card"><div class="between"><span class="group-h">' + icon("users") + "Seats filled</span>" + (podWO(c) ? '<span class="badge wo">' + icon("shield") + "Women-only pod</span>" : '<span class="badge">Mixed pod</span>') + "</div>";
   h += '<div class="segs" aria-hidden="true" style="margin-top:10px"><i class="on"></i><i class="' + (c.length >= 1 ? "on" : "") + '"></i><i class="' + (c.length >= 2 ? "on" : "") + '"></i></div>';
@@ -1141,6 +1438,8 @@ function formingDrop() {
   push("A rider left your pod", sh ? "Your seat: " + fmt(sh) + "." : "We are looking for co-riders again.");
 }
 function simNoPod() { S.p.noSupply = true; startForming(); }
+function backToOrder() { clearTimers(); goScreen("order"); toast("You left the pod. Your seat price and settings are kept."); }
+function cancelRequest() { clearTimers(); goScreen("home"); toast("Request cancelled. You left the pod. No charge."); }
 function leavePod() { goScreen("home"); toast("You left the pod. No charge."); }
 
 // ---- No pod yet ----
@@ -1174,7 +1473,8 @@ function armOffers() {
 }
 function pOffers() {
   var p = S.p, c = co(), n = c.length + 1, fx = F(n), T = podT(c);
-  var h = '<div class="hdr"><button class="back" aria-label="Back to your pod" onclick="goScreen(\'forming\')">' + icon("back") + '</button><div><h1>Drivers for your pod</h1><div class="sub">Pod of ' + n + " · pod fare " + fmt(fx) + " · " + hhmm(T) + "</div></div></div>";
+  var h = '<button class="cancelreq" id="cancelReq" onclick="cancelRequest()">' + icon("close") + "Cancel request</button>";
+  h += '<div class="hdr"><button class="back" aria-label="Back to your pod" onclick="goScreen(\'forming\')">' + icon("back") + '</button><div><h1>Choose a driver</h1><div class="sub">Pod of ' + n + " · pod fare " + fmt(fx) + " · " + hhmm(T) + "</div></div></div>";
   h += '<div class="goingstrip">' + stackAv([meObj()].concat(c)) + "<span>You, " + esc(nameList(c.map(function (x) { return x.name; }))) + (podWO(c) ? ' <span class="badge wo">Women-only pod</span>' : "") + "</span></div>";
   h += '<p class="dnote">Pick a driver before the button fills. You see the whole pod and the driver before your seat is final.</p>';
   var live = p.offers.filter(function (o) { return !o.expired; });
@@ -1239,7 +1539,7 @@ function pReview() {
       p.chosen.pct ? d.name + " asked " + fmt(p.chosen.fare) + ". Your seat: " + fmt(sh) + " (your max was " + fmt(p.bid) + ")." : "Your seat: " + fmt(sh) + " (your max was " + fmt(p.bid) + ").";
     h += '<div class="alert warn" role="alert">' + icon("alert") + '<div class="grow"><b>Confirm the new price.</b> ' + why + " Confirm within " + cd(r.re) + " or your seat is released.</div></div>";
   }
-  h += '<div class="card"><div class="small muted">Your seat</div><div class="between" style="align-items:baseline"><div class="price" style="font-size:34px;line-height:40px">' + fmt(sh) + '</div><div class="small muted">Solo <s>' + fmt(SOLO) + "</s></div></div>" +
+  h += '<div class="card"><div class="small muted">Your seat</div><div class="between" style="align-items:baseline"><div class="price" style="font-size: 32px;line-height:40px">' + fmt(sh) + '</div><div class="small muted">Solo <s>' + fmt(SOLO) + "</s></div></div>" +
     '<div class="cash">' + icon("cash") + "Pay the driver your share in cash at drop-off.</div></div>";
   h += '<div class="card"><div class="group-h" style="margin-bottom:10px">' + icon("car") + "Your driver</div>" + driverRow(d) + "</div>";
   h += '<div class="card"><div class="between" style="margin-bottom:10px"><span class="group-h">' + icon("users") + "Who is in the car</span>" + (podWO(c) ? '<span class="badge wo">' + icon("shield") + "Women-only pod</span>" : '<span class="badge">Mixed pod</span>') + "</div>" +
@@ -1367,6 +1667,7 @@ function pTrip() {
   h += routeCard(st.stops, "Stops", t.stop);
   if (p.ammi) h += '<div class="alert info">' + icon("eye") + '<div class="grow">Ammi is following this trip live.</div></div>';
   h += safetyActions();
+  h += '<div class="dock"><button class="btn core" id="arriveBtn" onclick="arrive()">Arrived at Saddar</button><div class="fnote">Prototype: in the app the trip ends when the driver drops you off.</div></div>';
   h += sim('<button onclick="nextStop()">Next stop</button><button onclick="arrive()">Arrive at Saddar</button>');
   return h;
 }
@@ -1444,7 +1745,7 @@ function pCircleDone() {
   var order = ["Mon", "Tue", "Wed", "Thu", "Fri"].filter(function (dd) { return cc.days.indexOf(dd) >= 0; });
   var h = '<div class="done"><div class="mark">' + icon("check") + '</div><h1>Same pod, every weekday</h1><p class="sub">' + esc(nameList(["You"].concat(names))) + ", " + cc.time + " from Blue Area, " + order.join(", ") + '.</p><span class="ptag">Prototype</span></div>';
   h += '<div class="card"><div class="kv"><span>Your seat today</span><span>' + fmt(sh) + '</span></div><div class="kv"><span>Solo fare</span><span>' + fmt(SOLO) + '</span></div>' +
-    '<div class="kv"><span>Saving per morning trip</span><span>' + fmt(save) + '</span></div><div class="kv"><span>Estimated saving a month</span><span style="font-size:18px">' + fmt(save * days * 4) + "</span></div>" +
+    '<div class="kv"><span>Saving per morning trip</span><span>' + fmt(save) + '</span></div><div class="kv"><span>Estimated saving a month</span><span style="font-size: 20px">' + fmt(save * days * 4) + "</span></div>" +
     '<p class="small muted" style="margin:8px 0 0">' + days + " mornings a week, 4 weeks, at today's seat price. Sample values.</p></div>";
   h += '<p class="small muted center">Stop anytime with one tap. No penalty.</p>';
   h += '<div class="dock"><button class="btn core" onclick="goScreen(\'home\')">Done</button></div>';
@@ -1493,7 +1794,7 @@ function renderDriver() {
   }
   if (D.phase === "pickups") {
     var cur = st.stops[D.stop];
-    h += '<div class="card"><div class="small muted">Stop ' + (D.stop + 1) + " of " + st.stops.length + '</div><div style="font-size:20px;font-weight:800;margin-top:2px">' + esc(cur.loc) + " " + (cur.kind === "pick" ? "pickup" : "drop-off") + '</div><div class="small">' + esc(cur.who === "You" ? "Ayesha" : cur.who) + " · " + cur.time + "</div>" +
+    h += '<div class="card"><div class="small muted">Stop ' + (D.stop + 1) + " of " + st.stops.length + '</div><div style="font-size:20px;font-weight: 700;margin-top:2px">' + esc(cur.loc) + " " + (cur.kind === "pick" ? "pickup" : "drop-off") + '</div><div class="small">' + esc(cur.who === "You" ? "Ayesha" : cur.who) + " · " + cur.time + "</div>" +
       (cur.kind === "pick" ? '<p class="small muted" style="margin:8px 0 0">Ask the rider for their 4-digit code before they get in.</p>' : '<p class="small muted" style="margin:8px 0 0">Collect this rider\'s share in cash.</p>') +
       '<div class="progress" aria-hidden="true"><i style="width:' + Math.round(D.stop / (st.stops.length - 1) * 100) + '%"></i></div></div>';
     st.stops.forEach(function (s) { if (s.who === "You") s.who = "Ayesha"; });
@@ -1630,6 +1931,11 @@ window.addEventListener("resize", fitDevice);
 fitDevice();
 
 // ---------- Boot ----------
+// v10: once the sheet is scrolled up under the status bar, give the bar a white background as the app does
+document.getElementById("screen").addEventListener("scroll", function () {
+  var mm = S.role === "passenger" ? MAPMODE[S.p.screen] : null;
+  document.getElementById("phone").classList.toggle("sheet-up", !!mm && this.scrollTop > mm.h - 4);
+});
 if (/[?&]test=1/.test(location.search)) document.body.classList.add("test");
 renderFlow();
 render();
