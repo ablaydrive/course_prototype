@@ -54,7 +54,9 @@
   .brand { font-weight: 800; font-size: 20px; display: flex; align-items: center; gap: 8px; color: #fff; letter-spacing: -.01em; }
   .brand .logo { background: var(--lime); color: var(--ink); border-radius: 8px; padding: 2px 8px; }
   .top .ver { font-size: 13px; color: #A9ABA4; font-weight: 500; }
-  .top .ver.team { display: block; margin-top: 4px; }
+  .top .ver.team { display: block; margin-top: 4px; line-height: 1.5; }
+  .top .ver.team b { color: #F3F2ED; font-weight: 600; }
+  .thanks { order: 99; margin: 8px 24px 20px; font-size: 12.5px; line-height: 1.5; color: #8E908A; text-align: center; }
   .controls { width: min(600px, calc(100vw - 32px)); margin: 0 0 40px; padding: 14px 16px; border-radius: 24px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: flex; flex-direction: column; gap: 10px; }
   .controls :focus-visible { outline-color: var(--lime); }
   .ctl-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -77,6 +79,10 @@
     .top { grid-column: 1; justify-self: end; flex-direction: column; align-items: flex-end; text-align: right; gap: 8px; width: auto; max-width: 300px; padding: 0; }
     .brand { font-size: 28px; }
     .top .ver { font-size: 14px; }
+    .top { max-width: 340px; }
+    .top .ver:not(.team) { white-space: nowrap; }
+    .top, .device, .controls { grid-row: 1; }
+    .thanks { grid-column: 1; grid-row: 1; align-self: end; justify-self: end; text-align: right; max-width: 300px; margin: 0 0 32px; }
     .device { grid-column: 2; margin: 24px 0; }
     .controls { grid-column: 3; justify-self: start; width: 300px; margin: 0; padding: 18px; gap: 18px; }
     .ctl-row { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -783,8 +789,9 @@
 <header class="top">
   <div class="brand"><span class="logo">inDrive</span> Pool</div>
   <span class="ver">Pool · Islamabad to Rawalpindi · prototype v11</span>
-  <span class="ver team">Team work by Danyal Nayeem, Ilia Gureev and Alyona Syzranova</span>
+  <span class="ver team">Team work by<br><b>Danyal Nayeem</b> · idea<br><b>Ilia Gureev</b> · code<br><b>Alyona Syzranova</b> · refinement</span>
 </header>
+<p class="thanks">Special thanks to Anastasiia Sukhanovskaia, Maksim Romanov, Kristina Chakoyan, Artemii Menshikov and Gleb Pak</p>
 
 <div class="device">
   <span class="key l k1"></span><span class="key l k2"></span><span class="key l k3"></span><span class="key r k4"></span>
