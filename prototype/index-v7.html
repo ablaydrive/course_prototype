@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>inDrive Intercity: Shared or Private (v7)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* v5: closer to the shipped app. Warm grey screen, white rounded panels, Inter,
+     lime kept for the main action, bigger type steps, main action docked at the bottom. */
+  :root {
+    --lime: #C1F11D; --lime-deep: #8fb80a; --lime-wash: #f1fccf; --lime-ink: #3d5000;
+    --ink: #111110; --ink-2: #2b2b28; --muted: #5f5e5a;
+    --line: #E4E2DB; --page: #E4E2DB; --card: #ffffff; --soft: #F3F2ED; --press: #E8E6DE;
+    --red: #c4282e; --red-wash: #fdecec; --red-ink: #7d1418;
+    --amber-wash: #fff3dc; --amber-ink: #6b4500;
+    --blue: #2457c5; --blue-wash: #e8efff;
+    --green: #0f7a3e; --green-wash: #e3f5ea;
+    --focus: #2457c5;
+    --r-lg: 18px; --r-md: 14px; --r-sm: 10px;
+    --tap: 44px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0B0C0A; color: #F3F2ED; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+  }
+  ::selection { background: var(--lime); color: var(--ink); }
+  input, select { caret-color: var(--ink); }
+  :focus { outline: none; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+  h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
+  button { font-family: inherit; color: inherit; }
+  svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Presentation stage: dark, inDrive lime and green light blobs ---------- */
+  .blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(120% 90% at 50% 100%, #12160D 0%, #0B0C0A 60%); }
+  .blobs i { position: absolute; display: block; filter: blur(90px); border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; will-change: transform; }
+  .blobs .b1 { width: 46vmax; height: 40vmax; left: -12vmax; top: -14vmax; background: #C1F11D; opacity: .34; animation: drift1 26s ease-in-out infinite alternate; }
+  .blobs .b2 { width: 54vmax; height: 46vmax; right: -18vmax; bottom: -20vmax; background: #3E7A00; opacity: .55; animation: drift2 32s ease-in-out infinite alternate; }
+  .blobs .b3 { width: 22vmax; height: 20vmax; right: 14vw; top: 18vh; background: #C1F11D; opacity: .16; animation: drift1 22s ease-in-out infinite alternate-reverse; }
+  .blobs .b4 { width: 30vmax; height: 26vmax; left: 8vw; bottom: -8vmax; background: #D9DCE1; opacity: .07; animation: drift2 28s ease-in-out infinite alternate-reverse; }
+  @keyframes drift1 { to { transform: translate(6vmax, 4vmax) rotate(25deg) scale(1.08); } }
+  @keyframes drift2 { to { transform: translate(-5vmax, -6vmax) rotate(-20deg) scale(1.1); } }
+
+  /* ---------- Prototype chrome (controls hidden with ?test=1) ---------- */
+  .top { width: 100%; max-width: 1040px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 20px 24px 4px; flex-wrap: wrap; }
+  .brand { font-weight: 800; font-size: 20px; display: flex; align-items: center; gap: 8px; color: #fff; letter-spacing: -.01em; }
+  .brand .logo { background: var(--lime); color: var(--ink); border-radius: 8px; padding: 2px 8px; }
+  .top .ver { font-size: 13px; color: #A9ABA4; font-weight: 500; }
+  .controls { width: min(600px, calc(100vw - 32px)); margin: 0 0 40px; padding: 14px 16px; border-radius: 24px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: flex; flex-direction: column; gap: 10px; }
+  .controls :focus-visible { outline-color: var(--lime); }
+  .ctl-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ctl-row > .t { font-size: 12px; font-weight: 700; color: #A9ABA4; min-width: 64px; }
+  .seg { display: inline-flex; background: rgba(0,0,0,.35); border-radius: 999px; padding: 4px; border: 1px solid rgba(255,255,255,.1); }
+  .seg button { border: 0; background: transparent; color: #E4E2DB; min-height: 40px; padding: 0 20px; border-radius: 999px; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .seg button[aria-selected="true"] { background: var(--lime); color: var(--ink); }
+  .simbar { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; }
+  .simbar button { border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #F3F2ED; border-radius: 12px; min-height: 40px; padding: 0 14px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+  .simbar button:hover { border-color: var(--lime); color: #fff; }
+  .simbar .none { font-size: 13px; color: #8E908A; line-height: 40px; }
+  .note { margin: 0; font-size: 12.5px; color: #A9ABA4; line-height: 1.5; }
+  .note b { color: #F3F2ED; }
+  .controls .sim { display: none; }
+  body.test .controls { display: none; }
+
+  /* Three columns on laptop screens: logo | phone | controls, all in one viewport */
+  @media (min-width: 1100px) {
+    body { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 56px; min-height: 100vh; padding: 0 40px; }
+    .top { grid-column: 1; justify-self: end; flex-direction: column; align-items: flex-end; text-align: right; gap: 8px; width: auto; max-width: 300px; padding: 0; }
+    .brand { font-size: 28px; }
+    .top .ver { font-size: 14px; }
+    .device { grid-column: 2; margin: 24px 0; }
+    .controls { grid-column: 3; justify-self: start; width: 300px; margin: 0; padding: 18px; gap: 18px; }
+    .ctl-row { flex-direction: column; align-items: stretch; gap: 8px; }
+    .ctl-row > .t { min-width: 0; }
+    .seg { display: flex; } .seg button { flex: 1; }
+    .simbar { flex-direction: column; flex: none; }
+    .simbar button { text-align: left; }
+    .simbar .none { line-height: 1.45; }
+  }
+
+  /* ---------- Device: silver frame, 19.5:9 screen, Dynamic Island ---------- */
+  .device {
+    --sw: 390px; /* real iPhone width in points; fitDevice() scales the whole device to the window */
+    position: relative; margin: 16px 0 28px; padding: 5px; border-radius: 66px;
+    background: linear-gradient(140deg, #F5F6F8 0%, #B4B8BF 22%, #E9EAED 44%, #9CA1A9 66%, #DADCE0 84%, #A7ABB2 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.75), inset 0 0 4px 1px rgba(0,0,0,.35),
+      0 0 0 1px rgba(0,0,0,.5), 0 50px 90px -30px rgba(0,0,0,.85);
+  }
+  .device .key { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #8E939B, #E3E5E8 50%, #9DA2AA); }
+  .device .key.l { left: -3px; } .device .key.r { right: -3px; }
+  .device .k1 { top: 16%; height: 4%; } .device .k2 { top: 23%; height: 7.5%; } .device .k3 { top: 32%; height: 7.5%; } .device .k4 { top: 25%; height: 11%; }
+  .phone {
+    box-sizing: content-box; width: var(--sw); height: calc(var(--sw) * 2.1641);
+    background: var(--soft); color: var(--ink); border-radius: 60px; border: 11px solid #050505; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 31%; height: 34px; border-radius: 20px; background: #000; z-index: 25; }
+  .status { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 4px 30px 0 36px; font-size: 15px; font-weight: 600; flex-shrink: 0; }
+  .screen { flex: 1; overflow-y: auto; padding: 4px 12px 0; background: var(--soft); scrollbar-width: thin; scrollbar-color: #c9ced6 transparent; }
+  .screen { display: flex; flex-direction: column; }
+  .screen > * { flex-shrink: 0; }
+  .screen > .dock { margin-top: auto; }
+  .screen > :has(+ .dock) { margin-bottom: 16px; }
+  .screen::after { content: ""; display: block; height: 28px; flex-shrink: 0; }
+  .screen:has(.dock)::after { display: none; }
+  /* Main action docked to the bottom of the screen, in thumb reach */
+  .dock { position: sticky; bottom: 0; z-index: 5; margin: 0 -12px; padding: 12px 12px 16px; background: var(--card); border-radius: 24px 24px 0 0; box-shadow: 0 -6px 20px rgba(17,17,16,.06); }
+  .dock .btn:first-child { margin-top: 0; }
+  .screen::-webkit-scrollbar { width: 6px; } .screen::-webkit-scrollbar-thumb { background: #c9ced6; border-radius: 3px; }
+
+  /* Overlays anchor to the device frame on desktop, to the viewport on phones */
+  .push {
+    position: absolute; left: 10px; right: 10px; top: 54px; z-index: 20;
+    background: rgba(17,20,24,.97); color: #fff; border-radius: 18px; padding: 12px 14px; font-size: 13px; line-height: 1.4;
+    box-shadow: 0 10px 30px rgba(0,0,0,.28);
+    visibility: hidden; opacity: 0; transform: translateY(-16px);
+    transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .2s, visibility 0s linear .35s;
+  }
+  .push.show { visibility: visible; opacity: 1; transform: none; transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .2s; }
+  .push b { display: block; margin-bottom: 2px; }
+  .push { padding-right: 52px; }
+  /* Close buttons: top-right cross on popups */
+  .x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: var(--soft); color: var(--ink); }
+  .x:hover { background: var(--press); }
+  .x svg { width: 16px; height: 16px; stroke-width: 2.4; }
+  .x::after { content: ""; position: absolute; inset: -4px; } /* 44px touch target */
+  .push .x { top: 50%; transform: translateY(-50%); right: 10px; background: rgba(255,255,255,.14); color: #fff; }
+  .push .x:hover { background: rgba(255,255,255,.24); }
+  .sheet-bg { position: absolute; inset: 0; background: rgba(17,20,24,.45); z-index: 30; display: flex; align-items: flex-end; }
+  .sheet { position: relative; background: #fff; width: 100%; border-radius: 24px 24px 0 0; padding: 8px 16px 22px; max-height: 88%; overflow-y: auto; box-shadow: 0 -8px 30px rgba(0,0,0,.12); }
+  .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 12px; }
+  .sheet h2 { margin: 0 0 4px; font-size: 19px; padding-right: 44px; }
+  .sheet > .x { top: 14px; right: 12px; }
+  .toast { position: absolute; left: 16px; right: 16px; bottom: 20px; background: var(--ink); color: #fff; border-radius: 14px; padding: 13px; font-size: 14px; z-index: 40; text-align: center; }
+  @media (max-width: 480px) {
+    .device { padding: 0; margin: 8px 0 20px; border-radius: 0; background: none; box-shadow: none; }
+    .device .key, .island { display: none; }
+    .status { height: 28px; font-size: 12px; padding: 0 22px; }
+    .phone { box-sizing: border-box; border-width: 0; border-radius: 0; width: 100vw; height: auto; min-height: calc(100vh - 100px); overflow: visible; }
+    .push { top: 8px; }
+    .screen { overflow: visible; }
+    .push, .sheet-bg, .toast { position: fixed; }
+    .sheet { max-height: 90vh; }
+  }
+  @media (prefers-reduced-motion: reduce) { .push, .push.show { transition: none; } .blobs i { animation: none; } }
+
+  /* ---------- Type & layout ---------- */
+  .hdr { display: flex; align-items: center; gap: 10px; margin: 8px 8px 16px; }
+  .hdr h1 { font-size: 30px; line-height: 34px; font-weight: 800; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+  .back { border: 0; background: var(--card); width: var(--tap); height: var(--tap); border-radius: 50%; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+  .sub { font-size: 13px; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
+  .between { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .card { background: var(--card); border-radius: 24px; padding: 16px; margin-bottom: 8px; }
+  .card.soft { background: var(--card); }
+  .label { font-size: 14px; font-weight: 700; margin: 20px 8px 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .hint { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .hint.err { color: var(--red); }
+
+  /* ---------- Form ---------- */
+  .field { background: var(--card); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; border: 2px solid transparent; }
+  .field:focus-within { border-color: var(--focus); }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .field select, .field input { width: 100%; border: 0; background: transparent; font-size: 16px; font-weight: 600; color: var(--ink); padding: 2px 0; font-family: inherit; }
+  .field select:focus-visible, .field input:focus-visible { outline: none; }
+  .field.bad { border-color: var(--red); }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; min-width: 0; }
+  .choice { position: relative; border: 2px solid var(--line); border-radius: 16px; padding: 12px; min-height: 84px; cursor: pointer; background: #fff; text-align: left; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .choice[aria-pressed="true"] { border-color: var(--ink); background: var(--lime-wash); box-shadow: inset 0 0 0 1px var(--ink); }
+  .choice .t { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .choice .d { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+  .choice[aria-pressed="true"] .d { color: var(--lime-ink); }
+  .choice .tick { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--lime); display: none; place-items: center; }
+  .choice[aria-pressed="true"] .tick { display: grid; }
+  .choice .tick svg { width: 13px; height: 13px; stroke-width: 3; }
+  .pills { display: flex; gap: 6px; margin-top: 8px; }
+  .pill { flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; min-height: var(--tap); padding: 4px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+  .pill[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .privacy { display: flex; gap: 10px; align-items: flex-start; background: var(--blue-wash); color: #1b3a80; border-radius: var(--r-md); padding: 12px; font-size: 13px; line-height: 1.45; margin-top: 12px; }
+
+  /* ---------- Buttons ---------- */
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 16px; min-height: 52px; padding: 0 16px; font-size: 16px; font-weight: 700; background: var(--lime); color: var(--ink); cursor: pointer; margin-top: 12px; }
+  .btn:hover { background: #b6e614; }
+  .btn:disabled { background: #e5e7eb; color: #6b7280; cursor: not-allowed; }
+  .btn.dark { background: var(--ink); color: #fff; } .btn.dark:hover { background: var(--ink-2); }
+  .btn.ghost { background: var(--press); } .btn.ghost:hover { background: #DEDCD3; }
+  .btn.core { min-height: 60px; font-size: 18px; font-weight: 800; border-radius: 20px; letter-spacing: -.01em; }
+  .btn.danger { background: var(--red); color: #fff; } .btn.danger:hover { background: #a91f25; }
+  .btn.outline-danger { background: #fff; color: var(--red); box-shadow: inset 0 0 0 2px var(--red); }
+  .btn.sm { min-height: var(--tap); font-size: 14.5px; border-radius: 12px; margin-top: 8px; }
+  .linkbtn { border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: var(--tap); padding: 0 4px; cursor: pointer; display: block; margin: 8px auto 0; }
+
+  /* ---------- Badges, people ---------- */
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--soft); color: var(--ink-2); white-space: nowrap; }
+  .badge svg { width: 13px; height: 13px; stroke-width: 2.5; }
+  .badge.ver { background: var(--green-wash); color: var(--green); }
+  .badge.warn { background: var(--amber-wash); color: var(--amber-ink); }
+  .badge.bad { background: var(--red-wash); color: var(--red-ink); }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; background: #dfe4ea; color: var(--ink-2); display: grid; place-items: center; font-weight: 800; font-size: 16px; flex-shrink: 0; }
+  .avatar.lg { width: 60px; height: 60px; font-size: 20px; }
+  .drv { display: flex; gap: 12px; align-items: center; min-width: 0; }
+  .drv .name { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .car { font-size: 13px; color: var(--muted); }
+  .plate { display: inline-block; border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 13px; background: #fff; letter-spacing: .02em; }
+  .plate.big { font-size: 28px; padding: 6px 14px; border-width: 2.5px; border-radius: 8px; }
+  .price { font-size: 24px; line-height: 28px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+  .pricecol { text-align: right; flex-shrink: 0; }
+  .delta { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .delta.up { color: var(--amber-ink); }
+  .delta.same { color: var(--green); }
+  .people { list-style: none; margin: 10px 0 0; padding: 0; }
+  .people li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .people li:first-child { border-top: 0; }
+  .people li > .small { white-space: nowrap; }
+  .people .ini { width: 30px; height: 30px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .people .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .people li.new { background: var(--lime-wash); border-radius: 10px; padding: 8px; }
+  .group-h { font-size: 13px; font-weight: 700; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .group-h .muted { font-weight: 500; }
+
+  /* ---------- Car seat map (top-down, front of car at top) ---------- */
+  .carmap { display: inline-flex; flex-direction: column; gap: 5px; padding: 10px 9px 9px; background: #f0f2f5; border-radius: 22px 22px 14px 14px; border: 1.5px solid #d5dae1; }
+  .carmap .crow { display: flex; gap: 5px; justify-content: space-between; }
+  .carmap .crow.front { padding-bottom: 5px; border-bottom: 1.5px dashed #d5dae1; }
+  .seat { width: 34px; height: 34px; border-radius: 9px 9px 7px 7px; display: grid; place-items: center; font-size: 11px; font-weight: 800; border: 1.5px solid #cdd3db; background: #fff; color: var(--ink-2); }
+  .seat.drv { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .seat.drv svg { width: 16px; height: 16px; }
+  .seat.taken { background: #d9dee5; border-color: #c3c9d2; color: var(--ink-2); }
+  .seat.me { background: var(--lime); border-color: var(--lime-deep); color: var(--ink); }
+  .seat.blocked { background: #eceef1; border-style: dashed; border-color: #b9c0ca; }
+  .seat.over { background: var(--red-wash); border-color: var(--red); color: var(--red-ink); }
+  .carmap.sm .seat { width: 26px; height: 26px; font-size: 10px; border-radius: 7px 7px 5px 5px; }
+  .carmap.sm { padding: 7px 6px 6px; gap: 4px; border-radius: 16px 16px 10px 10px; }
+  .carmap.sm .crow { gap: 4px; } .carmap.sm .crow.front { padding-bottom: 4px; }
+  .carmap.sm .seat.drv svg { width: 12px; height: 12px; }
+  /* Large seat map with first names: the main picture on offer detail, trip and driver offer */
+  .carmap.lg { display: flex; width: 100%; padding: 14px 12px 12px; gap: 8px; border-radius: 34px 34px 20px 20px; background: var(--soft); }
+  .carmap.lg .crow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .carmap.lg .crow.front { padding-bottom: 8px; }
+  .carmap.lg .crow.front .seat:last-child { grid-column: 3; }
+  .carmap.lg .seat { width: auto; height: 52px; border-radius: 14px 14px 10px 10px; font-size: 13.5px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 49px; text-align: center; }
+  .carmap.lg .seat.drv { display: grid; place-items: center; }
+  .carmap.lg .seat.drv svg { width: 22px; height: 22px; }
+  .carmap.lg .seat:not(.drv):not(.taken):not(.me):not(.blocked):not(.over) { color: var(--muted); font-weight: 600; }
+  .sheet .card, .sheet .carmap.lg { background: var(--soft); }
+  .sheet .card .carmap.lg { background: var(--card); }
+
+  /* Route strip: pickups in the departure city, then the road to the destination */
+  .route { display: flex; align-items: center; gap: 0; margin: 12px 0 4px; }
+  .route .city { display: flex; align-items: center; gap: 6px; background: var(--soft); border-radius: 999px; padding: 6px; flex-shrink: 0; }
+  .route .stop { width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .route .stop.me { background: var(--lime); }
+  .route .road { flex: 1; height: 4px; margin: 0 6px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--ink) 0 10px, transparent 10px 16px); min-width: 24px; }
+  .route .dest { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); color: var(--lime); display: grid; place-items: center; flex-shrink: 0; }
+  .route .dest svg { width: 16px; height: 16px; }
+  .route-names { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .stops { list-style: none; margin: 8px 0 0; padding: 0; }
+  .stops li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; }
+  .stops .n { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 11px; font-weight: 800; flex-shrink: 0; background: var(--card); }
+  .stops .me .n { background: var(--lime); }
+  .stops .end .n { border-radius: 6px; background: var(--ink); color: var(--lime); }
+  .stops .end .n svg { width: 13px; height: 13px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid #cdd3db; display: inline-block; }
+
+  /* ---------- Offers ---------- */
+  .offer { display: block; width: 100%; text-align: left; background: var(--card); border: 2px solid transparent; border-radius: 24px; padding: 16px; margin-bottom: 8px; cursor: pointer; }
+  .offer:hover { border-color: var(--ink); }
+  .offer .body { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .offer .withyou { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .offer .rel { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .offer .more { display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; color: var(--blue); margin-top: 6px; }
+  .sortbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+  .sortbar .seg { padding: 3px; }
+  .sortbar .seg button { min-height: 36px; font-size: 13px; padding: 0 12px; }
+  .sortbar .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  /* ---------- Alerts ---------- */
+  .alert { display: flex; gap: 10px; align-items: flex-start; border-radius: var(--r-md); padding: 12px; font-size: 14px; line-height: 1.45; margin-bottom: 12px; }
+  .alert > svg { margin-top: 1px; }
+  .alert .grow { flex: 1; min-width: 0; }
+  .alert.warn { background: var(--amber-wash); color: var(--amber-ink); }
+  .alert.info { background: var(--blue-wash); color: #1b3a80; }
+  .alert.neutral { background: var(--soft); color: var(--ink-2); }
+  .alert.danger { background: var(--red); color: #fff; }
+  .alert.danger .btn { margin-top: 10px; }
+  .alert.danger .btn.light { background: #fff; color: var(--red-ink); }
+  .alert.danger .btn.clear { background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
+  .alert h3 { margin: 0 0 2px; font-size: 17px; }
+
+  /* ---------- Trip ---------- */
+  .check { text-align: center; padding: 16px 14px; }
+  .check .q { font-size: 15px; font-weight: 700; margin-top: 12px; }
+  .check .row { margin-top: 4px; }
+  .kv { display: flex; justify-content: space-between; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); gap: 10px; }
+  .kv:last-child { border-bottom: 0; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { font-weight: 600; text-align: right; }
+  .cash { display: flex; gap: 8px; align-items: center; background: var(--lime-wash); color: var(--lime-ink); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; margin-top: 10px; }
+  .timeline { margin: 8px 0 0; padding: 0; list-style: none; }
+  .timeline li { display: flex; gap: 10px; padding: 8px 0 8px 16px; font-size: 14px; border-left: 2px solid var(--line); margin-left: 8px; position: relative; }
+  .timeline li::before { content: ""; position: absolute; left: -8px; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+  .timeline li.me::before { background: var(--lime); }
+  .timeline li.end::before { background: var(--ink); }
+  .done { text-align: center; padding: 28px 8px 8px; }
+  .done .mark { width: 64px; height: 64px; border-radius: 50%; background: var(--lime); display: grid; place-items: center; margin: 0 auto 14px; }
+  .done .mark svg { width: 30px; height: 30px; stroke-width: 3; }
+  .done h1 { font-size: 30px; line-height: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 8px; text-wrap: balance; }
+
+  /* ---------- Report sheet ---------- */
+  .opt { display: flex; align-items: center; width: 100%; text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: var(--r-md); min-height: 50px; padding: 0 14px; margin-top: 8px; font-size: 15px; cursor: pointer; }
+  .opt[aria-checked="true"] { border-color: var(--ink); background: var(--lime-wash); box-shadow: inset 0 0 0 1px var(--ink); }
+
+  /* ---------- Driver ---------- */
+  .order { display: block; width: 100%; text-align: left; background: var(--card); border: 2px solid transparent; border-radius: 24px; padding: 16px; margin-bottom: 8px; cursor: pointer; }
+  .order:hover:not(:disabled) { border-color: var(--ink); }
+  .order:disabled { cursor: default; background: var(--press); }
+  .order .reason { font-size: 13px; color: var(--red-ink); font-weight: 600; margin-top: 8px; display: flex; gap: 6px; align-items: center; }
+  .order .stats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .stepper { display: flex; align-items: center; gap: 12px; }
+  .stepper button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 22px; cursor: pointer; }
+  .chips { display: flex; gap: 6px; margin-top: 10px; }
+  .chips button { flex: 1; min-height: var(--tap); border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 13px; cursor: pointer; }
+
+  /* ---------- Prototype simulator ---------- */
+  .sim { border: 1.5px dashed #b9bfc9; border-radius: 16px; padding: 10px; margin-top: 20px; }
+  .sim .t { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .sim .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .sim button { border: 1px solid var(--line); background: #fff; border-radius: 10px; min-height: 36px; padding: 0 10px; font-size: 12.5px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+
+<header class="top">
+  <div class="brand"><span class="logo">inDrive</span> Intercity</div>
+  <span class="ver">Shared or Private · prototype v7</span>
+</header>
+
+<div class="device">
+  <span class="key l k1"></span><span class="key l k2"></span><span class="key l k3"></span><span class="key r k4"></span>
+  <div class="phone" id="phone">
+    <div class="island" aria-hidden="true"></div>
+    <div class="status" aria-hidden="true"><span>9:41</span><span>KZ 4G</span></div>
+    <div class="push" id="push" role="status" aria-live="polite"></div>
+    <main class="screen" id="screen"></main>
+    <div id="overlay"></div>
+    <div id="toastRegion" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<section class="controls" aria-label="Prototype controls">
+  <div class="ctl-row">
+    <span class="t">View</span>
+    <div class="seg" role="tablist" aria-label="Prototype view">
+      <button id="tabP" role="tab" aria-selected="true" onclick="setRole('passenger')">Passenger</button>
+      <button id="tabD" role="tab" aria-selected="false" onclick="setRole('driver')">Driver</button>
+    </div>
+  </div>
+  <div class="ctl-row">
+    <span class="t">Simulate</span>
+    <div class="simbar" id="simbar"></div>
+  </div>
+  <p class="note"><b>Mock data.</b> The driver view is Yerlan's trip, so accepting Yerlan as the passenger shows up there. Add <b>?test=1</b> to the URL to hide these controls for user sessions.</p>
+</section>
+
+<script>
+// ---------- Icons (one stroke set, 24 grid) ----------
+var IC = {
+  back: '<path d="M15 18l-6-6 6-6"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><path d="M12 17.5h.01"/>',
+  cash: '<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  shield: '<path d="M12 3l7.5 3v6c0 4.4-3.2 7.6-7.5 9-4.3-1.4-7.5-4.6-7.5-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.4-3.3 2.9-5.5 6-5.5s5.6 2.2 6 5.5"/><path d="M15.5 4.8a3.2 3.2 0 0 1 0 6.4"/><path d="M17.5 14.3c2 .6 3.3 2.6 3.5 5.2"/>',
+  car: '<path d="M4 16.5V12l2.2-5.2A2 2 0 0 1 8 5.5h8a2 2 0 0 1 1.8 1.3L20 12v4.5z"/><path d="M4 12h16"/><path d="M6.5 16.5V19M17.5 16.5V19"/><circle cx="7.5" cy="14.2" r=".6"/><circle cx="16.5" cy="14.2" r=".6"/>',
+  phone: '<path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6.5 6.5l1.4-2.3 4.6 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/>',
+  wheel: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 14v6M10.2 11.2L4.5 9.5M13.8 11.2l5.7-1.7"/>',
+  pin: '<path d="M12 21s-6.5-6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
+  off: '<path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 4-2.4M19 12.9a10 10 0 0 0-2.6-1.9"/><path d="M12 20h.01"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4.5h11.5l-2 4 2 4H5"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>'
+};
+function icon(n, cls) { return '<svg class="i' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + "</svg>"; }
+
+// ---------- Mock data ----------
+var CITIES = ["Astana", "Kokshetau", "Shchuchinsk", "Karaganda", "Almaty"];
+var DISTRICTS = {
+  Astana: ["Yesil district", "Almaty district", "Saryarka district", "Baikonur district", "Nura district"],
+  Karaganda: ["Kazybek Bi district", "Oktyabrsky district"],
+  Kokshetau: ["Center", "Northern district"],
+  Shchuchinsk: ["Center"],
+  Almaty: ["Medeu district", "Bostandyk district", "Almaly district"]
+};
+var DRIVERS = [
+  { id: "d1", name: "Yerlan", car: "Toyota Camry 70", color: "White", plate: "123 ABZ 01", seats: 4, trips: 214, cancels: 1, price: 0,
+    copax: [ { name: "Aigerim", g: "woman", district: "Almaty district", seats: 1 } ] },
+  { id: "d2", name: "Marat", car: "Hyundai Sonata", color: "Grey", plate: "777 KMA 01", seats: 4, trips: 86, cancels: 4, price: 500,
+    copax: [ { name: "Daniyar", g: "man", district: "Saryarka district", seats: 1 }, { name: "Saule", g: "woman", district: "Yesil district", seats: 1 } ] },
+  { id: "d3", name: "Askar", car: "Kia K5", color: "Black", plate: "508 AAB 01", seats: 4, trips: 0, cancels: 0, price: 1000, copax: [] },
+  { id: "d4", name: "Bolat", car: "Chevrolet Cobalt", color: "Silver", plate: "341 BCD 01", seats: 4, trips: 41, cancels: 0, price: -500, copax: [] },
+  { id: "d5", name: "Timur", car: "Hyundai Staria", color: "Dark blue", plate: "902 TRM 01", seats: 7, trips: 133, cancels: 2, price: 0,
+    copax: [ { name: "Gulnara", g: "woman", district: "Nura district", seats: 3 }, { name: "Yerbol", g: "man", district: "Baikonur district", seats: 1 } ] }
+];
+var JOINERS = [
+  { name: "Madina", g: "woman", district: "Baikonur district", seats: 1 },
+  { name: "Nurlan", g: "man", district: "Nura district", seats: 1 }
+];
+var MIN_FARE = 1000;
+
+// ---------- State ----------
+var S = {
+  role: "passenger",
+  p: {
+    screen: "form",
+    order: { from: "Astana", to: "Kokshetau", date: "Sat, 6 Dec", time: "08:00", type: null, seats: 1, party: 1, price: 9000, district: "Yesil district" },
+    prevOrder: null, triedPublish: false, publishedKey: null,
+    offers: [], blocked: 0, sort: "price", excluded: [], notice: null, trip: null
+  },
+  d: {
+    screen: "list", carSeats: 4, tripLabel: "Astana to Kokshetau, Sat 08:00",
+    committed: DRIVERS[0].copax.map(function (c) { return Object.assign({}, c); }),
+    orders: [
+      { id: "o1", name: "Saltanat", g: "woman", type: "shared", seats: 1, price: 9000, district: "Yesil district", time: "Sat 08:00", status: "open" },
+      { id: "o2", name: "Zhanar", g: "woman", type: "shared", seats: 3, price: 21000, district: "Nura district", time: "Sat 08:00", status: "open" },
+      { id: "o3", name: "Arman", g: "man", type: "private", seats: 2, price: 32000, district: "Saryarka district", time: "Sat 08:00", status: "open" },
+      { id: "o4", name: "Ruslan", g: "man", type: "shared", seats: 2, price: 16000, district: "Baikonur district", time: "Sat 08:00", status: "open" }
+    ],
+    sel: null, offerPrice: 0
+  }
+};
+
+// ---------- Helpers ----------
+function fmt(n) { return Math.round(n).toLocaleString("ru-RU").replace(/\s/g, " ") + " ₸"; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function plural(n, one, many) { return n + " " + (n === 1 ? one : (many || one + "s")); }
+function seatWord(n) { return plural(n, "seat"); }
+function peopleWord(n) { return n === 1 ? "1 person" : n + " people"; }
+function ordinal(n) { return n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"); }
+function ini(name) { return esc(name.slice(0, 2)); }
+function committedSeats(list) { return list.reduce(function (a, c) { return a + c.seats; }, 0); }
+function nowStr() { var d = new Date(); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+function bookingLabel(o) {
+  if (o.type === "private") return "Private car, " + peopleWord(o.party);
+  if (o.seats === 3) return "Shared, whole back row";
+  return "Shared, " + seatWord(o.seats);
+}
+function reliability(d) {
+  if (!d.trips) return "New driver, no completed intercity trips yet";
+  return plural(d.trips, "intercity trip") + " completed · " + plural(d.cancels, "cancellation") + " in 90 days";
+}
+
+// ---------- Car seat map ----------
+// rows[0] = [driver, front passenger]; then back rows of 3. A 3-seat booking takes a whole back row.
+function seatMap(capacity, bookings, opts) {
+  opts = opts || {};
+  var rows = [["drv", null]];
+  var backRows = capacity >= 7 ? 2 : 1;
+  for (var r = 0; r < backRows; r++) rows.push([null, null, null]);
+  var slots = [];
+  rows.forEach(function (row, ri) { row.forEach(function (s, si) { if (s !== "drv") slots.push([ri, si]); }); });
+  var over = 0;
+  bookings.forEach(function (b) {
+    var n = b.seats;
+    if (n === 3) {
+      for (var ri = 1; ri < rows.length; ri++) {
+        if (rows[ri].every(function (x) { return x === null; })) { rows[ri] = [b, b, b]; n = 0; break; }
+      }
+    }
+    for (var k = 0; k < slots.length && n > 0; k++) {
+      var p = slots[k];
+      if (rows[p[0]][p[1]] === null) { rows[p[0]][p[1]] = b; n--; }
+    }
+    over += n;
+  });
+  if (opts.blockRest) slots.forEach(function (p) { if (rows[p[0]][p[1]] === null) rows[p[0]][p[1]] = { blocked: true }; });
+
+  var parts = [];
+  var lg = !!opts.large;
+  var h = '<div class="carmap' + (opts.small ? " sm" : "") + (lg ? " lg" : "") + '" role="img" aria-label="' + esc(seatSummary(rows, over)) + '">';
+  rows.forEach(function (row, ri) {
+    h += '<div class="crow' + (ri === 0 ? " front" : "") + '">';
+    row.forEach(function (s) {
+      if (s === "drv") h += '<div class="seat drv">' + icon("wheel") + "</div>";
+      else if (s === null) h += '<div class="seat">' + (lg ? "Free" : "") + "</div>";
+      else if (s.blocked) h += '<div class="seat blocked"></div>';
+      else if (s.me) h += '<div class="seat me">' + (opts.small ? "" : esc(s.meLabel || "You")) + "</div>";
+      else h += '<div class="seat taken">' + (lg ? esc(s.name) : ini(s.name)) + "</div>";
+    });
+    if (ri === 0) h += "";
+    h += "</div>";
+  });
+  if (over > 0) { h += '<div class="crow">'; for (var o = 0; o < over; o++) h += '<div class="seat over">!</div>'; h += "</div>"; }
+  return h + "</div>";
+}
+
+// ---------- Route strip + numbered pickup list ----------
+// stops: [{ name, district, me }] in pickup order; to: destination city
+function routeCard(stops, from, to, title) {
+  var h = '<div class="card"><div class="group-h">' + icon("pin") + esc(title || "Pickup order") + ' <span class="muted">· districts only</span></div>';
+  h += '<div class="route" aria-hidden="true"><div class="city">' + stops.map(function (s, k) {
+    return '<span class="stop' + (s.me ? " me" : "") + '">' + (k + 1) + "</span>";
+  }).join("") + '</div><div class="road"></div><div class="dest">' + icon("flag") + "</div></div>";
+  h += '<div class="route-names" aria-hidden="true"><span>' + esc(from) + "</span><span>" + esc(to) + "</span></div>";
+  h += '<ol class="stops">' + stops.map(function (s, k) {
+    return '<li class="' + (s.me ? "me" : "") + '"><span class="n" aria-hidden="true">' + (k + 1) + '</span><span><b>' + esc(s.district) + '</b> <span class="muted">' + esc(s.name) + "</span></span></li>";
+  }).join("") + '<li class="end"><span class="n" aria-hidden="true">' + icon("flag") + '</span><span><b>' + esc(to) + '</b> <span class="muted">drop-off</span></span></li></ol></div>';
+  return h;
+}
+function seatSummary(rows, over) {
+  var names = ["Front", "Back row", "Third row"];
+  var out = rows.map(function (row, ri) {
+    var parts = row.filter(function (s) { return s !== "drv"; }).map(function (s) {
+      if (s === null) return "free"; if (s.blocked) return "not available"; if (s.me) return s.meLabel || "you"; return s.name;
+    });
+    return names[ri] + ": " + parts.join(", ");
+  });
+  if (over) out.push(over + " seats more than the car has");
+  return "Seat map. " + out.join(". ") + ".";
+}
+
+// ---------- Notifications ----------
+var pushTimer;
+function hidePush() { clearTimeout(pushTimer); document.getElementById("push").classList.remove("show"); }
+function push(title, body) {
+  var el = document.getElementById("push");
+  el.innerHTML = "<b>" + title + "</b>" + body + '<button class="x" aria-label="Dismiss notification" onclick="hidePush()">' + icon("close") + "</button>";
+  el.classList.add("show");
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(function () { el.classList.remove("show"); }, 6500);
+}
+var toastTimer;
+function toast(msg) {
+  var o = document.getElementById("toastRegion");
+  o.innerHTML = '<div class="toast">' + esc(msg) + "</div>";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { o.innerHTML = ""; }, 5000);
+}
+
+// ---------- Sheets (dialogs) ----------
+var sheetOpener = null;
+function sheet(title, html) {
+  sheetOpener = document.activeElement;
+  document.getElementById("overlay").innerHTML =
+    '<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">' +
+    '<div class="grab" aria-hidden="true"></div><button class="x" aria-label="Close" onclick="closeSheet()">' + icon("close") + '</button><h2 id="sheetTitle" tabindex="-1">' + title + "</h2>" + html + "</div></div>";
+  document.getElementById("sheetTitle").focus();
+}
+function closeSheet() {
+  var had = document.getElementById("overlay").innerHTML !== "";
+  document.getElementById("overlay").innerHTML = "";
+  if (had && sheetOpener && document.body.contains(sheetOpener)) sheetOpener.focus();
+  sheetOpener = null;
+}
+document.addEventListener("keydown", function (e) {
+  var dlg = document.querySelector("#overlay .sheet");
+  if (!dlg) return;
+  if (e.key === "Escape") { e.preventDefault(); closeSheet(); return; }
+  if (e.key === "Tab") {
+    var f = dlg.querySelectorAll("button:not([disabled]), [tabindex='-1'], input, select");
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+// ---------- Render with focus restore ----------
+function setRole(r) {
+  S.role = r;
+  document.getElementById("tabP").setAttribute("aria-selected", r === "passenger");
+  document.getElementById("tabD").setAttribute("aria-selected", r === "driver");
+  closeSheet();
+  render();
+}
+function render(focusId) {
+  var a = document.activeElement;
+  var keep = focusId || (a && a.id && document.getElementById("screen").contains(a) ? a.id : null);
+  var bar = document.getElementById("simbar");
+  var keepSim = a && bar.contains(a) ? a.textContent : null;
+  var screen = document.getElementById("screen");
+  screen.innerHTML = S.role === "passenger" ? renderPassenger() : renderDriver();
+  // Simulator buttons live under the device, not inside the app screen
+  bar.innerHTML = "";
+  screen.querySelectorAll(".sim").forEach(function (s) {
+    s.querySelectorAll(".btns > button").forEach(function (b) { bar.appendChild(b); });
+    s.remove();
+  });
+  if (!bar.children.length) bar.innerHTML = '<span class="none">No events to simulate on this screen.</span>';
+  if (keep) { var el = document.getElementById(keep); if (el) el.focus({ preventScroll: true }); }
+  else if (keepSim) { [].forEach.call(bar.querySelectorAll("button"), function (b) { if (b.textContent === keepSim) b.focus({ preventScroll: true }); }); }
+}
+function goScreen(s) { S.p.screen = s; render(); var h = document.querySelector("#screen h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } document.getElementById("screen").scrollTop = 0; }
+
+// =====================================================
+// PASSENGER
+// =====================================================
+function renderPassenger() {
+  var s = S.p.screen;
+  if (s === "form") return pForm();
+  if (s === "offers") return pOffers();
+  if (s === "trip") return pTrip();
+  return "";
+}
+
+// ---- CUJ 1: order form ----
+function canPublish() { var o = S.p.order; return o.from !== o.to && o.price >= MIN_FARE; }
+function pForm() {
+  var o = S.p.order;
+  var opts = function (arr, v) { return arr.map(function (c) { return "<option" + (c === v ? " selected" : "") + ">" + esc(c) + "</option>"; }).join(""); };
+  var districts = DISTRICTS[o.from] || ["Center"];
+  if (districts.indexOf(o.district) < 0) o.district = districts[0];
+  var noType = S.p.triedPublish && !o.type;
+  var lowFare = o.price < MIN_FARE;
+
+  var h = '<div class="hdr"><h1>City to city</h1></div>';
+  h += '<div class="row"><div class="field"><label for="fFrom">From</label><select id="fFrom" onchange="S.p.order.from=this.value;render()">' + opts(CITIES, o.from) + '</select></div>' +
+       '<div class="field"><label for="fTo">To</label><select id="fTo" onchange="S.p.order.to=this.value;render()">' + opts(CITIES, o.to) + "</select></div></div>";
+  if (o.from === o.to) h += '<div class="alert warn">' + icon("alert") + '<div class="grow">From and To are the same city. Pick a different destination.</div></div>';
+  h += '<div class="row"><div class="field"><label for="fDate">Date</label><select id="fDate" onchange="S.p.order.date=this.value">' + opts(["Fri, 5 Dec", "Sat, 6 Dec", "Sun, 7 Dec"], o.date) + '</select></div>' +
+       '<div class="field"><label for="fTime">Departure</label><select id="fTime" onchange="S.p.order.time=this.value">' + opts(["06:00", "08:00", "10:00", "14:00", "18:00"], o.time) + "</select></div></div>";
+  h += '<div class="field"><label for="fPick">Pickup area</label><select id="fPick" onchange="S.p.order.district=this.value;render()">' + opts(districts, o.district) + "</select></div>";
+
+  h += '<div class="label" id="typeLbl"><span>Ride type</span>' + (noType ? '<span class="hint err" role="alert">Choose one to find a driver</span>' : '<span class="hint">Required</span>') + "</div>";
+  h += '<div class="row" role="group" aria-labelledby="typeLbl">' +
+    choiceBtn("private", "car", "Private car", "The driver agrees to carry only your party.") +
+    choiceBtn("shared", "users", "Shared car", "Other passengers may ride. You see who before you accept.") + "</div>";
+  if (o.type === "shared") {
+    h += '<div class="pills" role="group" aria-label="Seats">' + [1, 2, 3].map(function (n) {
+      return '<button class="pill" id="seats-' + n + '" aria-pressed="' + (o.seats === n) + '" onclick="S.p.order.seats=' + n + ';render()">' + (n === 3 ? "Back row (3)" : seatWord(n)) + "</button>";
+    }).join("") + "</div>";
+  }
+  if (o.type === "private") {
+    h += '<div class="pills" role="group" aria-label="People in your party">' + [1, 2, 3, 4].map(function (n) {
+      return '<button class="pill" id="party-' + n + '" aria-pressed="' + (o.party === n) + '" onclick="S.p.order.party=' + n + ';render()">' + peopleWord(n) + "</button>";
+    }).join("") + "</div>";
+  }
+
+  h += '<div class="label"><label for="fFare">Your fare for the whole booking</label><span class="hint' + (lowFare ? " err" : "") + '" id="fareHint">' + fareHint() + "</span></div>";
+  h += '<div class="field' + (lowFare ? " bad" : "") + '" id="fareField"><label for="fFare" class="sr">Fare in tenge</label><input id="fFare" type="number" inputmode="numeric" min="' + MIN_FARE + '" step="500" value="' + o.price + '" aria-describedby="fareHint" oninput="S.p.order.price=Math.max(0,+this.value||0);updateFare()"></div>';
+
+  if (o.type === "shared") {
+    h += '<div class="privacy">' + icon("lock") + '<div>Other passengers on this route will see you as <b>Dana, woman, ' + esc(o.district) + ", " + seatWord(o.seats) + "</b>. No photo, surname, phone or address.</div></div>";
+  }
+  h += '<div class="cash">' + icon("cash") + "Pay the driver in cash at the end of the trip.</div>";
+  h += '<div class="dock"><button class="btn core" id="pubBtn" ' + (canPublish() ? "" : "disabled") + ' onclick="publish()">Find a driver</button></div>';
+  return h;
+}
+function choiceBtn(t, ic, title, desc) {
+  var on = S.p.order.type === t;
+  return '<button class="choice" id="type-' + t + '" aria-pressed="' + on + '" onclick="setType(\'' + t + '\')"><span class="tick">' + icon("check") + '</span>' +
+    '<span class="t">' + icon(ic) + title + '</span><span class="d">' + desc + "</span></button>";
+}
+function fareHint() {
+  var o = S.p.order;
+  if (o.price < MIN_FARE) return "At least " + fmt(MIN_FARE);
+  if (o.type === "shared") return "Total for " + seatWord(o.seats);
+  if (o.type === "private") return "Total for the whole car";
+  return "Total, not per seat";
+}
+function updateFare() {
+  var bad = S.p.order.price < MIN_FARE;
+  var hint = document.getElementById("fareHint"); hint.textContent = fareHint(); hint.className = "hint" + (bad ? " err" : "");
+  document.getElementById("fareField").className = "field" + (bad ? " bad" : "");
+  document.getElementById("pubBtn").disabled = !canPublish();
+}
+function setType(t) { S.p.order.type = t; render(); }
+function orderKey(o) { return o.type + ":" + o.seats + ":" + o.party; }
+
+function publish() {
+  var o = S.p.order;
+  S.p.triedPublish = true;
+  if (!o.type) { render(); var e = document.getElementById("type-private"); if (e) e.focus(); return; }
+  var prev = S.p.prevOrder;
+  if (prev && S.p.offers.length && orderKey(prev) !== orderKey(o)) {
+    var n = S.p.offers.length;
+    sheet("Change your ride type?",
+      '<p class="sub">You are changing from <b>' + bookingLabel(prev) + "</b> to <b>" + bookingLabel(o) + "</b>. The " + plural(n, "offer") +
+      " you have now will be withdrawn and those drivers will be told.</p>" +
+      '<button class="btn" onclick="closeSheet();doPublish(' + n + ')">Change and find drivers</button>' +
+      '<button class="btn ghost" onclick="keepOrder()">Keep ' + bookingLabel(prev).toLowerCase() + "</button>");
+    return;
+  }
+  doPublish(0);
+}
+function keepOrder() { S.p.order = Object.assign({}, S.p.prevOrder); S.p.prevOrder = null; closeSheet(); goScreen("offers"); }
+function doPublish(withdrawn) {
+  var o = S.p.order;
+  S.p.prevOrder = null;
+  S.p.publishedKey = orderKey(o);
+  S.p.notice = withdrawn ? { kind: "neutral", text: plural(withdrawn, "earlier offer") + " withdrawn. Drivers were told your ride type changed." } : null;
+  buildOffers();
+  goScreen("offers");
+  var count = S.p.offers.length;
+  if (count) setTimeout(function () { if (S.p.offers.length) push("New offers", plural(count, "driver") + " offered on your " + esc(o.from) + " to " + esc(o.to) + " order."); }, 400);
+}
+
+function buildOffers() {
+  var o = S.p.order, offers = [], blocked = 0;
+  DRIVERS.forEach(function (d) {
+    if (S.p.excluded.indexOf(d.id) >= 0) return;
+    var committed = committedSeats(d.copax);
+    if (o.type === "private") {
+      if (committed > 0 || o.party > d.seats) { blocked++; return; }
+      offers.push({ d: d, price: Math.max(MIN_FARE, o.price + d.price), copax: [], free: d.seats - o.party });
+    } else {
+      var free = d.seats - committed - o.seats;
+      if (free < 0) { blocked++; return; }
+      offers.push({ d: d, price: Math.max(MIN_FARE, o.price + d.price), copax: d.copax.slice(), free: free });
+    }
+  });
+  S.p.offers = offers; S.p.blocked = blocked;
+  sortOffers();
+}
+function sortOffers() {
+  var k = S.p.sort;
+  S.p.offers.sort(function (a, b) { return k === "price" ? a.price - b.price || b.d.trips - a.d.trips : b.d.trips - a.d.trips || a.price - b.price; });
+}
+function setSort(k) { S.p.sort = k; sortOffers(); render(); }
+function myBooking() { var o = S.p.order; return { me: true, seats: o.type === "private" ? o.party : o.seats }; }
+function deltaHtml(price) {
+  var d = price - S.p.order.price;
+  if (d === 0) return '<div class="delta same">Your fare</div>';
+  return '<div class="delta' + (d > 0 ? " up" : "") + '">' + (d > 0 ? "+" : "−") + fmt(Math.abs(d)) + " vs yours</div>";
+}
+function withYou(of) {
+  if (S.p.order.type === "private") return "Only your party. No other inDrive passengers on this trip.";
+  var n = committedSeats(of.copax);
+  if (!n) return "No one else booked yet.";
+  return "With you: " + of.copax.map(function (c) { return esc(c.name) + (c.seats > 1 ? " +" + (c.seats - 1) : ""); }).join(", ") +
+    " (" + peopleWord(n) + ")";
+}
+
+// ---- CUJ 2: offer list ----
+function pOffers() {
+  var o = S.p.order;
+  var h = '<div class="hdr"><button class="back" id="offersBack" aria-label="Edit order" onclick="editOrder()">' + icon("back") + '</button><div><h1>Offers</h1><div class="sub">' +
+    esc(o.from) + " to " + esc(o.to) + " · " + esc(o.date) + ", " + esc(o.time) + "</div></div></div>";
+  if (S.p.notice) h += '<div class="alert ' + S.p.notice.kind + '" role="status">' + icon(S.p.notice.kind === "warn" ? "alert" : "check") + '<div class="grow">' + S.p.notice.text + "</div></div>";
+  h += '<div class="card soft"><div class="between"><div><div class="small muted">Your order</div><b>' + bookingLabel(o) + '</b><div class="small muted">Your fare ' + fmt(o.price) +
+    ' total</div></div><button class="btn ghost sm" id="editBtn" style="width:auto;margin:0;padding:0 14px" onclick="editOrder()">Edit</button></div></div>';
+  if (S.p.blocked) {
+    h += '<p class="small muted" style="margin:-2px 0 10px">' + plural(S.p.blocked, "driver") +
+      (o.type === "private" ? " already carrying other passengers could not offer." : " without enough free seats could not offer.") + "</p>";
+  }
+  if (!S.p.offers.length) {
+    var other = o.type === "private" ? "shared" : "private";
+    h += '<div class="card"><p style="margin:0 0 4px;font-weight:700;font-size:17px">No offers yet</p><p class="small muted" style="margin:0">You will get a notification when a driver offers. You can also change the order now:</p>' +
+      '<button class="btn sm" id="raiseFare" onclick="raiseFare()">Raise fare to ' + fmt(o.price + 1000) + "</button>" +
+      '<button class="btn ghost sm" id="switchType" onclick="switchType(\'' + other + '\')">Switch to ' + (other === "private" ? "a private car" : "a shared car") + "</button>" +
+      '<button class="linkbtn" onclick="editOrder()">Edit the whole order</button></div>';
+    return h;
+  }
+  h += '<div class="sortbar"><span class="small muted">' + plural(S.p.offers.length, "offer") + '</span><div class="seg" role="group" aria-label="Sort offers">' +
+    '<button id="sort-price" aria-pressed="' + (S.p.sort === "price") + '" onclick="setSort(\'price\')">Lowest fare</button>' +
+    '<button id="sort-trips" aria-pressed="' + (S.p.sort === "trips") + '" onclick="setSort(\'trips\')">Most trips</button></div></div>';
+  S.p.offers.forEach(function (of, i) { h += offerCard(of, i); });
+  h += '<div class="sim"><div class="t">Prototype: simulate</div><div class="btns"><button onclick="simNoOffers()">No drivers offer</button></div></div>';
+  return h;
+}
+function raiseFare() { S.p.order.price += 1000; S.p.prevOrder = null; doPublish(0); toast("Fare raised to " + fmt(S.p.order.price) + ". Drivers see the new fare."); }
+function switchType(t) {
+  var o = S.p.order;
+  o.type = t;
+  if (t === "private") o.party = o.seats; else o.seats = Math.min(3, o.party);
+  S.p.prevOrder = null; doPublish(0);
+}
+function simNoOffers() { S.p.offers = []; S.p.blocked = 0; render(); var b = document.getElementById("raiseFare"); if (b) b.focus(); }
+function offerCard(of, i) {
+  var d = of.d, o = S.p.order;
+  var h = '<button class="offer" id="offer-' + d.id + '" onclick="openOffer(' + i + ')" aria-label="' +
+    esc(d.name + ", " + d.color + " " + d.car + ", " + fmt(of.price) + ". " + withYou(of).replace(/<[^>]+>/g, "") + " " + reliability(d) + ". Open to review and accept.") + '">';
+  h += '<div class="between"><div class="drv"><div class="avatar">' + ini(d.name) + '</div><div><div class="name">' + esc(d.name) +
+    (d.trips ? "" : ' <span class="badge warn">New driver</span>') + '</div><div class="car">' + esc(d.color + " " + d.car) + '</div><span class="plate">' + esc(d.plate) + "</span></div></div>" +
+    '<div class="pricecol"><div class="price">' + fmt(of.price) + "</div>" + deltaHtml(of.price) + "</div></div>";
+  h += '<div class="body">' + seatMap(d.seats, of.copax.concat([myBooking()]), { small: true, blockRest: o.type === "private" }) +
+    '<div style="min-width:0"><div class="withyou">' + withYou(of) + '</div><div class="rel">' + (d.trips ? plural(d.trips, "trip") + " · " + plural(d.cancels, "cancellation") + " in 90 days" : "No completed intercity trips") +
+    '</div><div class="more">Review and accept' + icon("chev") + "</div></div></div>";
+  return h + "</button>";
+}
+
+function stopsFor(of) {
+  var o = S.p.order;
+  var stops = of.copax.map(function (c) { return { name: c.name + " (" + seatWord(c.seats) + ")", district: c.district, me: false }; });
+  stops.push({ name: "You", district: o.district, me: true });
+  return stops;
+}
+function openOffer(i) {
+  var of = S.p.offers[i], d = of.d, o = S.p.order;
+  var stops = stopsFor(of);
+  var h = '<div class="drv mt8"><div class="avatar lg">' + ini(d.name) + '</div><div><div class="car">' + esc(d.color + " " + d.car) + ' · <span class="plate">' + esc(d.plate) + '</span></div>' +
+    '<div class="mt8"><span class="badge ver">' + icon("shield") + "Driver and car verified by inDrive</span></div></div></div>";
+  h += '<p class="small" style="margin:12px 0 0">' + reliability(d) + "</p>";
+  h += '<div class="card mt12"><div class="group-h" style="margin-bottom:10px">' + icon("users") + (o.type === "private" ? "Your party only" : "Who is in the car") + "</div>" +
+    seatMap(d.seats, of.copax.concat([myBooking()]), { blockRest: o.type === "private", large: true });
+  if (o.type === "private") h += '<p class="small muted" style="margin:10px 0 0">The driver has no other inDrive passengers on this trip and agreed to carry only your party.</p>';
+  else {
+    h += '<ul class="people">' + of.copax.map(personRow).join("") + '<li><span class="who"><span class="ini" style="background:var(--lime)">You</span><b>Dana</b></span><span class="small muted">' + seatWord(o.seats) + "</span></li></ul>";
+    h += '<p class="small muted" style="margin:6px 0 0">Everyone shown is a verified inDrive passenger. ' + plural(of.free, "seat") + " stay free.</p>";
+  }
+  h += "</div>";
+  h += routeCard(stops, o.from, o.to, "Planned pickup order");
+  h += '<div class="cash">' + icon("cash") + "You pay " + esc(d.name) + " " + fmt(of.price) + " in cash at the end of the trip.</div>";
+  h += '<button class="btn core" onclick="acceptOffer(' + i + ')">Accept ' + esc(d.name) + " for " + fmt(of.price) + "</button>";
+  h += '<button class="btn ghost" onclick="closeSheet()">Back to offers</button>';
+  sheet(esc(d.name) + " · " + fmt(of.price), h);
+}
+function personRow(c) {
+  return '<li class="' + (c._new ? "new" : "") + '"><span class="who"><span class="ini" aria-hidden="true">' + ini(c.name) + "</span><span><b>" + esc(c.name) + "</b>, " + c.g +
+    '<br><span class="small muted">' + esc(c.district) + "</span></span></span><span class=\"small muted\">" + seatWord(c.seats) + "</span></li>";
+}
+
+function editOrder() { S.p.prevOrder = Object.assign({}, S.p.order); S.p.notice = null; goScreen("form"); }
+
+function acceptOffer(i) {
+  var of = S.p.offers[i];
+  closeSheet();
+  S.p.notice = null;
+  S.p.trip = {
+    d: Object.assign({}, of.d), price: of.price, copax: of.copax.map(function (c) { return Object.assign({}, c); }),
+    stage: "booked", changeNote: null, mismatch: null, cancelled: null, offline: false, updated: nowStr(),
+    id: "IC-" + (480000 + Math.floor(Math.random() * 9999)), reports: [], joinIdx: 0
+  };
+  syncDriver();
+  goScreen("trip");
+  push("Ride confirmed", esc(of.d.name) + " picks you up " + esc(S.p.order.date) + " at " + esc(S.p.order.time) + ".");
+}
+
+// ---- CUJ 4: trip ----
+function pTrip() {
+  var t = S.p.trip, o = S.p.order, d = t.d;
+  if (t.cancelled) {
+    return '<div class="hdr"><h1>Trip cancelled</h1></div><div class="alert neutral">' + icon("alert") + '<div class="grow">' + t.cancelled +
+      "</div></div>" + '<div class="dock"><button class="btn core" onclick="reopen()">Find another driver</button></div>';
+  }
+  if (t.stage === "arrived") {
+    return '<div class="done"><div class="mark">' + icon("check") + "</div><h1>You arrived in " + esc(o.to) + '</h1><p class="sub">Pay ' + esc(d.name) + " " + fmt(t.price) +
+      ' in cash now, if you have not already.</p></div><div class="dock"><button class="btn core" onclick="newOrder()">Done</button></div>';
+  }
+  var h = '<div class="hdr"><h1>' + (t.stage === "boarded" ? "On the way" : "Your trip") + '</h1><span class="small muted" style="margin-left:auto">Trip ' + t.id + "</span></div>";
+
+  if (t.mismatch) {
+    h += '<div class="alert danger" role="alert">' + icon("alert") + '<div class="grow"><h3>Don\'t get in.</h3>You reported: ' + esc(t.mismatch) +
+      ". inDrive support has your report." +
+      '<button class="btn light" onclick="cancelTrip(true)">Cancel and find another driver</button>' +
+      '<button class="btn clear" onclick="toast(\'Prototype: this would call inDrive support.\')">' + icon("phone") + "Call inDrive support</button></div></div>";
+  } else if (t.changeNote) {
+    h += '<div class="alert warn" role="status">' + icon("alert") + '<div class="grow"><b>Trip changed.</b> ' + t.changeNote +
+      '<br>You can cancel with no penalty and no effect on your rating until departure.<button class="btn outline-danger sm" onclick="cancelTrip(true)">Cancel with no penalty</button></div></div>';
+  }
+  if (t.offline) h += '<div class="alert neutral">' + icon("off") + '<div class="grow">Offline. Last updated ' + t.updated + ". The co-passenger list may be out of date.</div></div>";
+  if (t.stage === "boarded") h += '<div class="alert info">' + icon("car") + '<div class="grow">Heading to ' + esc(o.to) + ". Pay " + esc(d.name) + " " + fmt(t.price) + " in cash at the end.</div></div>";
+
+  // Driver + pickup check
+  var badge = t.mismatch ? '<span class="badge bad">' + icon("flag") + "Reported mismatch</span>" :
+    d.carChanged ? '<span class="badge warn">' + icon("alert") + "New car, not verified yet</span>" :
+    '<span class="badge ver">' + icon("shield") + "Verified</span>";
+  h += '<div class="card"><div class="drv"><div class="avatar lg">' + ini(d.name) + '</div><div style="min-width:0"><div class="name">' + esc(d.name) + " " + badge +
+    '</div><div class="car">' + esc(d.color + " " + d.car) + '</div><div class="small muted">' + reliability(d) + "</div></div></div>";
+  if (t.stage === "booked" && !t.mismatch) {
+    h += '<div class="check"><span class="plate big">' + esc(d.plate) + '</span><div class="q">At pickup: is this your car and driver?</div>' +
+      '<div class="small muted">Check the plate, the car and ' + esc(d.name) + ' before you get in.</div>' +
+      '<div class="row"><button class="btn dark sm" onclick="board()">' + icon("check") + "Yes, I'm in</button>" +
+      '<button class="btn outline-danger sm" id="mismatchBtn" onclick="report(\'car\')">Doesn\'t match</button></div></div>';
+  } else if (!t.mismatch) {
+    h += '<div style="text-align:center;margin-top:12px"><span class="plate big">' + esc(d.plate) + "</span></div>";
+  }
+  h += "</div>";
+
+  h += '<div class="card"><div class="kv"><span>Route</span><span>' + esc(o.from) + " to " + esc(o.to) + "</span></div>" +
+    '<div class="kv"><span>Departure</span><span>' + esc(o.date) + ", " + esc(o.time) + "</span></div>" +
+    '<div class="kv"><span>Your pickup area</span><span>' + esc(o.district) + "</span></div>" +
+    '<div class="kv"><span>Ride type</span><span>' + bookingLabel(o) + "</span></div>" +
+    '<div class="kv"><span>Fare, cash to driver</span><span>' + fmt(t.price) + "</span></div></div>";
+
+  var mine = myBooking();
+  h += '<div class="card">' + (o.type === "shared" ? '<div class="group-h" style="margin-bottom:10px">' + icon("users") + "Co-passengers in the app</div>" : '<div class="group-h" style="margin-bottom:10px">' + icon("car") + "Private ride</div>") +
+    seatMap(d.seats, t.copax.concat([mine]), { blockRest: o.type === "private", large: true });
+  if (o.type === "shared") {
+    h += t.copax.length ? '<ul class="people">' + t.copax.map(personRow).join("") + "</ul>" : '<p class="small muted">No one else booked yet. You will be notified if anyone joins.</p>';
+    h += '<p class="small muted" style="margin:6px 0 0">Updated ' + t.updated + "</p>";
+  } else {
+    h += '<p class="small muted" style="margin:10px 0 0">No other inDrive passengers. If someone else gets in, report it.</p>';
+  }
+  h += "</div>";
+  h += routeCard(stopsFor({ copax: t.copax }), o.from, o.to);
+
+  var extraSent = t.reports.some(function (r) { return r.kind === "extra"; });
+  h += '<button class="btn ghost sm" id="extraBtn" ' + (extraSent ? "disabled" : "") + ' onclick="report(\'extra\')">' + icon("flag") +
+    (extraSent ? "Reported: someone else got in" : "Someone else got in") + "</button>";
+  if (!t.mismatch && t.stage === "booked") h += '<button class="linkbtn" id="cancelLink" onclick="askCancel()">Cancel trip</button>';
+
+  h += '<div class="sim"><div class="t">Prototype: simulate events</div><div class="btns">' +
+    (o.type === "shared" ? '<button onclick="simJoin()">Co-passenger joins</button><button onclick="simLeave()">Co-passenger leaves</button>' : "") +
+    '<button onclick="simCar()">Driver changes car</button><button onclick="simOffline()">' + (t.offline ? "Go online" : "Go offline") + "</button>" +
+    '<button onclick="simDriverCancel()">Driver cancels</button>' + (t.stage === "boarded" ? '<button onclick="arrive()">Arrive</button>' : "") + "</div></div>";
+  return h;
+}
+
+function board() { S.p.trip.stage = "boarded"; render(); toast("Have a good trip."); }
+function arrive() { S.p.trip.stage = "arrived"; syncDriver(); goScreen("trip"); }
+function newOrder() { S.p.trip = null; S.p.offers = []; S.p.prevOrder = null; S.p.triedPublish = false; syncDriver(); goScreen("form"); }
+
+function askCancel() {
+  var d = S.p.trip.d;
+  sheet("Cancel your trip with " + esc(d.name) + "?",
+    '<p class="sub">' + esc(d.name) + " will be told and your " + (S.p.order.type === "private" ? "booking" : "seat") + " is released.</p>" +
+    '<button class="btn danger" onclick="closeSheet();cancelTrip(false)">Cancel trip</button><button class="btn ghost" onclick="closeSheet()">Keep my trip</button>');
+}
+function cancelTrip(noPenalty) {
+  var t = S.p.trip;
+  S.p.excluded.push(t.d.id);
+  t.cancelled = noPenalty ? "You cancelled. No penalty and no effect on your rating. " + esc(t.d.name) + " will not be offered to you again for this order." :
+    "You cancelled. " + esc(t.d.name) + " has been told.";
+  syncDriver();
+  goScreen("trip");
+}
+function reopen() { S.p.trip = null; buildOffers(); goScreen("offers"); }
+
+function simJoin() {
+  var t = S.p.trip, o = S.p.order;
+  var j = JOINERS[t.joinIdx % JOINERS.length];
+  if (t.d.seats - committedSeats(t.copax) - o.seats < j.seats) { toast("The car is full. The app does not let the driver offer more seats than are free."); return; }
+  t.joinIdx++;
+  t.copax.forEach(function (c) { c._new = false; });
+  t.copax.push(Object.assign({ _new: true }, j));
+  t.changeNote = esc(j.name) + " (" + j.g + ", " + esc(j.district) + ") joined the trip.";
+  t.updated = nowStr(); render();
+  push("Co-passenger added", esc(j.name) + ", " + j.g + ", " + esc(j.district) + ". Open the trip to review or cancel with no penalty.");
+}
+function simLeave() {
+  var t = S.p.trip;
+  if (!t.copax.length) { toast("No co-passengers to remove."); return; }
+  var c = t.copax.pop();
+  t.changeNote = esc(c.name) + " left the trip."; t.updated = nowStr(); render();
+  push("Co-passenger left", esc(c.name) + " is no longer on your trip.");
+}
+function simCar() {
+  var t = S.p.trip, old = t.d.color + " " + t.d.car + ", " + t.d.plate;
+  t.d.car = "Toyota Corolla"; t.d.color = "Red"; t.d.plate = "455 KZA 01"; t.d.carChanged = true;
+  t.changeNote = "Driver changed car from " + esc(old) + " to Red Toyota Corolla, 455 KZA 01.";
+  t.updated = nowStr(); render();
+  push("Car changed", "Your driver now drives a Red Toyota Corolla, plate 455 KZA 01.");
+}
+function simOffline() { var t = S.p.trip; t.offline = !t.offline; if (!t.offline) t.updated = nowStr(); render(); }
+function simDriverCancel() {
+  var t = S.p.trip;
+  S.p.excluded.push(t.d.id);
+  S.p.trip = null;
+  syncDriver(); buildOffers();
+  S.p.notice = { kind: "warn", text: "<b>" + esc(t.d.name) + " cancelled your trip.</b> Your order is open again. " + esc(t.d.name) + " will not be offered to you again for this order." };
+  goScreen("offers");
+  push("Driver cancelled", esc(t.d.name) + " cancelled. Your order is open to other drivers again.");
+}
+
+function report(kind) {
+  var t = S.p.trip, opts, title, sub;
+  if (kind === "car") { title = "What doesn't match?"; sub = "Don't get in. Tell inDrive what is different."; opts = ["Different plate", "Different car", "Different driver", "Car and driver"]; }
+  else { title = "Someone else got in"; sub = "How many people are in the car who are not in the app?"; opts = ["1 person", "2 people", "3 or more"]; }
+  window._rep = { kind: kind, ans: null };
+  var h = '<p class="sub">' + sub + '</p><div role="radiogroup" aria-labelledby="sheetTitle">' +
+    opts.map(function (x, k) { return '<button class="opt" role="radio" aria-checked="false" id="ro' + k + '" onclick="pickRep(' + k + ', \'' + x + '\')">' + x + "</button>"; }).join("") + "</div>";
+  h += '<p class="small muted mt8">Sent to inDrive support with the time and trip ' + t.id + ".</p>";
+  h += '<button class="btn" id="repSend" disabled onclick="sendRep()">Send report</button><button class="btn ghost" onclick="closeSheet()">Back</button>';
+  sheet(title, h);
+}
+function pickRep(k, x) {
+  window._rep.ans = x;
+  document.querySelectorAll(".opt").forEach(function (b) { b.setAttribute("aria-checked", "false"); });
+  document.getElementById("ro" + k).setAttribute("aria-checked", "true");
+  document.getElementById("repSend").disabled = false;
+}
+function sendRep() {
+  var r = window._rep, t = S.p.trip;
+  t.reports.push({ kind: r.kind, ans: r.ans });
+  if (r.kind === "car") t.mismatch = r.ans;
+  sheetOpener = null; closeSheet(); render();
+  var a = document.querySelector("#screen [role=alert] button") || document.getElementById("extraBtn");
+  if (a) a.focus();
+  toast("Report sent to inDrive support.");
+}
+
+// Keep Yerlan's driver view in step with the passenger's booking
+function syncDriver() {
+  S.d.committed = S.d.committed.filter(function (c) { return !c.live; });
+  var t = S.p.trip, o = S.p.order;
+  if (t && !t.cancelled && t.stage !== "arrived" && t.d.id === "d1") {
+    S.d.committed.push({ name: "Dana", g: "woman", district: o.district, seats: o.type === "private" ? o.party : o.seats, private: o.type === "private", live: true });
+  }
+}
+
+// =====================================================
+// DRIVER (CUJ 3)
+// =====================================================
+function renderDriver() { return S.d.screen === "list" ? dList() : dOffer(); }
+function dHasPrivate() { return S.d.committed.some(function (c) { return c.private; }); }
+function dFree() { return dHasPrivate() ? 0 : S.d.carSeats - committedSeats(S.d.committed); }
+function dBlockReason(o) {
+  if (o.status !== "open") return null;
+  if (o.type === "private" && S.d.committed.length) return "You already have passengers on this trip.";
+  if (o.type === "private" && o.seats > S.d.carSeats) return "The party is larger than your car.";
+  if (o.type === "shared" && dHasPrivate()) return "You have a private booking on this trip.";
+  if (o.type === "shared" && o.seats > dFree()) return "Not enough free seats.";
+  return null;
+}
+function driverMap(extra, large) {
+  var b = S.d.committed.map(function (c) { return c; });
+  if (extra) b.push({ me: true, meLabel: "New", seats: extra });
+  return seatMap(S.d.carSeats, b, { blockRest: dHasPrivate(), large: !!large });
+}
+function dList() {
+  var D = S.d, po = S.p.order;
+  var h = '<div class="hdr"><h1>Intercity orders</h1></div>';
+  h += '<div class="card soft" style="display:flex;gap:14px;align-items:flex-start">' + driverMap(0) + '<div style="min-width:0"><div class="small muted">Your trip</div><div style="font-weight:700">' + D.tripLabel +
+    '</div><div class="small muted mt8">White Toyota Camry 70 · <span class="plate">123 ABZ 01</span></div><div class="mt8"><b>' + plural(committedSeats(D.committed), "seat") + " booked · " + dFree() + " free</b></div></div></div>";
+
+  var list = D.orders.slice();
+  if (S.p.publishedKey && po.type && !D.orders.some(function (x) { return x.id === "live"; })) {
+    list.unshift({ id: "live", name: "Dana (passenger view)", g: "woman", type: po.type, seats: po.type === "shared" ? po.seats : po.party, price: po.price, district: po.district, time: po.date.split(",")[0] + " " + po.time, status: "open" });
+  }
+  var liveBooked = D.committed.some(function (c) { return c.live; });
+  list.forEach(function (x) { if (x.id === "live" && liveBooked) x.status = "accepted"; });
+  D._list = list;
+  list.forEach(function (o, i) {
+    var r = dBlockReason(o), dis = !!r || o.status === "accepted";
+    h += '<button class="order" id="order-' + o.id + '" ' + (dis ? "disabled" : "") + ' onclick="openOrder(' + i + ')">';
+    h += '<div class="between"><div><b>' + esc(o.name) + '</b><div class="small muted">' + esc(o.district) + " · " + esc(o.time) + '</div></div><div class="pricecol"><div class="price" style="font-size:18px">' + fmt(o.price) + '</div><div class="delta">total</div></div></div>';
+    h += '<div class="stats">' + (o.type === "private" ? '<span class="badge">' + icon("car") + "Private, " + peopleWord(o.seats) + "</span>" :
+      '<span class="badge">' + icon("users") + "Shared, " + (o.seats === 3 ? "whole back row" : seatWord(o.seats)) + "</span>");
+    if (o.status === "offered") h += '<span class="badge warn">Offer sent</span>';
+    if (o.status === "accepted") h += '<span class="badge ver">' + icon("check") + "On your trip</span>";
+    h += "</div>";
+    if (r) h += '<div class="reason">' + icon("alert") + r + "</div>";
+    h += "</button>";
+  });
+  return h;
+}
+function openOrder(i) {
+  var o = S.d._list[i];
+  if (o.status === "accepted" || dBlockReason(o)) return;
+  S.d.sel = o;
+  if (o.id === "live" && !S.d.orders.some(function (x) { return x.id === "live"; })) S.d.orders.unshift(o);
+  if (o.status === "open") S.d.offerPrice = o.price;
+  S.d.screen = "offer"; render();
+  var h = document.querySelector("#screen h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus(); }
+}
+function dBack() { var id = "order-" + S.d.sel.id; S.d.screen = "list"; render(); var b = document.getElementById(id); if (b) b.focus(); }
+function dOffer() {
+  var D = S.d, o = D.sel, need = o.type === "shared" ? o.seats : 0, r = dBlockReason(o);
+  var h = '<div class="hdr"><button class="back" aria-label="Back to orders" onclick="dBack()">' + icon("back") + "</button><h1>Make an offer</h1></div>";
+  h += '<div class="card"><div class="between"><div><b>' + esc(o.name) + '</b><div class="small muted">Pickup: ' + esc(o.district) + "</div></div>" +
+    '<span class="badge">' + (o.type === "private" ? icon("car") + "Private, " + peopleWord(o.seats) : icon("users") + (o.seats === 3 ? "Whole back row" : seatWord(o.seats))) + "</span></div>" +
+    '<div class="small muted mt8">Passenger offered ' + fmt(o.price) + " for the whole booking.</div></div>";
+  if (o.type === "shared") {
+    h += '<div class="card"><b>Add to your trip, ' + D.tripLabel + "?</b>";
+    h += '<div style="margin-top:10px">' + driverMap(need, true) + '<div class="small" style="margin-top:8px">' +
+      plural(committedSeats(D.committed), "seat") + " booked. " + dFree() + " free. This order needs " + seatWord(need) + ".</div></div>";
+    h += '<div class="legend"><span><i style="background:#d9dee5"></i>Booked</span><span><i style="background:var(--lime);border-color:var(--lime-deep)"></i>This order</span><span><i></i>Free</span></div>';
+    h += '<ul class="people mt8">' + D.committed.map(personRow).join("") + "</ul></div>";
+  } else {
+    h += '<div class="card"><b>Private order</b><p class="small muted" style="margin:6px 0 0">Only this party rides. You cannot take other inDrive passengers on this trip.</p></div>';
+  }
+  var offered = o.status === "offered";
+  h += '<div class="card"><div class="small muted" id="priceLbl">Your price, total</div><div class="stepper mt8">' +
+    '<button aria-label="Lower by 500 tenge" ' + (offered ? "disabled" : "") + ' onclick="S.d.offerPrice=Math.max(' + MIN_FARE + ',S.d.offerPrice-500);render()">−</button>' +
+    '<div class="price" style="flex:1;text-align:center" aria-live="polite" aria-describedby="priceLbl">' + fmt(D.offerPrice) + "</div>" +
+    '<button aria-label="Raise by 500 tenge" ' + (offered ? "disabled" : "") + ' onclick="S.d.offerPrice+=500;render()">+</button></div>';
+  if (!offered) h += '<div class="chips">' + [[0, "Her fare"], [1000, "+1 000"], [2000, "+2 000"]].map(function (c) {
+    return '<button onclick="S.d.offerPrice=' + (o.price + c[0]) + ';render()">' + c[1] + "</button>";
+  }).join("") + "</div>";
+  h += '<p class="small muted" style="text-align:center;margin:10px 0 0">The passenger pays you in cash at the end of the trip.</p></div>';
+  if (r) h += '<div class="alert warn">' + icon("alert") + '<div class="grow">' + r + "</div></div>";
+  if (offered) {
+    h += '<div class="alert info" role="status">' + icon("check") + '<div class="grow">Offer of ' + fmt(D.offerPrice) + " sent. Waiting for " + esc(o.name.split(" ")[0]) + ".</div></div>";
+    h += '<button class="btn ghost" onclick="dWithdraw()">Withdraw offer</button>';
+    h += '<div class="sim"><div class="t">Prototype: simulate</div><div class="btns"><button onclick="dAccept()">Passenger accepts</button></div></div>';
+  } else {
+    h += '<div class="dock"><button class="btn core" ' + (r ? "disabled" : "") + ' onclick="dSend()">Send offer for ' + fmt(D.offerPrice) + "</button></div>";
+  }
+  return h;
+}
+function dSend() { var o = S.d.sel; if (dBlockReason(o)) return; o.status = "offered"; render(); toast("Offer sent to " + o.name.split(" ")[0] + "."); }
+function dWithdraw() { S.d.sel.status = "open"; render(); toast("Offer withdrawn."); }
+function dAccept() {
+  var o = S.d.sel; o.status = "open";
+  var blocked = dBlockReason(o);
+  if (blocked) { toast(blocked); render(); return; }
+  o.status = "accepted";
+  var first = o.name.split(" ")[0];
+  S.d.committed.push({ name: first, g: o.g, district: o.district, seats: o.seats, private: o.type === "private" });
+  S.d.screen = "list"; render();
+  push(esc(first) + " accepted", "Seat count updated on all orders for this trip. Free seats: " + dFree() + ".");
+}
+
+// ---------- Fit the device to the window at true 390 x 844 proportions ----------
+function fitDevice() {
+  var dev = document.querySelector(".device");
+  var w = window.innerWidth, h = window.innerHeight;
+  var z = w <= 480 ? 1 : w >= 1100 ? Math.max(0.6, Math.min(1, (h - 48) / 876)) : Math.max(0.8, Math.min(1, (h - 250) / 876));
+  dev.style.zoom = z;
+}
+window.addEventListener("resize", fitDevice);
+fitDevice();
+
+// ---------- Boot ----------
+if (/[?&]test=1/.test(location.search)) document.body.classList.add("test");
+render();
+</script>
+</body>
+</html>
