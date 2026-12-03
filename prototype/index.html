@@ -3,12 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>inDrive Intercity: Shared or Private (v4)</title>
+<title>inDrive Intercity: Shared or Private (v5)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  /* v5: closer to the shipped app. Warm grey screen, white rounded panels, Inter,
+     lime kept for the main action, bigger type steps, main action docked at the bottom. */
   :root {
     --lime: #C1F11D; --lime-deep: #8fb80a; --lime-wash: #f1fccf; --lime-ink: #3d5000;
-    --ink: #111418; --ink-2: #2b3038; --muted: #545b67;
-    --line: #e2e5ea; --page: #e9ebef; --card: #ffffff; --soft: #f4f5f7;
+    --ink: #111110; --ink-2: #2b2b28; --muted: #5f5e5a;
+    --line: #E4E2DB; --page: #E4E2DB; --card: #ffffff; --soft: #F3F2ED; --press: #E8E6DE;
     --red: #c4282e; --red-wash: #fdecec; --red-ink: #7d1418;
     --amber-wash: #fff3dc; --amber-ink: #6b4500;
     --blue: #2457c5; --blue-wash: #e8efff;
@@ -20,7 +25,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--page); color: var(--ink); min-height: 100vh;
     display: flex; flex-direction: column; align-items: center;
     -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
@@ -51,8 +56,18 @@
     background: #fff; border-radius: 36px; border: 10px solid #111; position: relative; overflow: hidden;
     box-shadow: 0 24px 60px rgba(17,20,24,.18); display: flex; flex-direction: column; margin-bottom: 24px;
   }
+  .phone { background: var(--soft); }
   .status { height: 28px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
-  .screen { flex: 1; overflow-y: auto; padding: 4px 16px 28px; scrollbar-width: thin; scrollbar-color: #c9ced6 transparent; }
+  .screen { flex: 1; overflow-y: auto; padding: 4px 12px 0; background: var(--soft); scrollbar-width: thin; scrollbar-color: #c9ced6 transparent; }
+  .screen { display: flex; flex-direction: column; }
+  .screen > * { flex-shrink: 0; }
+  .screen > .dock { margin-top: auto; }
+  .screen > :has(+ .dock) { margin-bottom: 16px; }
+  .screen::after { content: ""; display: block; height: 28px; flex-shrink: 0; }
+  .screen:has(.dock)::after { display: none; }
+  /* Main action docked to the bottom of the screen, in thumb reach */
+  .dock { position: sticky; bottom: 0; z-index: 5; margin: 0 -12px; padding: 12px 12px 16px; background: var(--card); border-radius: 24px 24px 0 0; box-shadow: 0 -6px 20px rgba(17,17,16,.06); }
+  .dock .btn:first-child { margin-top: 0; }
   .screen::-webkit-scrollbar { width: 6px; } .screen::-webkit-scrollbar-thumb { background: #c9ced6; border-radius: 3px; }
 
   /* Overlays anchor to the device frame on desktop, to the viewport on phones */
@@ -72,28 +87,29 @@
   .toast { position: absolute; left: 16px; right: 16px; bottom: 20px; background: var(--ink); color: #fff; border-radius: 14px; padding: 13px; font-size: 14px; z-index: 40; text-align: center; }
   @media (max-width: 480px) {
     .phone { border-width: 0; border-radius: 0; width: 100vw; max-width: 100vw; height: auto; min-height: calc(100vh - 100px); max-height: none; box-shadow: none; margin: 0; overflow: visible; }
+    .screen { overflow: visible; }
     .push, .sheet-bg, .toast { position: fixed; }
     .sheet { max-height: 90vh; }
   }
   @media (prefers-reduced-motion: reduce) { .push, .push.show { transition: none; } }
 
   /* ---------- Type & layout ---------- */
-  .hdr { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; }
-  .hdr h1 { font-size: 21px; margin: 0; letter-spacing: -.01em; }
-  .back { border: 0; background: var(--soft); width: var(--tap); height: var(--tap); border-radius: 50%; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+  .hdr { display: flex; align-items: center; gap: 10px; margin: 8px 8px 16px; }
+  .hdr h1 { font-size: 30px; line-height: 34px; font-weight: 800; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+  .back { border: 0; background: var(--card); width: var(--tap); height: var(--tap); border-radius: 50%; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
   .sub { font-size: 13px; color: var(--muted); }
   .muted { color: var(--muted); }
   .small { font-size: 13px; }
   .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
   .between { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; margin-bottom: 12px; }
-  .card.soft { background: var(--soft); border-color: transparent; }
-  .label { font-size: 14px; font-weight: 700; margin: 18px 0 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .card { background: var(--card); border-radius: 24px; padding: 16px; margin-bottom: 8px; }
+  .card.soft { background: var(--card); }
+  .label { font-size: 14px; font-weight: 700; margin: 20px 8px 8px; display: flex; justify-content: space-between; align-items: baseline; }
   .hint { font-size: 12px; font-weight: 600; color: var(--muted); }
   .hint.err { color: var(--red); }
 
   /* ---------- Form ---------- */
-  .field { background: var(--soft); border-radius: var(--r-md); padding: 10px 12px; margin-bottom: 8px; border: 2px solid transparent; }
+  .field { background: var(--card); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; border: 2px solid transparent; }
   .field:focus-within { border-color: var(--focus); }
   .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
   .field select, .field input { width: 100%; border: 0; background: transparent; font-size: 16px; font-weight: 600; color: var(--ink); padding: 2px 0; font-family: inherit; }
@@ -118,7 +134,8 @@
   .btn:hover { background: #b6e614; }
   .btn:disabled { background: #e5e7eb; color: #6b7280; cursor: not-allowed; }
   .btn.dark { background: var(--ink); color: #fff; } .btn.dark:hover { background: var(--ink-2); }
-  .btn.ghost { background: var(--soft); } .btn.ghost:hover { background: #eaecef; }
+  .btn.ghost { background: var(--press); } .btn.ghost:hover { background: #DEDCD3; }
+  .btn.core { min-height: 60px; font-size: 18px; font-weight: 800; border-radius: 20px; letter-spacing: -.01em; }
   .btn.danger { background: var(--red); color: #fff; } .btn.danger:hover { background: #a91f25; }
   .btn.outline-danger { background: #fff; color: var(--red); box-shadow: inset 0 0 0 2px var(--red); }
   .btn.sm { min-height: var(--tap); font-size: 14.5px; border-radius: 12px; margin-top: 8px; }
@@ -137,7 +154,7 @@
   .car { font-size: 13px; color: var(--muted); }
   .plate { display: inline-block; border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 13px; background: #fff; letter-spacing: .02em; }
   .plate.big { font-size: 28px; padding: 6px 14px; border-width: 2.5px; border-radius: 8px; }
-  .price { font-size: 20px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+  .price { font-size: 24px; line-height: 28px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
   .pricecol { text-align: right; flex-shrink: 0; }
   .delta { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
   .delta.up { color: var(--amber-ink); }
@@ -167,13 +184,40 @@
   .carmap.sm { padding: 7px 6px 6px; gap: 4px; border-radius: 16px 16px 10px 10px; }
   .carmap.sm .crow { gap: 4px; } .carmap.sm .crow.front { padding-bottom: 4px; }
   .carmap.sm .seat.drv svg { width: 12px; height: 12px; }
+  /* Large seat map with first names: the main picture on offer detail, trip and driver offer */
+  .carmap.lg { display: flex; width: 100%; padding: 14px 12px 12px; gap: 8px; border-radius: 34px 34px 20px 20px; background: var(--soft); }
+  .carmap.lg .crow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .carmap.lg .crow.front { padding-bottom: 8px; }
+  .carmap.lg .crow.front .seat:last-child { grid-column: 3; }
+  .carmap.lg .seat { width: auto; height: 52px; border-radius: 14px 14px 10px 10px; font-size: 13.5px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 49px; text-align: center; }
+  .carmap.lg .seat.drv { display: grid; place-items: center; }
+  .carmap.lg .seat.drv svg { width: 22px; height: 22px; }
+  .carmap.lg .seat:not(.drv):not(.taken):not(.me):not(.blocked):not(.over) { color: var(--muted); font-weight: 600; }
+  .sheet .card, .sheet .carmap.lg { background: var(--soft); }
+  .sheet .card .carmap.lg { background: var(--card); }
+
+  /* Route strip: pickups in the departure city, then the road to the destination */
+  .route { display: flex; align-items: center; gap: 0; margin: 12px 0 4px; }
+  .route .city { display: flex; align-items: center; gap: 6px; background: var(--soft); border-radius: 999px; padding: 6px; flex-shrink: 0; }
+  .route .stop { width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .route .stop.me { background: var(--lime); }
+  .route .road { flex: 1; height: 4px; margin: 0 6px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--ink) 0 10px, transparent 10px 16px); min-width: 24px; }
+  .route .dest { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); color: var(--lime); display: grid; place-items: center; flex-shrink: 0; }
+  .route .dest svg { width: 16px; height: 16px; }
+  .route-names { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .stops { list-style: none; margin: 8px 0 0; padding: 0; }
+  .stops li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; }
+  .stops .n { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 11px; font-weight: 800; flex-shrink: 0; background: var(--card); }
+  .stops .me .n { background: var(--lime); }
+  .stops .end .n { border-radius: 6px; background: var(--ink); color: var(--lime); }
+  .stops .end .n svg { width: 13px; height: 13px; }
   .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 8px; }
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
   .legend i { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid #cdd3db; display: inline-block; }
 
   /* ---------- Offers ---------- */
-  .offer { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; margin-bottom: 10px; cursor: pointer; }
-  .offer:hover { border-color: #c3c9d2; box-shadow: 0 4px 14px rgba(17,20,24,.06); }
+  .offer { display: block; width: 100%; text-align: left; background: var(--card); border: 2px solid transparent; border-radius: 24px; padding: 16px; margin-bottom: 8px; cursor: pointer; }
+  .offer:hover { border-color: var(--ink); }
   .offer .body { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .offer .withyou { font-size: 14px; font-weight: 600; line-height: 1.35; }
   .offer .rel { font-size: 13px; color: var(--muted); margin-top: 4px; }
@@ -213,16 +257,16 @@
   .done { text-align: center; padding: 28px 8px 8px; }
   .done .mark { width: 64px; height: 64px; border-radius: 50%; background: var(--lime); display: grid; place-items: center; margin: 0 auto 14px; }
   .done .mark svg { width: 30px; height: 30px; stroke-width: 3; }
-  .done h1 { font-size: 23px; margin: 0 0 6px; }
+  .done h1 { font-size: 30px; line-height: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 8px; text-wrap: balance; }
 
   /* ---------- Report sheet ---------- */
   .opt { display: flex; align-items: center; width: 100%; text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: var(--r-md); min-height: 50px; padding: 0 14px; margin-top: 8px; font-size: 15px; cursor: pointer; }
   .opt[aria-checked="true"] { border-color: var(--ink); background: var(--lime-wash); box-shadow: inset 0 0 0 1px var(--ink); }
 
   /* ---------- Driver ---------- */
-  .order { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; margin-bottom: 10px; cursor: pointer; }
-  .order:hover:not(:disabled) { border-color: #c3c9d2; }
-  .order:disabled { cursor: default; background: var(--soft); }
+  .order { display: block; width: 100%; text-align: left; background: var(--card); border: 2px solid transparent; border-radius: 24px; padding: 16px; margin-bottom: 8px; cursor: pointer; }
+  .order:hover:not(:disabled) { border-color: var(--ink); }
+  .order:disabled { cursor: default; background: var(--press); }
   .order .reason { font-size: 13px; color: var(--red-ink); font-weight: 600; margin-top: 8px; display: flex; gap: 6px; align-items: center; }
   .order .stats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .stepper { display: flex; align-items: center; gap: 12px; }
@@ -246,7 +290,7 @@
     <button id="tabD" role="tab" aria-selected="false" onclick="setRole('driver')">Driver</button>
   </div>
 </div>
-<p class="note"><b>Prototype v4</b> with mock data. The driver view is Yerlan's trip, so accepting Yerlan as the passenger shows up there. Add <b>?test=1</b> to the URL to hide prototype controls for user sessions.</p>
+<p class="note"><b>Prototype v5</b> with mock data. The driver view is Yerlan's trip, so accepting Yerlan as the passenger shows up there. Add <b>?test=1</b> to the URL to hide prototype controls for user sessions.</p>
 
 <div class="phone" id="phone">
   <div class="status" aria-hidden="true"><span>9:41</span><span>KZ 4G</span></div>
@@ -369,21 +413,36 @@ function seatMap(capacity, bookings, opts) {
   if (opts.blockRest) slots.forEach(function (p) { if (rows[p[0]][p[1]] === null) rows[p[0]][p[1]] = { blocked: true }; });
 
   var parts = [];
-  var h = '<div class="carmap' + (opts.small ? " sm" : "") + '" role="img" aria-label="' + esc(seatSummary(rows, over)) + '">';
+  var lg = !!opts.large;
+  var h = '<div class="carmap' + (opts.small ? " sm" : "") + (lg ? " lg" : "") + '" role="img" aria-label="' + esc(seatSummary(rows, over)) + '">';
   rows.forEach(function (row, ri) {
     h += '<div class="crow' + (ri === 0 ? " front" : "") + '">';
     row.forEach(function (s) {
       if (s === "drv") h += '<div class="seat drv">' + icon("wheel") + "</div>";
-      else if (s === null) h += '<div class="seat"></div>';
+      else if (s === null) h += '<div class="seat">' + (lg ? "Free" : "") + "</div>";
       else if (s.blocked) h += '<div class="seat blocked"></div>';
       else if (s.me) h += '<div class="seat me">' + (opts.small ? "" : esc(s.meLabel || "You")) + "</div>";
-      else h += '<div class="seat taken">' + ini(s.name) + "</div>";
+      else h += '<div class="seat taken">' + (lg ? esc(s.name) : ini(s.name)) + "</div>";
     });
     if (ri === 0) h += "";
     h += "</div>";
   });
   if (over > 0) { h += '<div class="crow">'; for (var o = 0; o < over; o++) h += '<div class="seat over">!</div>'; h += "</div>"; }
   return h + "</div>";
+}
+
+// ---------- Route strip + numbered pickup list ----------
+// stops: [{ name, district, me }] in pickup order; to: destination city
+function routeCard(stops, from, to, title) {
+  var h = '<div class="card"><div class="group-h">' + icon("pin") + esc(title || "Pickup order") + ' <span class="muted">· districts only</span></div>';
+  h += '<div class="route" aria-hidden="true"><div class="city">' + stops.map(function (s, k) {
+    return '<span class="stop' + (s.me ? " me" : "") + '">' + (k + 1) + "</span>";
+  }).join("") + '</div><div class="road"></div><div class="dest">' + icon("flag") + "</div></div>";
+  h += '<div class="route-names" aria-hidden="true"><span>' + esc(from) + "</span><span>" + esc(to) + "</span></div>";
+  h += '<ol class="stops">' + stops.map(function (s, k) {
+    return '<li class="' + (s.me ? "me" : "") + '"><span class="n" aria-hidden="true">' + (k + 1) + '</span><span><b>' + esc(s.district) + '</b> <span class="muted">' + esc(s.name) + "</span></span></li>";
+  }).join("") + '<li class="end"><span class="n" aria-hidden="true">' + icon("flag") + '</span><span><b>' + esc(to) + '</b> <span class="muted">drop-off</span></span></li></ol></div>';
+  return h;
 }
 function seatSummary(rows, over) {
   var names = ["Front", "Back row", "Third row"];
@@ -509,7 +568,7 @@ function pForm() {
     h += '<div class="privacy">' + icon("lock") + '<div>Other passengers on this route will see you as <b>Dana, woman, ' + esc(o.district) + ", " + seatWord(o.seats) + "</b>. No photo, surname, phone or address.</div></div>";
   }
   h += '<div class="cash">' + icon("cash") + "Pay the driver in cash at the end of the trip.</div>";
-  h += '<button class="btn" id="pubBtn" ' + (canPublish() ? "" : "disabled") + ' onclick="publish()">Find a driver</button>';
+  h += '<div class="dock"><button class="btn core" id="pubBtn" ' + (canPublish() ? "" : "disabled") + ' onclick="publish()">Find a driver</button></div>';
   return h;
 }
 function choiceBtn(t, ic, title, desc) {
@@ -557,7 +616,8 @@ function doPublish(withdrawn) {
   S.p.notice = withdrawn ? { kind: "neutral", text: plural(withdrawn, "earlier offer") + " withdrawn. Drivers were told your ride type changed." } : null;
   buildOffers();
   goScreen("offers");
-  if (S.p.offers.length) setTimeout(function () { push("New offers", plural(S.p.offers.length, "driver") + " offered on your " + esc(o.from) + " to " + esc(o.to) + " order."); }, 400);
+  var count = S.p.offers.length;
+  if (count) setTimeout(function () { if (S.p.offers.length) push("New offers", plural(count, "driver") + " offered on your " + esc(o.from) + " to " + esc(o.to) + " order."); }, 400);
 }
 
 function buildOffers() {
@@ -609,16 +669,28 @@ function pOffers() {
       (o.type === "private" ? " already carrying other passengers could not offer." : " without enough free seats could not offer.") + "</p>";
   }
   if (!S.p.offers.length) {
-    h += '<div class="card"><p style="margin:0 0 4px;font-weight:700">No offers yet</p><p class="small muted" style="margin:0">You will get a notification when a driver offers. A higher fare or a different departure time usually brings more offers.</p>' +
-      '<button class="btn ghost sm" onclick="editOrder()">Edit order</button></div>';
+    var other = o.type === "private" ? "shared" : "private";
+    h += '<div class="card"><p style="margin:0 0 4px;font-weight:700;font-size:17px">No offers yet</p><p class="small muted" style="margin:0">You will get a notification when a driver offers. You can also change the order now:</p>' +
+      '<button class="btn sm" id="raiseFare" onclick="raiseFare()">Raise fare to ' + fmt(o.price + 1000) + "</button>" +
+      '<button class="btn ghost sm" id="switchType" onclick="switchType(\'' + other + '\')">Switch to ' + (other === "private" ? "a private car" : "a shared car") + "</button>" +
+      '<button class="linkbtn" onclick="editOrder()">Edit the whole order</button></div>';
     return h;
   }
   h += '<div class="sortbar"><span class="small muted">' + plural(S.p.offers.length, "offer") + '</span><div class="seg" role="group" aria-label="Sort offers">' +
     '<button id="sort-price" aria-pressed="' + (S.p.sort === "price") + '" onclick="setSort(\'price\')">Lowest fare</button>' +
     '<button id="sort-trips" aria-pressed="' + (S.p.sort === "trips") + '" onclick="setSort(\'trips\')">Most trips</button></div></div>';
   S.p.offers.forEach(function (of, i) { h += offerCard(of, i); });
+  h += '<div class="sim"><div class="t">Prototype: simulate</div><div class="btns"><button onclick="simNoOffers()">No drivers offer</button></div></div>';
   return h;
 }
+function raiseFare() { S.p.order.price += 1000; S.p.prevOrder = null; doPublish(0); toast("Fare raised to " + fmt(S.p.order.price) + ". Drivers see the new fare."); }
+function switchType(t) {
+  var o = S.p.order;
+  o.type = t;
+  if (t === "private") o.party = o.seats; else o.seats = Math.min(3, o.party);
+  S.p.prevOrder = null; doPublish(0);
+}
+function simNoOffers() { S.p.offers = []; S.p.blocked = 0; render(); var b = document.getElementById("raiseFare"); if (b) b.focus(); }
 function offerCard(of, i) {
   var d = of.d, o = S.p.order;
   var h = '<button class="offer" id="offer-' + d.id + '" onclick="openOffer(' + i + ')" aria-label="' +
@@ -644,19 +716,17 @@ function openOffer(i) {
   var h = '<div class="drv mt8"><div class="avatar lg">' + ini(d.name) + '</div><div><div class="car">' + esc(d.color + " " + d.car) + ' · <span class="plate">' + esc(d.plate) + '</span></div>' +
     '<div class="mt8"><span class="badge ver">' + icon("shield") + "Driver and car verified by inDrive</span></div></div></div>";
   h += '<p class="small" style="margin:12px 0 0">' + reliability(d) + "</p>";
-  h += '<div class="card mt12" style="display:flex;gap:14px;align-items:flex-start">' + seatMap(d.seats, of.copax.concat([myBooking()]), { blockRest: o.type === "private" }) +
-    '<div style="min-width:0;flex:1"><div class="group-h">' + icon("users") + (o.type === "private" ? "Your party only" : "In the car") + "</div>";
-  if (o.type === "private") h += '<p class="small muted" style="margin:6px 0 0">The driver has no other inDrive passengers on this trip and agreed to carry only your party.</p>';
+  h += '<div class="card mt12"><div class="group-h" style="margin-bottom:10px">' + icon("users") + (o.type === "private" ? "Your party only" : "Who is in the car") + "</div>" +
+    seatMap(d.seats, of.copax.concat([myBooking()]), { blockRest: o.type === "private", large: true });
+  if (o.type === "private") h += '<p class="small muted" style="margin:10px 0 0">The driver has no other inDrive passengers on this trip and agreed to carry only your party.</p>';
   else {
     h += '<ul class="people">' + of.copax.map(personRow).join("") + '<li><span class="who"><span class="ini" style="background:var(--lime)">You</span><b>Dana</b></span><span class="small muted">' + seatWord(o.seats) + "</span></li></ul>";
     h += '<p class="small muted" style="margin:6px 0 0">Everyone shown is a verified inDrive passenger. ' + plural(of.free, "seat") + " stay free.</p>";
   }
-  h += "</div></div>";
-  h += '<div class="group-h">' + icon("pin") + 'Planned pickup order <span class="muted">· districts only</span></div><ul class="timeline">';
-  stops.forEach(function (s, k) { h += '<li class="' + (s.me ? "me" : "") + '"><b>' + esc(s.district) + '</b><span class="muted">' + esc(s.name) + "</span></li>"; });
-  h += '<li class="end"><b>' + esc(o.to) + '</b><span class="muted">drop-off</span></li></ul>';
+  h += "</div>";
+  h += routeCard(stops, o.from, o.to, "Planned pickup order");
   h += '<div class="cash">' + icon("cash") + "You pay " + esc(d.name) + " " + fmt(of.price) + " in cash at the end of the trip.</div>";
-  h += '<button class="btn" onclick="acceptOffer(' + i + ')">Accept ' + esc(d.name) + " for " + fmt(of.price) + "</button>";
+  h += '<button class="btn core" onclick="acceptOffer(' + i + ')">Accept ' + esc(d.name) + " for " + fmt(of.price) + "</button>";
   h += '<button class="btn ghost" onclick="closeSheet()">Back to offers</button>';
   sheet(esc(d.name) + " · " + fmt(of.price), h);
 }
@@ -686,11 +756,11 @@ function pTrip() {
   var t = S.p.trip, o = S.p.order, d = t.d;
   if (t.cancelled) {
     return '<div class="hdr"><h1>Trip cancelled</h1></div><div class="alert neutral">' + icon("alert") + '<div class="grow">' + t.cancelled +
-      "</div></div>" + '<button class="btn" onclick="reopen()">Find another driver</button>';
+      "</div></div>" + '<div class="dock"><button class="btn core" onclick="reopen()">Find another driver</button></div>';
   }
   if (t.stage === "arrived") {
     return '<div class="done"><div class="mark">' + icon("check") + "</div><h1>You arrived in " + esc(o.to) + '</h1><p class="sub">Pay ' + esc(d.name) + " " + fmt(t.price) +
-      ' in cash now, if you have not already.</p></div><button class="btn" onclick="newOrder()">Done</button>';
+      ' in cash now, if you have not already.</p></div><div class="dock"><button class="btn core" onclick="newOrder()">Done</button></div>';
   }
   var h = '<div class="hdr"><h1>' + (t.stage === "boarded" ? "On the way" : "Your trip") + '</h1><span class="small muted" style="margin-left:auto">Trip ' + t.id + "</span></div>";
 
@@ -729,15 +799,16 @@ function pTrip() {
     '<div class="kv"><span>Fare, cash to driver</span><span>' + fmt(t.price) + "</span></div></div>";
 
   var mine = myBooking();
-  h += '<div class="card" style="display:flex;gap:14px;align-items:flex-start">' + seatMap(d.seats, t.copax.concat([mine]), { blockRest: o.type === "private" }) + '<div style="min-width:0;flex:1">';
+  h += '<div class="card">' + (o.type === "shared" ? '<div class="group-h" style="margin-bottom:10px">' + icon("users") + "Co-passengers in the app</div>" : '<div class="group-h" style="margin-bottom:10px">' + icon("car") + "Private ride</div>") +
+    seatMap(d.seats, t.copax.concat([mine]), { blockRest: o.type === "private", large: true });
   if (o.type === "shared") {
-    h += '<div class="group-h">' + icon("users") + "Co-passengers in the app</div>";
     h += t.copax.length ? '<ul class="people">' + t.copax.map(personRow).join("") + "</ul>" : '<p class="small muted">No one else booked yet. You will be notified if anyone joins.</p>';
     h += '<p class="small muted" style="margin:6px 0 0">Updated ' + t.updated + "</p>";
   } else {
-    h += '<div class="group-h">' + icon("car") + 'Private ride</div><p class="small muted" style="margin:6px 0 0">No other inDrive passengers. If someone else gets in, report it.</p>';
+    h += '<p class="small muted" style="margin:10px 0 0">No other inDrive passengers. If someone else gets in, report it.</p>';
   }
-  h += "</div></div>";
+  h += "</div>";
+  h += routeCard(stopsFor({ copax: t.copax }), o.from, o.to);
 
   var extraSent = t.reports.some(function (r) { return r.kind === "extra"; });
   h += '<button class="btn ghost sm" id="extraBtn" ' + (extraSent ? "disabled" : "") + ' onclick="report(\'extra\')">' + icon("flag") +
@@ -857,10 +928,10 @@ function dBlockReason(o) {
   if (o.type === "shared" && o.seats > dFree()) return "Not enough free seats.";
   return null;
 }
-function driverMap(extra) {
+function driverMap(extra, large) {
   var b = S.d.committed.map(function (c) { return c; });
   if (extra) b.push({ me: true, meLabel: "New", seats: extra });
-  return seatMap(S.d.carSeats, b, { blockRest: dHasPrivate() });
+  return seatMap(S.d.carSeats, b, { blockRest: dHasPrivate(), large: !!large });
 }
 function dList() {
   var D = S.d, po = S.p.order;
@@ -907,7 +978,7 @@ function dOffer() {
     '<div class="small muted mt8">Passenger offered ' + fmt(o.price) + " for the whole booking.</div></div>";
   if (o.type === "shared") {
     h += '<div class="card"><b>Add to your trip, ' + D.tripLabel + "?</b>";
-    h += '<div style="display:flex;gap:14px;align-items:flex-start;margin-top:10px">' + driverMap(need) + '<div class="small" style="min-width:0">' +
+    h += '<div style="margin-top:10px">' + driverMap(need, true) + '<div class="small" style="margin-top:8px">' +
       plural(committedSeats(D.committed), "seat") + " booked. " + dFree() + " free. This order needs " + seatWord(need) + ".</div></div>";
     h += '<div class="legend"><span><i style="background:#d9dee5"></i>Booked</span><span><i style="background:var(--lime);border-color:var(--lime-deep)"></i>This order</span><span><i></i>Free</span></div>';
     h += '<ul class="people mt8">' + D.committed.map(personRow).join("") + "</ul></div>";
@@ -929,7 +1000,7 @@ function dOffer() {
     h += '<button class="btn ghost" onclick="dWithdraw()">Withdraw offer</button>';
     h += '<div class="sim"><div class="t">Prototype: simulate</div><div class="btns"><button onclick="dAccept()">Passenger accepts</button></div></div>';
   } else {
-    h += '<button class="btn" ' + (r ? "disabled" : "") + ' onclick="dSend()">Send offer for ' + fmt(D.offerPrice) + "</button>";
+    h += '<div class="dock"><button class="btn core" ' + (r ? "disabled" : "") + ' onclick="dSend()">Send offer for ' + fmt(D.offerPrice) + "</button></div>";
   }
   return h;
 }
