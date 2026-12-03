@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>inDrive Intercity: Shared or Private</title>
+<style>
+  :root {
+    --lime: #C1F11D; --lime-dark: #a5d40c; --ink: #111418; --muted: #6b7280;
+    --line: #e7e9ee; --bg: #f3f4f6; --card: #ffffff; --soft: #f6f7f9;
+    --red: #e5484d; --amber: #f5a524; --blue: #2f6fed; --green: #18a957;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #e9ebef; color: var(--ink); min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .topbar {
+    width: 100%; max-width: 960px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 16px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .brand .logo { background: var(--lime); border-radius: 8px; padding: 2px 8px; }
+  .seg { display: inline-flex; background: #fff; border-radius: 999px; padding: 4px; border: 1px solid var(--line); }
+  .seg button {
+    border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-weight: 600;
+    font-size: 14px; cursor: pointer; color: var(--ink);
+  }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .note {
+    width: 100%; max-width: 960px; padding: 0 16px 12px; font-size: 12px; color: var(--muted); text-align: center;
+  }
+  .note b { color: var(--ink); }
+  .phone {
+    width: 390px; max-width: calc(100vw - 32px); height: 800px; max-height: calc(100vh - 110px); min-height: 560px;
+    background: #fff; border-radius: 36px; border: 10px solid #111; position: relative; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.18); display: flex; flex-direction: column; margin-bottom: 24px;
+  }
+  @media (max-width: 480px) {
+    .phone { border-width: 0; border-radius: 0; width: 100vw; max-width: 100vw; height: auto; min-height: calc(100vh - 100px); max-height: none; box-shadow: none; margin: 0; }
+  }
+  .status { height: 28px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+  .screen { flex: 1; overflow-y: auto; padding: 4px 16px 24px; }
+  .hdr { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; }
+  .hdr h1 { font-size: 20px; margin: 0; }
+  .back { border: 0; background: var(--soft); width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+  .sub { font-size: 13px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
+  .card.soft { background: var(--soft); border-color: transparent; }
+  .field { background: var(--soft); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .field select, .field input {
+    width: 100%; border: 0; background: transparent; font-size: 16px; font-weight: 600; color: var(--ink); outline: none; padding: 0;
+    font-family: inherit;
+  }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .label { font-size: 13px; font-weight: 700; margin: 14px 0 8px; display: flex; justify-content: space-between; }
+  .req { color: var(--red); font-weight: 600; font-size: 12px; }
+  .choice {
+    border: 2px solid var(--line); border-radius: 16px; padding: 12px; cursor: pointer; background: #fff; text-align: left;
+    font-family: inherit; color: var(--ink); width: 100%;
+  }
+  .choice.on { border-color: var(--ink); background: #fbffe8; }
+  .choice .t { font-weight: 700; font-size: 15px; }
+  .choice .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pills { display: flex; gap: 6px; margin-top: 8px; }
+  .pill {
+    flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 9px 4px; font-weight: 600; font-size: 13px;
+    cursor: pointer; font-family: inherit; color: var(--ink);
+  }
+  .pill.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .explain { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .btn {
+    display: block; width: 100%; border: 0; border-radius: 16px; padding: 15px; font-size: 16px; font-weight: 700;
+    background: var(--lime); color: var(--ink); cursor: pointer; font-family: inherit; margin-top: 12px;
+  }
+  .btn:disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+  .btn.dark { background: var(--ink); color: #fff; }
+  .btn.ghost { background: var(--soft); }
+  .btn.sm { padding: 10px; font-size: 14px; border-radius: 12px; margin-top: 8px; }
+  .btn.danger { background: #fdecec; color: var(--red); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--soft); white-space: nowrap; }
+  .badge.private { background: #e8efff; color: var(--blue); }
+  .badge.shared { background: #f1fccf; color: #4d6400; }
+  .badge.ver { background: #e6f7ee; color: var(--green); }
+  .badge.warn { background: #fff4e0; color: #9a6200; }
+  .badge.new { background: #fff4e0; color: #9a6200; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: #dde3ea; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; position: relative; }
+  .avatar .tick { position: absolute; right: -2px; bottom: -2px; background: var(--green); color: #fff; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+  .drv { display: flex; gap: 10px; align-items: center; }
+  .drv .name { font-weight: 700; }
+  .car { font-size: 13px; color: var(--muted); }
+  .plate { display: inline-block; border: 1.5px solid var(--ink); border-radius: 6px; padding: 1px 6px; font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 13px; background: #fff; }
+  .plate.big { font-size: 24px; padding: 4px 12px; border-width: 2px; }
+  .price { font-size: 20px; font-weight: 800; }
+  .ps { font-size: 12px; color: var(--muted); }
+  .stats { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .copax { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 10px; }
+  .copax h4 { margin: 0 0 6px; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .cp { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 5px 0; gap: 8px; }
+  .cp .who { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cp .icon { width: 26px; height: 26px; border-radius: 50%; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .cp.newrow { background: #fbffe8; border-radius: 8px; padding: 5px 6px; }
+  .empty { font-size: 13px; color: var(--muted); background: var(--soft); border-radius: 12px; padding: 10px; }
+  .seats { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+  .seat { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; border: 1.5px solid var(--line); }
+  .seat.taken { background: #e5e7eb; color: #6b7280; }
+  .seat.mine { background: var(--lime); border-color: var(--lime-dark); }
+  .seat.free { background: #fff; }
+  .seat.over { background: #fdecec; border-color: var(--red); color: var(--red); }
+  .seatfree { font-size: 12px; font-weight: 700; }
+  .route { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
+  .route .arr { color: var(--muted); }
+  .push {
+    position: absolute; left: 10px; right: 10px; top: 34px; background: rgba(17,20,24,.96); color: #fff; border-radius: 18px; padding: 12px 14px;
+    font-size: 13px; z-index: 20; box-shadow: 0 10px 30px rgba(0,0,0,.3); transform: translateY(-140%); transition: transform .3s;
+  }
+  .push.show { transform: translateY(0); }
+  .push b { display: block; margin-bottom: 2px; }
+  .sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.4); z-index: 30; display: flex; align-items: flex-end; }
+  .sheet { background: #fff; width: 100%; border-radius: 24px 24px 0 0; padding: 18px 16px 22px; max-height: 85%; overflow-y: auto; }
+  .sheet h3 { margin: 0 0 6px; }
+  .opt { display: block; width: 100%; text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 12px; margin-top: 8px; font-size: 15px; font-family: inherit; cursor: pointer; color: var(--ink); }
+  .opt.on { border-color: var(--ink); background: #fbffe8; }
+  .toast { position: absolute; left: 16px; right: 16px; bottom: 20px; background: var(--ink); color: #fff; border-radius: 14px; padding: 12px; font-size: 13px; z-index: 40; text-align: center; }
+  .alert { border-radius: 14px; padding: 12px; font-size: 13px; margin-bottom: 12px; }
+  .alert.warn { background: #fff4e0; color: #6b4500; }
+  .alert.info { background: #eef3ff; color: #1e3a8a; }
+  .alert.err { background: #fdecec; color: #8a1c1f; }
+  .alert.ok { background: #e6f7ee; color: #0d5c31; }
+  .sim { border: 1.5px dashed #c7cbd3; border-radius: 16px; padding: 10px; margin-top: 16px; }
+  .sim .t { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .sim .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .sim button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 10px; font-size: 12px; cursor: pointer; font-family: inherit; color: var(--ink); }
+  .kv { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--line); gap: 10px; }
+  .kv:last-child { border-bottom: 0; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { font-weight: 600; text-align: right; }
+  .order-item { cursor: pointer; }
+  .order-item.disabled { opacity: .6; }
+  .reason { font-size: 12px; color: var(--red); font-weight: 600; margin-top: 6px; }
+  .tap { font-size: 12px; color: var(--blue); font-weight: 600; margin-top: 8px; }
+  .timeline { margin: 8px 0 0; padding: 0; list-style: none; }
+  .timeline li { display: flex; gap: 10px; padding: 8px 0; font-size: 14px; border-left: 2px solid var(--line); margin-left: 8px; padding-left: 14px; position: relative; }
+  .timeline li::before { content: ""; position: absolute; left: -7px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+  .timeline li.me::before { background: var(--lime); }
+  .cash { display: flex; gap: 8px; align-items: center; background: #f1fccf; border-radius: 12px; padding: 10px; font-size: 13px; font-weight: 600; margin-top: 10px; }
+  .stepper { display: flex; align-items: center; gap: 12px; }
+  .stepper button { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 18px; cursor: pointer; }
+  .stepper button:disabled { opacity: .4; cursor: not-allowed; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .mt8 { margin-top: 8px; }
+  .between { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="logo">inDrive</span> Intercity</div>
+  <div class="seg" role="tablist">
+    <button id="tabP" class="on" onclick="setRole('passenger')">Passenger</button>
+    <button id="tabD" onclick="setRole('driver')">Driver</button>
+  </div>
+</div>
+<div class="note"><b>Prototype v3:</b> mock data, cash payment to the driver. Kazakhstan launch routes only. The driver view is Yerlan's trip, so accepting Yerlan as the passenger shows up on the driver side.</div>
+
+<div class="phone" id="phone">
+  <div class="status"><span id="clock">9:41</span><span>KZ 4G &#9679;&#9679;&#9679;</span></div>
+  <div class="push" id="push"></div>
+  <div class="screen" id="screen"></div>
+  <div id="overlay"></div>
+</div>
+
+<script>
+// ---------- Mock data ----------
+var CITIES = ["Astana", "Kokshetau", "Shchuchinsk", "Karaganda", "Almaty"];
+var DISTRICTS = {
+  Astana: ["Yesil district", "Almaty district", "Saryarka district", "Baikonur district", "Nura district"],
+  Karaganda: ["Kazybek Bi district", "Oktyabrsky district"],
+  Kokshetau: ["Center", "Northern district"],
+  Shchuchinsk: ["Center"],
+  Almaty: ["Medeu district", "Bostandyk district", "Almaly district"]
+};
+
+// Drivers who will offer on the passenger's order
+var DRIVERS = [
+  { id: "d1", name: "Yerlan", emoji: "&#128104;&#127995;", car: "Toyota Camry 70", color: "White", plate: "123 ABZ 01", seats: 4, trips: 214, cancels: 1, price: 0,
+    copax: [ { name: "Aigerim", g: "woman", district: "Almaty district", seats: 1 } ] },
+  { id: "d2", name: "Marat", emoji: "&#128104;&#127997;", car: "Hyundai Sonata", color: "Grey", plate: "777 KMA 01", seats: 4, trips: 86, cancels: 4, price: 500,
+    copax: [ { name: "Daniyar", g: "man", district: "Saryarka district", seats: 1 }, { name: "Saule", g: "woman", district: "Yesil district", seats: 1 } ] },
+  { id: "d3", name: "Askar", emoji: "&#128104;", car: "Kia K5", color: "Black", plate: "508 AAB 01", seats: 4, trips: 0, cancels: 0, price: 1000, copax: [] },
+  { id: "d4", name: "Bolat", emoji: "&#128116;&#127995;", car: "Chevrolet Cobalt", color: "Silver", plate: "341 BCD 01", seats: 4, trips: 41, cancels: 0, price: -500, copax: [] },
+  { id: "d5", name: "Timur", emoji: "&#129489;&#127995;", car: "Hyundai Staria", color: "Dark blue", plate: "902 TRM 01", seats: 7, trips: 133, cancels: 2, price: 0,
+    copax: [ { name: "Gulnara", g: "woman", district: "Nura district", seats: 3 }, { name: "Yerbol", g: "man", district: "Baikonur district", seats: 1 } ] }
+];
+
+var JOINERS = [
+  { name: "Madina", g: "woman", district: "Baikonur district", seats: 1 },
+  { name: "Nurlan", g: "man", district: "Nura district", seats: 1 }
+];
+
+// ---------- State ----------
+var S = {
+  role: "passenger",
+  p: {
+    screen: "form",
+    order: { from: "Astana", to: "Kokshetau", date: "Sat, 6 Dec", time: "08:00", type: null, seats: 1, party: 1, price: 9000, district: "Yesil district" },
+    excluded: [],
+    triedPublish: false,
+    withdrawnNote: null,
+    publishedType: null,
+    offers: [],
+    blocked: 0,
+    detail: null,
+    trip: null
+  },
+  d: {
+    screen: "list",
+    carSeats: 4,
+    tripLabel: "Astana to Kokshetau, Sat 08:00",
+    // Same passengers the passenger view shows for Yerlan (DRIVERS[0])
+    committed: DRIVERS[0].copax.map(function (c) { return Object.assign({}, c); }),
+    orders: [
+      { id: "o1", name: "Saltanat", g: "woman", type: "shared", seats: 1, price: 9000, district: "Yesil district", time: "Sat 08:00", status: "open" },
+      { id: "o2", name: "Zhanar", g: "woman", type: "shared", seats: 3, price: 21000, district: "Nura district", time: "Sat 08:00", status: "open" },
+      { id: "o3", name: "Arman", g: "man", type: "private", seats: 2, price: 32000, district: "Saryarka district", time: "Sat 08:00", status: "open" },
+      { id: "o4", name: "Ruslan", g: "man", type: "shared", seats: 2, price: 16000, district: "Baikonur district", time: "Sat 08:00", status: "open" }
+    ],
+    sel: null,
+    offerPrice: 0
+  }
+};
+
+// ---------- Helpers ----------
+function fmt(n) { return Math.round(n).toLocaleString("ru-RU").replace(/ /g, " ") + " ₸"; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function seatWord(n) { return n === 1 ? "1 seat" : n + " seats"; }
+function peopleWord(n) { return n === 1 ? "1 person" : n + " people"; }
+function bookingLabel(o) {
+  if (o.type === "private") return "Private car, " + peopleWord(o.party);
+  if (o.seats === 3) return "Shared, whole back row (3 seats)";
+  return "Shared, " + seatWord(o.seats);
+}
+// Keep the driver view (Yerlan, DRIVERS[0]) in step with the passenger's booking
+function syncDriver() {
+  S.d.committed = S.d.committed.filter(function (c) { return !c.live; });
+  var t = S.p.trip, o = S.p.order;
+  if (t && !t.cancelled && t.d.id === "d1") {
+    S.d.committed.push({ name: "Dana", g: "woman", district: o.district, seats: o.type === "private" ? o.party : o.seats, private: o.type === "private", live: true });
+  }
+}
+function genderIcon(g) { return g === "woman" ? "&#128105;" : "&#128104;"; }
+function committedSeats(list) { return list.reduce(function (a, c) { return a + c.seats; }, 0); }
+function nowStr() { var d = new Date(); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+
+var pushTimer;
+function push(title, body) {
+  var el = document.getElementById("push");
+  el.innerHTML = "<b>" + title + "</b>" + body;
+  el.classList.add("show");
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(function () { el.classList.remove("show"); }, 4200);
+}
+var toastTimer;
+function toast(msg) {
+  var o = document.getElementById("overlay");
+  var t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  o.appendChild(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3200);
+}
+function closeSheet() { document.getElementById("overlay").innerHTML = ""; }
+function sheet(html) {
+  document.getElementById("overlay").innerHTML =
+    '<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet">' + html + "</div></div>";
+}
+
+function setRole(r) {
+  S.role = r;
+  document.getElementById("tabP").className = r === "passenger" ? "on" : "";
+  document.getElementById("tabD").className = r === "driver" ? "on" : "";
+  closeSheet();
+  render();
+}
+
+function render() {
+  var html = S.role === "passenger" ? renderPassenger() : renderDriver();
+  var sc = document.getElementById("screen");
+  sc.innerHTML = html;
+}
+
+// =====================================================
+// PASSENGER
+// =====================================================
+function renderPassenger() {
+  var p = S.p;
+  if (p.screen === "form") return pForm();
+  if (p.screen === "offers") return pOffers();
+  if (p.screen === "trip") return pTrip();
+  return "";
+}
+
+// ---- CUJ 1: order form ----
+function pForm() {
+  var o = S.p.order;
+  var opts = function (arr, v) { return arr.map(function (c) { return "<option" + (c === v ? " selected" : "") + ">" + c + "</option>"; }).join(""); };
+  var districts = DISTRICTS[o.from] || ["Center"];
+  if (districts.indexOf(o.district) < 0) o.district = districts[0];
+  var noType = S.p.triedPublish && !o.type;
+
+  var h = '<div class="hdr"><h1>City to city</h1></div>';
+  if (S.p.withdrawnNote) h += '<div class="alert warn">' + S.p.withdrawnNote + "</div>";
+  h += '<div class="row"><div class="field"><label>From</label><select onchange="S.p.order.from=this.value;render()">' + opts(CITIES, o.from) + '</select></div>' +
+       '<div class="field"><label>To</label><select onchange="S.p.order.to=this.value;render()">' + opts(CITIES, o.to) + "</select></div></div>";
+  if (o.from === o.to) h += '<div class="alert err">From and To must be different cities.</div>';
+  h += '<div class="row"><div class="field"><label>Date</label><select onchange="S.p.order.date=this.value">' + opts(["Fri, 5 Dec", "Sat, 6 Dec", "Sun, 7 Dec"], o.date) + '</select></div>' +
+       '<div class="field"><label>Departure</label><select onchange="S.p.order.time=this.value">' + opts(["06:00", "08:00", "10:00", "14:00", "18:00"], o.time) + "</select></div></div>";
+  h += '<div class="field"><label>Pickup area</label><select onchange="S.p.order.district=this.value;render()">' + opts(districts, o.district) + "</select></div>";
+
+  h += '<div class="label"><span>Ride type</span>' + (noType ? '<span class="req">Choose a ride type to publish</span>' : '<span class="req" style="color:var(--muted)">Required</span>') + "</div>";
+  h += '<div class="row">' +
+    '<button class="choice' + (o.type === "private" ? " on" : "") + '" onclick="setType(\'private\')"><div class="t">&#128663; Private car</div><div class="d">The driver agrees to carry only your party</div></button>' +
+    '<button class="choice' + (o.type === "shared" ? " on" : "") + '" onclick="setType(\'shared\')"><div class="t">&#128101; Seats in a shared car</div><div class="d">Other passengers may ride</div></button>' +
+    "</div>";
+  if (o.type === "shared") {
+    h += '<div class="pills">' +
+      [1, 2, 3].map(function (n) {
+        return '<button class="pill' + (o.seats === n ? " on" : "") + '" onclick="S.p.order.seats=' + n + ';render()">' + (n === 3 ? "Whole back row (3)" : seatWord(n)) + "</button>";
+      }).join("") + "</div>";
+  }
+  if (o.type === "private") {
+    h += '<div class="small muted" style="margin-bottom:6px">People in your party</div><div class="pills">' +
+      [1, 2, 3, 4].map(function (n) {
+        return '<button class="pill' + (o.party === n ? " on" : "") + '" onclick="S.p.order.party=' + n + ';render()">' + peopleWord(n) + "</button>";
+      }).join("") + "</div>";
+  }
+  h += '<div class="explain"><b>Private:</b> the driver agrees to carry only your party. <b>Shared:</b> other inDrive passengers may ride; you will see how many before you accept.</div>';
+
+  h += '<div class="label"><span>Your price for the whole booking</span></div>';
+  h += '<div class="field"><label>Offer your fare</label><input type="number" min="1000" step="500" value="' + o.price + '" oninput="S.p.order.price=Math.max(0,+this.value||0);updatePriceUI()"></div>';
+  h += '<div class="ps" id="perSeat">' + priceLine() + "</div>";
+
+  if (o.type === "shared") {
+    h += '<div class="alert info mt8">Other passengers on this route and date will see you as <b>Dana, woman, verified, ' + esc(o.district) + ", " + seatWord(o.seats) + "</b>. No photo, surname, phone or address.</div>";
+  }
+  h += '<div class="cash">&#128181; Pay the driver in cash at the end of the trip.</div>';
+  h += '<button class="btn" id="pubBtn" ' + (canPublish() ? "" : "disabled") + ' onclick="publish()">Find a driver</button>';
+  return h;
+}
+function canPublish() { var o = S.p.order; return o.from !== o.to && o.price > 0; }
+// Total only: no per-seat price anywhere (Article 463 risk, PRD v2 compares by total)
+function priceLine() {
+  var o = S.p.order;
+  if (o.type === "shared") return "Total for " + seatWord(o.seats) + ".";
+  if (o.type === "private") return "Total for the whole car, party of " + o.party + ".";
+  return "";
+}
+function updatePriceUI() {
+  var el = document.getElementById("perSeat"); if (el) el.textContent = priceLine();
+  var b = document.getElementById("pubBtn"); if (b) b.disabled = !canPublish();
+}
+function setType(t) { S.p.order.type = t; render(); }
+
+function publish() {
+  var o = S.p.order;
+  S.p.triedPublish = true;
+  if (!o.type) { render(); return; }
+  S.p.withdrawnNote = null;
+  S.p.publishedType = o.type + ":" + o.seats + ":" + o.party;
+  buildOffers();
+  S.p.screen = "offers";
+  render();
+  if (S.p.offers.length) setTimeout(function () { push("&#128661; New offers", S.p.offers.length + (S.p.offers.length === 1 ? " driver" : " drivers") + " offered on your " + o.from + " to " + o.to + " order."); }, 400);
+}
+
+function buildOffers() {
+  var o = S.p.order;
+  var offers = [], blocked = 0;
+  DRIVERS.forEach(function (d) {
+    if (S.p.excluded.indexOf(d.id) >= 0) return; // driver cancelled on her, do not re-offer
+    var committed = committedSeats(d.copax);
+    if (o.type === "private") {
+      if (committed > 0) { blocked++; return; } // driver with other passengers cannot offer on private
+      if (o.party > d.seats) { blocked++; return; }
+      offers.push({ d: d, price: Math.max(1000, o.price + d.price), copax: [], free: null });
+    } else {
+      var free = d.seats - committed - o.seats;
+      if (free < 0) { blocked++; return; } // not enough seats
+      offers.push({ d: d, price: Math.max(1000, o.price + d.price), copax: d.copax.slice(), free: free });
+    }
+  });
+  S.p.offers = offers;
+  S.p.blocked = blocked;
+}
+
+// ---- CUJ 2: offer comparison ----
+function pOffers() {
+  var o = S.p.order;
+  var h = '<div class="hdr"><button class="back" onclick="editOrder()">&#8592;</button><div><h1>Offers</h1><div class="sub">' +
+    esc(o.from) + " to " + esc(o.to) + ", " + esc(o.date) + ", " + esc(o.time) + "</div></div></div>";
+  h += '<div class="card soft"><div class="between"><div><div class="small muted">Your order</div><b>' + bookingLabel(o) + '</b><div class="small muted">Your price ' + fmt(o.price) + ' total</div></div><button class="btn ghost sm" style="width:auto;margin:0;padding:8px 12px" onclick="editOrder()">Edit</button></div></div>';
+  if (S.p.blocked) {
+    h += '<div class="small muted" style="margin:-4px 0 10px">' + S.p.blocked + (S.p.blocked === 1 ? " driver" : " drivers") +
+      (o.type === "private" ? " already carrying other passengers on this trip could not offer." : " without enough free seats could not offer.") + "</div>";
+  }
+  if (!S.p.offers.length) {
+    h += '<div class="card"><div class="empty">No drivers have offered yet. You will get a notification when one does. You can also raise your price or change the departure time.</div>' +
+      '<button class="btn ghost sm" onclick="editOrder()">Edit order</button></div>';
+  }
+  S.p.offers.forEach(function (of, i) { h += offerCard(of, i); });
+  return h;
+}
+
+// One line that answers "how many, where am I in the pickup order"
+function carHeadline(of) {
+  if (S.p.order.type === "private") return "Only your party. No other inDrive passengers on this trip.";
+  var others = committedSeats(of.copax);
+  if (!others) return "In the car with you: no one else yet. You are the first pickup.";
+  return "In the car with you: " + others + (others === 1 ? " other passenger" : " other passengers") +
+    ". You are pickup " + (of.copax.length + 1) + " of " + (of.copax.length + 1) + ".";
+}
+
+function offerCard(of, i) {
+  var d = of.d, o = S.p.order;
+  var h = '<div class="card">';
+  h += '<div class="between"><div class="drv"><div class="avatar">' + d.emoji + '<span class="tick">&#10003;</span></div><div><div class="name">' + esc(d.name) +
+    ' <span class="badge ver">&#10003; Verified</span></div><div class="car">' + esc(d.color + " " + d.car) + '</div><span class="plate">' + esc(d.plate) + "</span></div></div>" +
+    '<div style="text-align:right"><div class="price">' + fmt(of.price) + '</div><div class="ps">total</div></div></div>';
+
+  h += '<div class="alert info" style="margin:8px 0"><b>' + carHeadline(of) + "</b></div>";
+  h += '<div class="stats">';
+  if (d.trips === 0) h += '<span class="badge new">New driver, no completed intercity trips</span>';
+  else {
+    h += '<span class="badge">&#9989; ' + d.trips + " intercity trips completed</span>";
+    h += '<span class="badge' + (d.cancels >= 3 ? " warn" : "") + '">' + d.cancels + " cancellations in 90 days</span>";
+  }
+  if (o.type === "shared") h += '<span class="badge">' + of.free + " of " + d.seats + " seats free after you</span>";
+  h += "</div>";
+
+  if (o.type === "shared") {
+    h += '<div class="copax"><h4>Co-passengers booked with ' + d.name + "</h4>";
+    if (!of.copax.length) h += '<div class="empty">No other passengers booked yet. You will be notified if anyone joins.</div>';
+    else h += of.copax.map(cpRow).join("");
+    h += "</div>";
+  } else {
+    h += '<div class="small muted">Driver has no other inDrive passengers on this trip and agreed to carry only your party.</div>';
+  }
+  h += '<div class="tap" onclick="showDetail(' + i + ')">See pickup order &#8250;</div>';
+  h += '<button class="btn sm" onclick="acceptOffer(' + i + ')">Accept for ' + fmt(of.price) + "</button>";
+  h += "</div>";
+  return h;
+}
+function cpRow(c, isNew) {
+  return '<div class="cp' + (c._new ? " newrow" : "") + '"><div class="who"><span class="icon">' + genderIcon(c.g) + "</span><b>" + esc(c.name) + "</b>, " + c.g +
+    ' <span class="badge ver">&#10003; Verified</span></div><div class="small muted" style="text-align:right">' + esc(c.district) + "<br>" + seatWord(c.seats) + "</div></div>";
+}
+
+function showDetail(i) {
+  var of = S.p.offers[i], o = S.p.order;
+  var stops = of.copax.map(function (c) { return { name: c.name + " (" + seatWord(c.seats) + ")", district: c.district, me: false }; });
+  stops.push({ name: "You (" + (o.type === "private" ? "private, " + peopleWord(o.party) : seatWord(o.seats)) + ")", district: o.district, me: true });
+  var h = "<h3>Pickup order</h3><div class='sub'>" + of.d.name + ", " + of.d.color + " " + of.d.car + ". Districts only, no exact addresses.</div><ul class='timeline'>";
+  stops.forEach(function (s, k) { h += "<li class='" + (s.me ? "me" : "") + "'><b>" + (k + 1) + ".</b> " + esc(s.district) + " <span class='muted'>" + esc(s.name) + "</span></li>"; });
+  h += "<li><b>" + (stops.length + 1) + ".</b> " + esc(o.to) + " <span class='muted'>drop-off</span></li></ul>";
+  h += "<button class='btn ghost' onclick='closeSheet()'>Close</button>";
+  sheet(h);
+}
+
+function editOrder() {
+  S.p.screen = "form";
+  S.p.prevOffers = S.p.offers.length;
+  render();
+  // If she changes type and republishes, offers are withdrawn
+  var origPublish = S.p.publishedType;
+  window._origType = origPublish;
+}
+// wrap publish to detect type change after offers arrived
+var _publish = publish;
+publish = function () {
+  var o = S.p.order;
+  var before = window._origType;
+  if (before && o.type && before !== o.type + ":" + o.seats + ":" + o.party && S.p.offers.length) {
+    var n = S.p.offers.length;
+    _publish();
+    S.p.withdrawnNote = null;
+    setTimeout(function () { toast("Ride type changed. " + n + " earlier offers were withdrawn and drivers were notified."); }, 100);
+  } else _publish();
+  window._origType = null;
+};
+
+function acceptOffer(i) {
+  var of = S.p.offers[i];
+  S.p.trip = {
+    d: Object.assign({}, of.d),
+    price: of.price,
+    copax: of.copax.map(function (c) { return Object.assign({}, c); }),
+    changed: false,
+    changeNote: null,
+    cancelled: false,
+    offline: false,
+    updated: nowStr(),
+    id: "IC-" + (480000 + Math.floor(Math.random() * 9999)),
+    reports: [],
+    reportKinds: [],
+    mismatch: false,
+    joinIdx: 0
+  };
+  S.p.screen = "trip";
+  syncDriver();
+  render();
+  push("&#9989; Ride confirmed", of.d.name + " will pick you up " + S.p.order.date + " at " + S.p.order.time + ".");
+}
+
+// ---- CUJ 4: trip card ----
+function pTrip() {
+  var t = S.p.trip, o = S.p.order, d = t.d;
+  if (t.cancelled) {
+    return '<div class="hdr"><h1>Trip cancelled</h1></div><div class="alert ok">Trip cancelled. No penalty and no effect on your rating.</div>' +
+      '<button class="btn" onclick="reopen()">Find another driver</button>';
+  }
+  var h = '<div class="hdr"><h1>Your trip</h1><span class="badge" style="margin-left:auto">' + t.id + "</span></div>";
+  if (t.changeNote) {
+    h += '<div class="alert warn"><b>Trip changed:</b> ' + t.changeNote + "<br>You can cancel with no penalty and no effect on your rating until departure." +
+      '<button class="btn danger sm" onclick="cancelTrip()">Cancel with no penalty</button></div>';
+  }
+  if (t.mismatch) {
+    h += '<div class="alert warn"><b>You reported a different car or driver.</b> Do not get in. inDrive support has your report. ' +
+      'You can cancel with no penalty and no effect on your rating.' +
+      '<button class="btn danger sm" onclick="cancelTrip()">Cancel with no penalty</button></div>';
+  }
+  if (t.offline) h += '<div class="alert info">&#128246; Offline. Last updated ' + t.updated + ". The co-passenger list may be out of date.</div>";
+
+  h += '<div class="card">';
+  h += '<div class="drv"><div class="avatar" style="width:60px;height:60px;font-size:32px">' + d.emoji + '<span class="tick">&#10003;</span></div><div><div class="name" style="font-size:17px">' + esc(d.name) +
+    ' <span class="badge ver">&#10003; Verified</span></div><div class="car">' + esc(d.color + " " + d.car) +
+    (d.carChanged ? ' <span class="badge warn">Car not verified yet</span>' : "") + "</div><div class='small muted'>" +
+    (d.trips ? d.trips + " intercity trips, " + d.cancels + " cancellations in 90 days" : "New driver, no completed intercity trips") + "</div></div></div>";
+  h += '<div style="text-align:center;margin:14px 0 6px"><span class="plate big">' + d.plate + '</span><div class="small muted mt8">Check the plate before you get in</div></div>';
+  h += "</div>";
+
+  h += '<div class="card">';
+  h += '<div class="kv"><span>Route</span><span>' + esc(o.from) + " to " + esc(o.to) + "</span></div>";
+  h += '<div class="kv"><span>Departure</span><span>' + esc(o.date) + ", " + esc(o.time) + "</span></div>";
+  h += '<div class="kv"><span>Your pickup</span><span>' + esc(o.district) + "</span></div>";
+  h += '<div class="kv"><span>Ride type</span><span>' + bookingLabel(o) + "</span></div>";
+  h += '<div class="kv"><span>Agreed price</span><span>' + fmt(t.price) + " total</span></div>";
+  h += '<div class="cash">&#128181; Pay the driver in cash at the end of the trip.</div>';
+  h += "</div>";
+
+  if (o.type === "shared") {
+    var used = committedSeats(t.copax) + o.seats;
+    h += '<div class="card"><div class="between"><b>Co-passengers in the app</b><span class="small muted">' + used + " of " + d.seats + " seats taken</span></div>";
+    if (!t.copax.length) h += '<div class="empty mt8">No other passengers booked yet. You will be notified if anyone joins.</div>';
+    else h += t.copax.map(cpRow).join("");
+    h += '<div class="small muted mt8">Updated ' + t.updated + "</div></div>";
+  } else {
+    h += '<div class="card"><b>Private ride</b><div class="small muted mt8">No other inDrive passengers. If someone else gets in, report it below.</div></div>';
+  }
+
+  var done = function (k) { return t.reportKinds.indexOf(k) >= 0 ? " disabled" : ""; };
+  h += '<div class="label"><span>Something wrong?</span></div><div class="row">' +
+    '<button class="btn ghost sm" style="margin:0"' + done("car") + ' onclick="report(\'car\')">&#128664; Different car or driver</button>' +
+    '<button class="btn ghost sm" style="margin:0"' + done("extra") + ' onclick="report(\'extra\')">&#128101; Someone else got in</button></div>';
+  if (t.reports.length) h += '<div class="small muted mt8">Reports sent: ' + t.reports.join(", ") + "</div>";
+
+  h += '<div class="sim"><div class="t">Prototype: simulate events</div><div class="btns">' +
+    (o.type === "shared" ? '<button onclick="simJoin()">Co-passenger joins</button><button onclick="simLeave()">Co-passenger leaves</button>' : "") +
+    '<button onclick="simCar()">Driver changes car</button>' +
+    '<button onclick="simOffline()">' + (t.offline ? "Go online" : "Go offline") + "</button>" +
+    '<button onclick="simDriverCancel()">Driver cancels</button></div></div>';
+  return h;
+}
+
+function simJoin() {
+  var t = S.p.trip, o = S.p.order;
+  var j = JOINERS[t.joinIdx % JOINERS.length];
+  var free = t.d.seats - committedSeats(t.copax) - o.seats;
+  if (free < j.seats) { toast("Car is full. The app does not let the driver offer more seats than are free."); return; }
+  t.joinIdx++;
+  t.copax.forEach(function (c) { c._new = false; });
+  t.copax.push(Object.assign({ _new: true }, j));
+  t.changeNote = j.name + " (" + j.g + ", verified, " + j.district + ") joined the trip.";
+  t.updated = nowStr();
+  render();
+  push("&#128101; Co-passenger added", j.name + ", " + j.g + ", " + j.district + ", " + seatWord(j.seats) + ". Tap to review or cancel with no penalty.");
+}
+function simLeave() {
+  var t = S.p.trip;
+  if (!t.copax.length) { toast("No co-passengers to remove."); return; }
+  var c = t.copax.pop();
+  t.changeNote = c.name + " left the trip.";
+  t.updated = nowStr();
+  render();
+  push("&#128101; Co-passenger left", c.name + " is no longer on your trip.");
+}
+function simCar() {
+  var t = S.p.trip;
+  var old = t.d.color + " " + t.d.car + " " + t.d.plate;
+  t.d.car = "Toyota Corolla"; t.d.color = "Red"; t.d.plate = "455 KZA 01"; t.d.carChanged = true;
+  t.changeNote = "Driver changed car from " + old + " to Red Toyota Corolla 455 KZA 01.";
+  t.updated = nowStr();
+  render();
+  push("&#128664; Car changed", "Your driver now drives a Red Toyota Corolla, plate 455 KZA 01.");
+}
+function simOffline() { S.p.trip.offline = !S.p.trip.offline; if (!S.p.trip.offline) S.p.trip.updated = nowStr(); render(); }
+function simDriverCancel() {
+  var t = S.p.trip;
+  push("&#10060; " + esc(t.d.name) + " cancelled", "Your order is open to other drivers again. " + esc(t.d.name) + " will not be shown again for this order.");
+  S.p.excluded.push(t.d.id);
+  S.p.trip = null;
+  syncDriver();
+  buildOffers();
+  S.p.screen = "offers";
+  render();
+}
+function cancelTrip() { S.p.excluded.push(S.p.trip.d.id); S.p.trip.cancelled = true; syncDriver(); render(); }
+function reopen() { S.p.trip = null; buildOffers(); S.p.screen = "offers"; render(); }
+
+function report(kind) {
+  var t = S.p.trip;
+  var h, opts;
+  if (kind === "car") {
+    h = "<h3>Different car or driver</h3><div class='sub'>What does not match?</div>";
+    opts = ["Different car", "Different driver", "Different plate", "Both car and driver"];
+  } else {
+    h = "<h3>Someone else got in</h3><div class='sub'>How many extra people?</div>";
+    opts = ["1 person", "2 people", "3 or more"];
+  }
+  window._rep = { kind: kind, ans: null };
+  h += opts.map(function (x, k) { return "<button class='opt' id='ro" + k + "' onclick='pickRep(" + k + ", \"" + x + "\")'>" + x + "</button>"; }).join("");
+  h += "<div class='small muted mt8'>Sent to inDrive support with time " + nowStr() + " and trip " + t.id + ".</div>";
+  h += "<button class='btn' id='repSend' disabled onclick='sendRep()'>Send report</button><button class='btn ghost' onclick='closeSheet()'>Cancel</button>";
+  sheet(h);
+}
+function pickRep(k, x) {
+  window._rep.ans = x;
+  document.querySelectorAll(".opt").forEach(function (b) { b.classList.remove("on"); });
+  document.getElementById("ro" + k).classList.add("on");
+  document.getElementById("repSend").disabled = false;
+}
+function sendRep() {
+  var r = window._rep, t = S.p.trip;
+  t.reports.push((r.kind === "car" ? "Different car/driver" : "Someone else got in") + " (" + r.ans + ")");
+  t.reportKinds.push(r.kind);
+  if (r.kind === "car") t.mismatch = true;
+  closeSheet();
+  render();
+  toast("Report sent to inDrive support for trip " + t.id + ".");
+}
+
+// =====================================================
+// DRIVER (CUJ 3)
+// =====================================================
+function renderDriver() {
+  return S.d.screen === "list" ? dList() : dOffer();
+}
+function dHasPrivate() { return S.d.committed.some(function (c) { return c.private; }); }
+function dFree() { return dHasPrivate() ? 0 : S.d.carSeats - committedSeats(S.d.committed); }
+function dBlockReason(o) {
+  if (o.status !== "open") return null;
+  if (o.type === "private" && S.d.committed.length) return "You already have passengers on this trip.";
+  if (o.type === "private" && o.seats > S.d.carSeats) return "Party is larger than your car.";
+  if (o.type === "shared" && dHasPrivate()) return "You have a private booking on this trip. No other passengers.";
+  if (o.type === "shared" && o.seats > dFree()) return "Not enough free seats.";
+  return null;
+}
+function seatMap(need) {
+  var D = S.d, h = '<div class="seats">', k = 0;
+  D.committed.forEach(function (c) { for (var i = 0; i < c.seats; i++) { h += '<div class="seat taken" title="' + esc(c.name) + '">' + esc(c.name.slice(0, 2)) + "</div>"; k++; } });
+  if (dHasPrivate()) { for (; k < D.carSeats; k++) h += '<div class="seat taken" title="Private booking">P</div>'; }
+  var free = D.carSeats - k;
+  for (var j = 0; j < free; j++) h += '<div class="seat ' + (j < need ? "mine" : "free") + '">' + (j < need ? "new" : "") + "</div>";
+  for (var m = free; m < need; m++) h += '<div class="seat over">!</div>';
+  return h + "</div>";
+}
+
+function dList() {
+  var D = S.d;
+  // pull in the order the passenger just published so both views connect
+  var po = S.p.order;
+  var h = '<div class="hdr"><h1>Intercity orders</h1></div>';
+  h += '<div class="card soft"><div class="small muted">Your trip</div><div class="route">' + D.tripLabel + '</div>' +
+    '<div class="small muted mt8">White Toyota Camry 70, 123 ABZ 01 <span class="badge ver">&#10003; Verified</span></div>' +
+    '<div class="mt8"><b>Car: ' + D.carSeats + " passenger seats. Committed: " + committedSeats(D.committed) + ". Free: " + dFree() + ".</b></div>" + seatMap(0) + "</div>";
+
+  var list = D.orders.slice();
+  if (S.p.publishedType && po.type && !D.orders.some(function (x) { return x.id === "live"; })) {
+    list.unshift({ id: "live", name: "Dana (from passenger view)", g: "woman", type: po.type, seats: po.type === "shared" ? po.seats : po.party, price: po.price, district: po.district, time: po.date.split(",")[0] + " " + po.time, status: "open" });
+  }
+  // If Dana accepted Yerlan on the passenger side, her order shows as accepted here
+  var liveBooked = D.committed.some(function (c) { return c.live; });
+  list.forEach(function (x) { if (x.id === "live" && liveBooked) x.status = "accepted"; });
+  D._list = list;
+  list.forEach(function (o, i) {
+    var r = dBlockReason(o);
+    h += '<div class="card order-item' + (r || o.status !== "open" ? " disabled" : "") + '" onclick="openOrder(' + i + ')">';
+    h += '<div class="between"><div><b>' + esc(o.name) + "</b><div class='small muted'>" + esc(o.district) + ", " + esc(o.time) + "</div></div><div style='text-align:right'><div class='price' style='font-size:17px'>" + fmt(o.price) + "</div><div class='ps'>total</div></div></div>";
+    h += '<div class="stats" style="margin-bottom:0">' + (o.type === "private" ? '<span class="badge private">&#128663; Private, ' + peopleWord(o.seats) + "</span>" :
+      '<span class="badge shared">&#128101; Shared, ' + (o.seats === 3 ? "Back row, 3 seats" : seatWord(o.seats)) + "</span>");
+    if (o.status === "offered") h += '<span class="badge warn">Offer sent</span>';
+    if (o.status === "accepted") h += '<span class="badge ver">Accepted, on your trip</span>';
+    h += "</div>";
+    if (r) h += '<div class="reason">' + r + "</div>";
+    h += "</div>";
+  });
+  return h;
+}
+
+function openOrder(i) {
+  var o = S.d._list[i];
+  if (o.status === "accepted") return;
+  S.d.sel = o;
+  if (o.id === "live" && !S.d.orders.some(function (x) { return x.id === "live"; })) S.d.orders.unshift(o);
+  S.d.offerPrice = o.price;
+  S.d.screen = "offer";
+  render();
+}
+
+function dOffer() {
+  var D = S.d, o = D.sel;
+  var need = o.type === "shared" ? o.seats : 0;
+  var r = dBlockReason(o);
+  var h = '<div class="hdr"><button class="back" onclick="S.d.screen=\'list\';render()">&#8592;</button><h1>Make an offer</h1></div>';
+  h += '<div class="card"><div class="between"><div><b>' + esc(o.name) + "</b><div class='small muted'>Pickup: " + esc(o.district) + "</div></div>" +
+    (o.type === "private" ? '<span class="badge private">&#128663; Private, ' + peopleWord(o.seats) + "</span>" : '<span class="badge shared">&#128101; ' + (o.seats === 3 ? "Back row, 3 seats" : seatWord(o.seats)) + "</span>") + "</div>" +
+    "<div class='small muted mt8'>Passenger proposed " + fmt(o.price) + " for the whole booking.</div></div>";
+
+  if (o.type === "shared") {
+    h += '<div class="card"><b>Add to your trip ' + D.tripLabel + "?</b>";
+    h += '<div class="mt8">Car: ' + D.carSeats + " passenger seats. Committed: " + committedSeats(D.committed) + ". Free: " + dFree() + ".</div>";
+    h += seatMap(need);
+    h += '<div class="small muted">Grey: committed. Green: this order (' + seatWord(need) + "). Red: seats you do not have.</div>";
+    h += '<div class="copax"><h4>Already on this trip</h4>' + D.committed.map(cpRow).join("") + "</div></div>";
+  } else {
+    h += '<div class="card"><b>Private order</b><div class="small muted mt8">Only this passenger party rides. You cannot add other inDrive passengers to this trip.</div>' +
+      (D.committed.length ? "<div class='mt8'>You have " + committedSeats(D.committed) + " passengers on this trip.</div>" : "") + "</div>";
+  }
+
+  h += '<div class="card"><div class="small muted">Your price</div><div class="stepper mt8">' +
+    '<button onclick="S.d.offerPrice=Math.max(1000,S.d.offerPrice-500);render()">&#8722;</button>' +
+    '<div class="price" style="flex:1;text-align:center">' + fmt(D.offerPrice) + "</div>" +
+    '<button onclick="S.d.offerPrice+=500;render()">+</button></div>' +
+    "<div class='ps' style='text-align:center'>total for this booking</div>" +
+    "<div class='small muted mt8' style='text-align:center'>Passenger pays you in cash at the end of the trip.</div></div>";
+
+  if (r) h += '<div class="alert err">' + r + "</div>";
+  if (o.status === "offered") {
+    h += '<div class="alert ok">Offer sent. Waiting for ' + esc(o.name.split(" ")[0]) + ".</div>";
+    h += '<div class="sim"><div class="t">Prototype: simulate</div><div class="btns"><button onclick="dAccept()">Passenger accepts</button></div></div>';
+  } else {
+    h += '<button class="btn" ' + (r ? "disabled" : "") + ' onclick="dSend()">' + (r ? r : "Send offer for " + fmt(D.offerPrice)) + "</button>";
+  }
+  return h;
+}
+function dSend() {
+  var o = S.d.sel;
+  if (dBlockReason(o)) return;
+  o.status = "offered";
+  render();
+  toast("Offer sent to " + o.name.split(" ")[0] + ".");
+}
+function dAccept() {
+  var o = S.d.sel;
+  var blocked = dBlockReason(o);
+  if (blocked) { toast(blocked); o.status = "open"; render(); return; }
+  o.status = "accepted";
+  var first = o.name.split(" ")[0];
+  S.d.committed.push({ name: first, g: o.g, district: o.district, seats: o.seats, private: o.type === "private" });
+  S.d.screen = "list";
+  render();
+  push("&#9989; " + first + " accepted", "Seat counter updated on all orders for this trip. Free seats: " + dFree() + ".");
+}
+
+render();
+</script>
+</body>
+</html>
